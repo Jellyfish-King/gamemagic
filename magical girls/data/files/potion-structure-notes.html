@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>魔药结构基础 · 保命笔记</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    color: #24302a; line-height: 1.9; font-size: 13.5px;
+    margin: 0 auto; padding: 22px 26px 40px; max-width: 820px;
+    background: #fff;
+  }
+  .kicker { text-align: center; font-size: 11px; letter-spacing: 3px; color: #6b7d70; margin-bottom: 6px; }
+  h1 { text-align: center; font-size: 23px; letter-spacing: 1px; margin: 0 0 6px; color: #24402c; }
+  .sub { text-align: center; font-size: 11.5px; color: #888; border-bottom: 1px dashed #bbb; padding-bottom: 12px; margin-bottom: 18px; }
+  h2 {
+    font-size: 15.5px; color: #2d5a3d; margin: 22px 0 8px;
+    padding-left: 10px; border-left: 4px solid #2d5a3d;
+  }
+  h3 { font-size: 13.5px; color: #3d6b4c; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 12.5px; }
+  th, td { border: 1px solid #9aa89f; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #eef0ea; color: #24402c; font-weight: 600; }
+  .tip { border-left: 4px solid #b08c6c; background: #fbf7f1; padding: 8px 12px; margin: 10px 0; font-size: 12.5px; }
+  .warn { border-left: 4px solid #b07f7f; background: #fbf5f5; padding: 8px 12px; margin: 10px 0; font-size: 12.5px; }
+  .formula { text-align: center; font-size: 13px; color: #24402c; background: #f4f6f1; border-radius: 8px; padding: 10px; margin: 10px 0; }
+  .foot { margin-top: 26px; font-size: 11px; color: #999; text-align: center; border-top: 1px dashed #ccc; padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="kicker">NANJIXING ACADEMY · 魔药学选修课</div>
+<h1>魔药结构基础 · 保命笔记</h1>
+<div class="sub">datenote 整理 · 以《材料结构基础》课堂笔记为骨架改写 · 仅供校内学习</div>
+
+<h2>零、先记住一句话</h2>
+<p>魔药不是"把材料丢进锅里搅一搅"，它和金属、矿石一样，<b>靠结构决定性质</b>。结构没搭对，配方抄得再准也是白费。</p>
+
+<h2>一、魔药的结构层次</h2>
+<p>从下往上分三层，考试常考"哪一层决定药效"：</p>
+<ol>
+  <li><b>魔素</b>：最基础的魔力单元，决定魔药"有没有效"。</li>
+  <li><b>魔晶</b>：魔素按固定规律堆叠成的晶态结构，决定魔药"效果多强、稳不稳定"。</li>
+  <li><b>药液 / 药膏</b>：大量魔晶与溶剂构成的宏观形态，决定"好不好吸收、能放多久"。</li>
+</ol>
+<div class="tip">魔晶是魔药的基本结构单元。所有魔药的失效，追到根上几乎都是魔晶结构被破坏。</div>
+
+<h2>二、魔晶结构</h2>
+<h3>2.1 三个基本概念</h3>
+<ul>
+  <li><b>晶格</b>：魔晶内部质点排列的周期性骨架。</li>
+  <li><b>晶胞</b>：能重复出整个晶格的最小单元。</li>
+  <li><b>配位数</b>：一个质点周围最近邻质点的个数，配位数越高，魔晶越致密。</li>
+</ul>
+
+<h3>2.2 常见晶型</h3>
+<table>
+  <tr><th>晶型</th><th>结构特征</th><th>常见魔药 / 用途</th></tr>
+  <tr><td>立方晶</td><td>致密、稳定、溶解慢</td><td>缓释类药剂、护符涂层</td></tr>
+  <tr><td>六方晶</td><td>层状堆叠、易解理</td><td>止血粉、附魔底料</td></tr>
+  <tr><td>针状晶</td><td>细长、比表面大、起效快</td><td>急救类喷雾</td></tr>
+  <tr><td>无定形</td><td>无周期排列、最不稳定</td><td>只用于现配现用</td></tr>
+</table>
+
+<h3>2.3 同质多象（高频考点）</h3>
+<p>同一配方、同一种魔素，冷却速度不同会得到不同晶型，这叫同质多象。<b>成分一样，药效可以差一倍。</b></p>
+<div class="tip">慢冷→立方晶（稳、慢）；快冷→针状晶（猛、短）。答题时先写"晶型不同"，再写"溶解速率不同"。</div>
+
+<h2>三、魔晶缺陷</h2>
+<p>真实魔晶不可能完美。缺陷不是"做坏了"，很多药效恰恰靠缺陷。</p>
+<table>
+  <tr><th>缺陷类型</th><th>成因</th><th>对魔药的影响</th></tr>
+  <tr><td>点缺陷（空位、间隙质点）</td><td>魔素缺失或挤入晶格间隙</td><td>溶解度上升、稳定性下降；药效更猛但更容易失效</td></tr>
+  <tr><td>线缺陷（魔晶位错）</td><td>研磨、搅拌时的应力</td><td>药液变稠、流动性变差，久置会分层</td></tr>
+  <tr><td>面缺陷（晶界）</td><td>多颗魔晶相互接触的界面</td><td>晶界越多起效越快；研磨过细反而加速失效</td></tr>
+</table>
+<div class="warn">研磨不是越细越好。晶界增多会同时放大药效和副作用的波动，急救药尤其要控粒径。</div>
+
+<h2>四、相与相变</h2>
+<ul>
+  <li><b>相</b>：体系中结构、性质均匀的部分。药液里出现"絮状物"，往往就是析出了新相。</li>
+  <li><b>共晶点</b>：两组分在某一比例下同时结晶、熔点最低。配方比例卡在共晶点附近，魔晶最稳定。</li>
+  <li><b>过饱和与析晶</b>：冷却太快会造成过饱和，随后突然析晶，整锅药液报废。</li>
+</ul>
+<div class="formula">稳定魔晶 ≈ 正确比例（共晶点附近） + 缓慢冷却 + 适度研磨</div>
+
+<h2>五、结构决定药效</h2>
+<p>影响药效的四个结构因素，按重要性排序：</p>
+<ol>
+  <li><b>晶型</b>：决定起效快慢与持续时间。</li>
+  <li><b>缺陷浓度</b>：决定药效强度与不稳定性。</li>
+  <li><b>粒径 / 晶界数量</b>：决定溶解速率。</li>
+  <li><b>含水量</b>：水分进入晶格会诱发点缺陷，让魔晶提前崩解。</li>
+</ol>
+
+<h2>六、操作与储存</h2>
+<ul>
+  <li>研磨保持单一方向，减少位错堆积。</li>
+  <li>冷却分段进行，避免过饱和骤析。</li>
+  <li>避光、干燥；含水魔药一律冷藏。</li>
+  <li>样本类材料用锡纸包裹，禁止直接接触皮肤。</li>
+</ul>
+
+<h2>七、保命口诀</h2>
+<div class="tip">
+晶型不对，药效白费。<br>
+缺陷越多，起效越快，坏得也越快。<br>
+共晶点偏一点，整锅全报废。<br>
+冷却太急，析晶给你看。
+</div>
+
+<div class="foot">南极星学院 · 校园论坛资料共享区 · datenote 整理 · 仅供校内学习使用</div>
+</body>
+</html>

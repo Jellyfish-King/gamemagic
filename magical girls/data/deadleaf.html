@@ -1,0 +1,3360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEADLEAF // 管理员后台终端</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #14100a;
+    color: #b8956a;
+    font-family: "Courier New", "MS Gothic", "PingFang SC", monospace;
+    overflow: hidden;
+  }
+
+  /* 扫描线 */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,.22) 0px,
+      rgba(0,0,0,.22) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+  /* CRT 暗角 */
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, transparent 46%, rgba(0,0,0,.68) 100%);
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  /* 枯叶背景层 */
+  #leaves {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .leaf { position: absolute; opacity: .15; filter: blur(.5px); animation: leafFall linear infinite; }
+  @keyframes leafFall {
+    0%   { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: .18; }
+    90%  { opacity: .18; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* 噪点 */
+  #noise {
+    position: fixed; inset: -50%;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(140,90,40,.06) 0, transparent 2%),
+      radial-gradient(circle at 70% 60%, rgba(140,90,40,.05) 0, transparent 2%),
+      radial-gradient(circle at 40% 80%, rgba(140,90,40,.06) 0, transparent 2%);
+    animation: noiseShift .3s steps(3) infinite;
+    pointer-events: none;
+    z-index: 98;
+  }
+  @keyframes noiseShift {
+    0%   { transform: translate(0,0); }
+    33%  { transform: translate(-2%, 1%); }
+    66%  { transform: translate(1%, -2%); }
+    100% { transform: translate(0,0); }
+  }
+
+  /* ============ 后台布局 ============ */
+  #app {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+  }
+
+  /* 左侧边栏 */
+  #sidebar {
+    width: 268px;
+    flex: 0 0 268px;
+    border-right: 1px solid #6b4a2a;
+    background: linear-gradient(180deg, rgba(30,20,10,.82), rgba(13,10,6,.94));
+    box-shadow: 0 0 30px rgba(120,80,30,.12) inset;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 18px;
+    overflow-y: auto;
+  }
+  #sidebar .brand {
+    font-size: 15px;
+    letter-spacing: 4px;
+    color: #d4a76a;
+    text-shadow: 0 0 10px #8a5a20;
+    border-bottom: 1px solid #4a2f1a;
+    padding-bottom: 14px;
+    margin-bottom: 8px;
+  }
+  #sidebar .brand small {
+    display: block;
+    color: #5a4028;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+  }
+  .nav-title {
+    color: #5a4028;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin: 18px 0 10px;
+  }
+  .nav-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: rgba(30,20,10,.45);
+    border: 1px solid #6b4a2a;
+    color: #b8956a;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 2px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: .25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-btn::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(200,150,80,.12), transparent);
+    transition: .5s;
+  }
+  .nav-btn:hover::before { left: 100%; }
+  .nav-btn:hover {
+    border-color: #d4a76a;
+    color: #e8c890;
+    box-shadow: 0 0 18px rgba(200,150,80,.2) inset;
+  }
+  .nav-btn.active {
+    border-color: #d4a76a;
+    color: #e8c890;
+    background: rgba(70,45,20,.55);
+    box-shadow: 0 0 22px rgba(200,150,80,.25) inset, 0 0 10px rgba(200,150,80,.15);
+    text-shadow: 0 0 10px #8a5a20;
+  }
+  .nav-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: #d4a76a;
+    box-shadow: 0 0 10px #d4a76a;
+  }
+
+  #sidebar .side-foot {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid #4a2f1a;
+    color: #5a4028;
+    font-size: 11px;
+    line-height: 1.9;
+    letter-spacing: 1px;
+  }
+  #sidebar .side-foot .k { color: #8a6a48; }
+  #sidebar .side-foot .snd-btn {
+    margin-top: 10px;
+    width: 100%;
+    background: rgba(20,14,8,.9);
+    border: 1px solid #6b4a2a;
+    color: #a98a5f;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 6px 8px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  #sidebar .side-foot .snd-btn:hover { border-color: #d4a76a; color: #e8c890; }
+  #sidebar .side-foot .snd-btn.on {
+    border-color: #46e6a0;
+    color: #9fe8c0;
+    box-shadow: 0 0 12px rgba(70,230,160,.18) inset;
+    text-shadow: 0 0 8px rgba(70,230,160,.5);
+  }
+
+  /* 右侧主内容 */
+  #main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 26px 26px;
+  }
+  #main-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid #4a2f1a;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    flex: 0 0 auto;
+  }
+  #main-head h1 {
+    font-size: 22px;
+    letter-spacing: 8px;
+    color: #d4a76a;
+    text-shadow: 0 0 10px #8a5a20;
+    font-weight: normal;
+  }
+  #main-head .sub {
+    color: #5a4028;
+    font-size: 12px;
+    letter-spacing: 3px;
+  }
+  #main-head .live {
+    margin-left: auto;
+    color: #8a6a48;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+  #main-head .live b {
+    color: #c44a2a;
+    font-weight: normal;
+    animation: blink 1.4s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  #content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+  #content::-webkit-scrollbar { width: 8px; }
+  #content::-webkit-scrollbar-track { background: rgba(30,20,10,.5); }
+  #content::-webkit-scrollbar-thumb { background: #4a2f1a; border: 1px solid #6b4a2a; }
+
+  /* ============ 通用模块 ============ */
+  .module { animation: fadeIn .45s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .line {
+    color: #b8956a;
+    margin-bottom: 6px;
+    min-height: 1.8em;
+    font-size: 15px;
+    letter-spacing: 1px;
+    line-height: 1.8;
+  }
+  .line.dim { color: #5a4028; }
+  .line.warn { color: #d4a76a; }
+  .line.danger { color: #c44a2a; text-shadow: 0 0 8px #6a1a00; }
+  .line.glow { color: #e8c890; text-shadow: 0 0 12px #8a5a20; }
+
+  .cursor {
+    display: inline-block;
+    width: 9px; height: 16px;
+    background: #d4a76a;
+    vertical-align: middle;
+    animation: blink .8s steps(1) infinite;
+    margin-left: 2px;
+  }
+
+  .box {
+    border: 1px solid #6b4a2a;
+    padding: 18px 20px;
+    margin: 16px 0;
+    background: rgba(30,20,10,.6);
+    position: relative;
+    box-shadow: 0 0 30px rgba(120,80,30,.15) inset;
+  }
+  .box::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -11px; left: 16px;
+    background: #0d0a06;
+    padding: 0 10px;
+    font-size: 12px;
+    color: #d4a76a;
+    letter-spacing: 4px;
+  }
+
+  .field-label { color: #6b4a2a; font-size: 12px; letter-spacing: 3px; margin-bottom: 10px; }
+
+  /* 搜索框 */
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #6b4a2a;
+    background: rgba(20,14,8,.9);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    transition: .25s;
+  }
+  .search-row:focus-within {
+    border-color: #d4a76a;
+    box-shadow: 0 0 18px rgba(200,150,80,.2) inset;
+  }
+  .search-row .prefix { color: #d4a76a; font-size: 14px; }
+  #search {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e8c890;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 2px;
+    caret-color: #d4a76a;
+  }
+  .search-row .go {
+    background: transparent;
+    border: 1px solid #6b4a2a;
+    color: #b8956a;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: .25s;
+  }
+  .search-row .go:hover { border-color: #d4a76a; color: #e8c890; background: rgba(212,167,106,.15); }
+
+  /* 契约表格 */
+  .table-wrap { border: 1px solid #4a2f1a; background: rgba(18,13,8,.75); }
+  table.contracts { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .contracts thead th {
+    text-align: left;
+    color: #8a6a48;
+    font-weight: normal;
+    letter-spacing: 3px;
+    font-size: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #6b4a2a;
+    background: rgba(40,25,10,.6);
+    white-space: nowrap;
+  }
+  .contracts tbody td {
+    padding: 14px 16px;
+    border-bottom: 1px dashed #3a2614;
+    color: #b8956a;
+    letter-spacing: 1px;
+    line-height: 1.7;
+    vertical-align: top;
+  }
+  .contracts tbody tr { transition: .25s; }
+  .contracts tbody tr:hover { background: rgba(60,40,20,.4); }
+  .contracts td.name { color: #e8c890; }
+  .contracts td.wish { color: #d4a76a; }
+  .tag {
+    display: inline-block;
+    border: 1px solid #6b4a2a;
+    padding: 2px 10px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+  }
+  .tag.on { color: #e8c890; border-color: #d4a76a; text-shadow: 0 0 8px #8a5a20; animation: pulse 2.4s ease-in-out infinite; }
+  .tag.lock { color: #c44a2a; border-color: #7a2a10; text-shadow: 0 0 8px #6a1a00; }
+  @keyframes pulse { 50% { opacity: .45; } }
+
+  /* 系统提示 */
+  .toast {
+    margin: 0 0 16px;
+    border-left: 3px solid #c44a2a;
+    background: rgba(60,15,5,.35);
+    color: #e0603a;
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 12px 16px;
+    line-height: 1.8;
+    text-shadow: 0 0 10px #6a1a00;
+    display: none;
+  }
+  .toast.show { display: block; animation: fadeIn .2s ease-out; }
+
+  /* ============ 镜宫小游戏 ============ */
+  .mg-hud {
+    display: flex; flex-wrap: wrap; gap: 8px 20px;
+    font-size: 12px; letter-spacing: 2px; color: #a98a5f;
+    border-bottom: 1px dashed #5a4028;
+    padding-bottom: 10px; margin-bottom: 10px;
+  }
+  .mg-hud b { color: #ffe0a8; font-weight: normal; font-size: 14px; }
+  .mg-hud .bad b { color: #ff6a4a; text-shadow: 0 0 8px #6a1a00; }
+  .mg-hud .hp b { color: #9fe8c0; }
+  .mg-hud .hp.low b { color: #ff5a3a; text-shadow: 0 0 10px #7a1000; animation: pulse 1s ease-in-out infinite; }
+  .mg-hud .tgt b { color: #ffb080; }
+  .mg-hud .tgt.bad b { color: #ff4a2a; text-shadow: 0 0 10px #7a1000; }
+  .mg-hud .tgt.ok b { color: #9fe8c0; text-shadow: 0 0 10px rgba(70,230,160,.5); }
+  .mg-hud .t { margin-left: auto; color: #a98a5f; display: flex; align-items: center; gap: 10px; }
+  .mg-reset {
+    background: transparent;
+    border: 1px solid #8a6a48;
+    color: #c9a878;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  .mg-reset:hover { border-color: #d4a76a; color: #ffe0a8; background: rgba(212,167,106,.14); }
+
+  /* 操作教程 */
+  .mg-help {
+    border: 1px solid #6b4a2a;
+    background: rgba(32,22,12,.85);
+    margin-bottom: 12px;
+    padding: 0 14px;
+  }
+  .mg-help > summary {
+    cursor: pointer;
+    list-style: none;
+    color: #e8c890;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 9px 0;
+    text-shadow: 0 0 8px #8a5a20;
+  }
+  .mg-help > summary::-webkit-details-marker { display: none; }
+  .mg-help > summary::before { content: "▸ "; color: #d4a76a; }
+  .mg-help[open] > summary::before { content: "▾ "; }
+  .mg-help[open] > summary { border-bottom: 1px dashed #5a4028; margin-bottom: 8px; }
+  .mg-help ol { margin: 0 0 12px 18px; padding: 0; }
+  .mg-help li {
+    color: #d3b389; font-size: 12px; line-height: 1.85; letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+  .mg-help li::marker { color: #d4a76a; }
+  .mg-help b { color: #ffe0a8; font-weight: normal; }
+  .mg-help b.red { color: #ff5a3a; text-shadow: 0 0 8px #7a1000; }
+
+  .mg-stage { display: flex; justify-content: center; padding: 6px 0 12px; }
+
+  .mg-board {
+    position: relative;
+    width: min(100%, 420px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 1px solid #8a6a48;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(88,60,30,.96) 0%, rgba(30,20,10,.98) 60%, rgba(10,7,4,1) 100%);
+    box-shadow: 0 0 46px rgba(160,110,50,.28), inset 0 0 70px rgba(140,95,40,.28);
+    overflow: hidden;
+  }
+  .mg-maze {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .mg-board.glitch { animation: boardGlitch .18s steps(2) 3; }
+  @keyframes boardGlitch {
+    0% { transform: translate(0,0); filter: none; }
+    45% { transform: translate(-3px, 2px); filter: hue-rotate(-25deg) contrast(1.4); }
+    100% { transform: translate(2px,-2px); filter: none; }
+  }
+  .mg-board.regen { animation: regenGlow 1.1s ease-out; }
+  @keyframes regenGlow {
+    0% { box-shadow: 0 0 20px rgba(70,230,150,.2), inset 0 0 60px rgba(70,230,150,.2); }
+    35% { box-shadow: 0 0 80px rgba(70,230,150,.8), inset 0 0 100px rgba(70,230,150,.45); }
+    100% { box-shadow: 0 0 40px rgba(120,80,30,.18), inset 0 0 60px rgba(120,80,30,.22); }
+  }
+
+  /* 开始遮罩 */
+  .mg-start {
+    position: absolute; inset: 0;
+    z-index: 30;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; padding: 22px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 50%, rgba(10,7,4,.94) 0%, rgba(10,7,4,.9) 40%, rgba(10,7,4,.52) 66%, rgba(10,7,4,.1) 100%);
+    transition: opacity .35s ease, visibility .35s;
+  }
+  .mg-start.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .mg-start-tag {
+    color: #8a6a48; font-size: 11px; letter-spacing: 3px;
+  }
+  .mg-start-title {
+    color: #ffe0a8; font-size: 20px; letter-spacing: 6px;
+    text-shadow: 0 0 14px #8a5a20;
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  .mg-start-desc {
+    color: #b8956a; font-size: 12px; line-height: 1.9; letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .mg-start .btn {
+    font-size: 15px; letter-spacing: 4px; padding: 12px 30px;
+    border-color: #e8c890; color: #ffe0a8;
+    box-shadow: 0 0 18px rgba(212,167,106,.25) inset, 0 0 22px rgba(212,167,106,.18);
+  }
+  .mg-start .btn:hover { background: rgba(212,167,106,.28); box-shadow: 0 0 26px rgba(212,167,106,.5) inset; }
+  .mg-lock {
+    max-width: 92%;
+    margin-top: 8px; padding-top: 12px;
+    border-top: 1px dashed #5a4028;
+    font-size: 12px; line-height: 1.9; letter-spacing: 1px;
+    color: #c44a2a; text-shadow: 0 0 8px rgba(120,20,0,.5);
+  }
+  .mg-lock a { color: #9fe8c0; text-decoration: underline; }
+  .mg-lock a:hover { color: #d8ffe9; }
+
+  .mg-core {
+    position: absolute; left: 50%; top: 50%;
+    width: 17%; aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1px solid #d4a76a;
+    background: radial-gradient(circle, rgba(232,200,144,.5), rgba(90,55,20,.45) 62%, rgba(20,12,6,.6) 78%);
+    box-shadow: 0 0 22px rgba(212,167,106,.5), inset 0 0 18px rgba(212,167,106,.4);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: 10px; line-height: 1.4; letter-spacing: 2px;
+    color: #f0d8a8; text-shadow: 0 0 8px #8a5a20;
+    animation: corePulse 2.6s ease-in-out infinite;
+    z-index: 3; pointer-events: none;
+  }
+  @keyframes corePulse {
+    50% { box-shadow: 0 0 34px rgba(232,200,144,.8), inset 0 0 26px rgba(232,200,144,.6); }
+  }
+
+  .mg-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+
+  .mg-unit {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: opacity .25s;
+    will-change: left, top;
+  }
+  .mg-unit .mg-nm {
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px; letter-spacing: 1px; white-space: nowrap;
+    font-weight: bold;
+    text-shadow: 0 0 8px #000, 0 0 4px #000;
+    transition: opacity .3s;
+  }
+  .mg-unit.near .mg-nm { opacity: 0; }
+  .mg-unit.queued .mg-nm { opacity: 0; }
+  .mg-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    box-shadow: 0 0 12px currentColor, 0 0 3px #fff inset;
+    transition: background .3s, box-shadow .3s;
+  }
+  .mg-unit.dark .mg-dot { background: #241a11 !important; box-shadow: none; border: 1px solid #4a2f1a; }
+  .mg-unit.dark .mg-nm { color: #4a3a2a !important; opacity: .7; }
+  .mg-unit.leech .mg-dot { animation: leechFlash .45s ease-in-out; }
+  @keyframes leechFlash {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.9); box-shadow: 0 0 18px #ff2020, 0 0 30px #ff0000; }
+  }
+
+  .mg-monster {
+    position: absolute;
+    width: 14px; height: 14px;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    will-change: left, top;
+  }
+  .mg-mstar {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 35% 35%, #ff9a7a, var(--mc, #b31019) 72%);
+    clip-path: polygon(50% 0%, 66% 30%, 100% 38%, 74% 62%, 84% 100%, 50% 78%, 16% 100%, 26% 62%, 0 38%, 34% 30%);
+    filter: drop-shadow(0 0 6px var(--mc, rgba(255,30,30,.8)));
+    animation: monsterPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes monsterPulse { 50% { transform: scale(1.14); } }
+  .mg-monster.danger { z-index: 8; }
+  .mg-monster.danger .mg-mstar {
+    filter: drop-shadow(0 0 14px #ff2020) drop-shadow(0 0 26px #a00000);
+    animation: dangerPulse .7s ease-in-out infinite;
+  }
+  @keyframes dangerPulse { 50% { transform: scale(1.9); } }
+  .mg-mtype {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px; letter-spacing: 1px; white-space: nowrap;
+    font-weight: bold;
+    text-shadow: 0 0 8px #000, 0 0 4px #000;
+  }
+  .mg-monster.resist .mg-mstar { animation: resistShake .18s steps(2) 3; }
+  @keyframes resistShake {
+    50% { transform: translate(2px,-2px) scale(1.08); filter: hue-rotate(90deg); }
+  }
+  /* 进入队首射程：目标外圈亮起可击中提示 */
+  .mg-monster.inrange .mg-mstar {
+    filter: drop-shadow(0 0 10px #9fe8c0) drop-shadow(0 0 20px rgba(70,230,160,.7));
+  }
+  .mg-monster.inrange .mg-mtype { color: #9fe8c0 !important; text-shadow: 0 0 10px rgba(70,230,160,.6); }
+
+  .mg-leech {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    color: #ff3a3a;
+    font-size: 12px; font-weight: bold;
+    text-shadow: 0 0 8px #7a0000, 0 0 2px #fff;
+    animation: leechUp 1.1s ease-out forwards;
+    pointer-events: none;
+    z-index: 20;
+  }
+  @keyframes leechUp {
+    0% { opacity: 0; transform: translate(-50%, -40%) scale(.6); }
+    15% { opacity: 1; transform: translate(-50%, -75%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -230%) scale(1); }
+  }
+
+  .mg-effect {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 12;
+  }
+  .mg-effect.fx-rose {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid #ff5b8f;
+    box-shadow: 0 0 16px #ff2f73;
+    animation: fxRing .75s ease-out forwards;
+  }
+  @keyframes fxRing {
+    0% { width: 12px; height: 12px; opacity: 1; }
+    100% { width: 120px; height: 120px; opacity: 0; }
+  }
+  .mg-effect.fx-bolt {
+    width: 64px; height: 64px;
+    background: radial-gradient(circle, rgba(79,195,255,.95), transparent 70%);
+    animation: fxFade .45s ease-out forwards;
+  }
+  .mg-effect.fx-xuan {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,166,61,.95), rgba(150,60,0,.25) 65%, transparent 76%);
+    animation: fxMelt .8s ease-out forwards;
+  }
+  @keyframes fxMelt {
+    0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1.7); opacity: 0; filter: blur(6px); }
+  }
+  .mg-effect.fx-lamp {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(70,230,160,.9), rgba(20,120,60,.25) 60%, transparent 72%);
+    animation: fxVenom .8s ease-out forwards;
+  }
+  @keyframes fxVenom {
+    0% { transform: translate(-50%,-50%) scale(.2) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1.6) rotate(90deg); opacity: 0; }
+  }
+  .mg-effect.fx-heal {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(230,255,240,.95), rgba(70,230,150,.35) 55%, transparent 72%);
+    animation: fxFade .7s ease-out forwards;
+  }
+  .mg-effect.fx-veil {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,200,144,.9), transparent 70%);
+    animation: fxFade .55s ease-out forwards;
+  }
+  .mg-effect.fx-shade {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 2px solid rgba(159,232,192,.9);
+    box-shadow: 0 0 18px rgba(159,232,192,.7);
+    animation: fxRing .62s ease-out forwards;
+  }
+  @keyframes fxFade { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  .mg-flash {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    animation: flashFade .5s ease-out forwards;
+  }
+  @keyframes flashFade { 0% { opacity: .9; } 100% { opacity: 0; } }
+  .mg-flash.blue { background: radial-gradient(circle, rgba(79,195,255,.45), transparent 70%); }
+  .mg-flash.pink { background: radial-gradient(circle, rgba(255,91,143,.4), transparent 70%); }
+  .mg-flash.orange { background: radial-gradient(circle, rgba(255,166,61,.4), transparent 70%); }
+  .mg-flash.green { background: radial-gradient(circle, rgba(70,230,160,.4), transparent 70%); }
+
+  .mg-log {
+    border-left: 2px solid #8a6a48;
+    background: rgba(26,18,10,.72);
+    padding: 9px 12px;
+    min-height: 62px; max-height: 96px; overflow-y: auto;
+    font-size: 12px; line-height: 1.75; letter-spacing: 1px;
+    margin-top: 4px;
+  }
+  .mg-log .line { min-height: 0; margin-bottom: 2px; font-size: 12px; }
+  .mg-log .line.dim { color: #b8946a; }
+  .mg-log .line.warn { color: #e0b878; }
+  .mg-log .line.glow { color: #ffe0a8; }
+  .mg-log .line.danger { color: #ff5a3a; }
+
+  .mg-skills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .mg-skill {
+    position: relative;
+    background: rgba(38,26,14,.92);
+    border: 1px solid #8a6a48;
+    border-left: 3px solid var(--c, #d4a76a);
+    color: #c9a878;
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 1px;
+    line-height: 1.5;
+    padding: 10px 8px 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: .2s;
+  }
+  .mg-skill::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--c, #d4a76a); opacity: .95;
+  }
+  .mg-skill:hover {
+    border-color: var(--c, #d4a76a);
+    background: rgba(70,48,24,.85);
+    color: #ffe0a8;
+    box-shadow: 0 0 22px rgba(200,150,80,.28) inset;
+  }
+  .mg-skill:active { transform: translateY(1px); }
+  .mg-skill .k { color: var(--c, #d4a76a); font-size: 13px; font-weight: bold; }
+  .mg-skill small { display: block; color: #9a7a52; font-size: 10px; margin-top: 2px; }
+  .mg-skill small.ct { color: #ffe0a8; }
+  .mg-skill.mute { opacity: .72; }
+  .mg-skill.usable {
+    border-color: var(--c, #d4a76a);
+    background: rgba(82,56,24,.98);
+    color: #ffe8c2;
+    box-shadow: 0 0 0 1px var(--c, #d4a76a) inset, 0 0 22px rgba(255,224,168,.22);
+    animation: usablePulse 1.1s ease-in-out infinite;
+  }
+  .mg-skill.usable .k { text-shadow: 0 0 12px var(--c, #d4a76a); }
+  .mg-skill.usable::after {
+    content: "可用";
+    position: absolute;
+    top: 4px; right: 7px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--c, #ffe0a8);
+    text-shadow: 0 0 8px var(--c, #d4a76a);
+  }
+  @keyframes usablePulse {
+    50% { box-shadow: 0 0 0 1px var(--c, #d4a76a) inset, 0 0 34px rgba(255,224,168,.4); }
+  }
+
+  /* 结局收集 */
+  .mg-collect {
+    border: 1px solid #4a2f1a;
+    background: rgba(20,14,8,.72);
+    padding: 16px;
+    margin: 14px 0 4px;
+    position: relative;
+    box-shadow: 0 0 26px rgba(120,80,30,.12) inset;
+  }
+  .mg-collect::before {
+    content: "结局收集";
+    position: absolute; top: -10px; left: 14px;
+    background: #0d0a06; padding: 0 8px;
+    font-size: 11px; letter-spacing: 3px; color: #d4a76a;
+  }
+  .mg-collect-head {
+    font-size: 11px; letter-spacing: 2px; color: #8a6a48; margin-bottom: 12px;
+  }
+  .mg-collect-head b { color: #ffe0a8; font-weight: normal; }
+  .mg-collect-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+  @media (max-width: 980px) { .mg-collect-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  .mg-end-card {
+    border: 1px dashed #3a2614;
+    background: rgba(14,10,6,.85);
+    padding: 11px 10px;
+    text-align: left;
+    font-family: inherit;
+    font-size: 11px;
+    color: #4a3320;
+    letter-spacing: 1px;
+    line-height: 1.7;
+    min-height: 76px;
+  }
+  .mg-end-card .ec-key { display: block; font-size: 10px; letter-spacing: 2px; color: #3a2614; }
+  .mg-end-card .ec-name { display: block; font-size: 13px; margin-top: 3px; color: #4a3320; }
+  .mg-end-card.locked .ec-name { letter-spacing: 5px; }
+  .mg-end-card.unlocked {
+    cursor: pointer;
+    border-style: solid;
+    border-color: #8a6a48;
+    background: rgba(46,29,13,.78);
+    color: #c9a878;
+  }
+  .mg-end-card.unlocked .ec-key { color: #8a6a48; }
+  .mg-end-card.unlocked .ec-name { color: #ffe0a8; text-shadow: 0 0 10px rgba(200,150,80,.45); }
+  .mg-end-card.unlocked .ec-act { display: block; margin-top: 4px; font-size: 10px; letter-spacing: 2px; color: #9fe8c0; }
+  .mg-end-card.unlocked:hover { border-color: #d4a76a; box-shadow: 0 0 16px rgba(200,150,80,.22) inset; }
+
+  /* ============ 资格检验闸门 ============ */
+  body.gated #app { filter: blur(3px) brightness(.32); pointer-events: none; }
+  #gate {
+    position: fixed; inset: 0; z-index: 300;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at center, rgba(20,14,8,.93) 0%, rgba(6,4,2,.985) 100%);
+    transition: opacity .55s ease, visibility .55s ease;
+  }
+  #gate.gone { opacity: 0; visibility: hidden; }
+  .gate-panel {
+    width: min(880px, 100%);
+    border: 1px solid #6b4a2a;
+    background: rgba(18,13,8,.97);
+    box-shadow: 0 0 40px rgba(120,80,30,.16) inset, 0 0 70px rgba(0,0,0,.8);
+    padding: 32px 36px 26px;
+    position: relative;
+  }
+  .gate-panel::before, .gate-panel::after {
+    content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid #d4a76a;
+  }
+  .gate-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .gate-panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+  .gate-panel.err { animation: gateErr .28s steps(2) 2; }
+  @keyframes gateErr {
+    50% { transform: translateX(-5px); border-color: #c44a2a; }
+  }
+  .gate-tag { font-size: 13px; letter-spacing: 5px; color: #8a6a48; }
+  .gate-panel h2 {
+    font-size: 28px; font-weight: normal; letter-spacing: 10px;
+    color: #ffe0a8; text-shadow: 0 0 14px rgba(200,150,80,.5);
+    margin: 12px 0 10px;
+  }
+  .gate-sub { font-size: 14px; letter-spacing: 1px; color: #8a6a48; line-height: 2; }
+  .gate-prog { display: flex; gap: 12px; margin: 18px 0 4px; }
+  .gate-prog span {
+    border: 1px solid #4a2f1a; color: #4a3320;
+    font-size: 13px; letter-spacing: 2px; padding: 4px 12px;
+    transition: .25s;
+  }
+  .gate-prog span.cur { border-color: #d4a76a; color: #ffe0a8; box-shadow: 0 0 12px rgba(200,150,80,.25) inset; }
+  .gate-prog span.on { border-color: #46e6a0; color: #9fe8c0; text-shadow: 0 0 8px rgba(70,230,160,.5); }
+  .gate-msg {
+    min-height: 1.7em; margin-top: 14px;
+    font-size: 14px; line-height: 1.8; letter-spacing: 1px;
+    color: #b8956a;
+  }
+  .gate-msg.dim { color: #5a4028; }
+  .gate-msg.ok { color: #9fe8c0; text-shadow: 0 0 8px rgba(70,230,160,.4); }
+  .gate-msg.bad { color: #c44a2a; text-shadow: 0 0 8px rgba(120,20,0,.6); }
+  .gate-input-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 18px;
+  }
+  .gate-prefix { color: #d4a76a; font-size: 15px; letter-spacing: 1px; white-space: nowrap; align-self: flex-end; padding-bottom: 8px; }
+  /* 密码输入：无输入框，每个待输入字母下一条下划线，逐字母显现 */
+  .gate-entry { position: relative; flex: 1; min-width: 0; height: 62px; }
+  .gate-slots {
+    position: absolute; inset: 0;
+    display: flex; align-items: flex-end; gap: 8px;
+    font-size: clamp(22px, 2.8vw, 38px);
+    overflow: hidden; pointer-events: none;
+  }
+  .gate-slot {
+    position: relative;
+    flex: 0 0 auto; width: 0.7em; height: 1.36em;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 8px;
+    line-height: 1; color: #ffe0a8;
+    text-shadow: 0 0 16px rgba(200,150,80,.55);
+  }
+  .gate-slot::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+    height: 2px; background: #4a3320; transition: background .2s, box-shadow .2s;
+  }
+  .gate-slot.filled::after { background: #d4a76a; box-shadow: 0 0 10px rgba(200,150,80,.6); }
+  .gate-slot.space { width: 0.46em; }
+  .gate-slot.space::after { height: 0; }
+  .gate-slot.active::after {
+    background: #ffe0a8; box-shadow: 0 0 12px rgba(255,224,168,.85);
+    animation: slotPulse 1s steps(2) infinite;
+  }
+  @keyframes slotPulse { 50% { opacity: .25; } }
+  .gate-input-row.bad .gate-slot::after { background: #c44a2a; box-shadow: none; }
+  .gate-panel.err .gate-slot { color: #e0603a; }
+  #gateInput {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: none; outline: none;
+    background: transparent; opacity: 0;
+    font-size: 16px;
+  }
+  .gate-go {
+    background: transparent; border: 1px solid #6b4a2a; color: #b8956a;
+    font-family: inherit; font-size: 14px; letter-spacing: 3px; padding: 8px 16px;
+    cursor: pointer; transition: .25s;
+  }
+  .gate-go:hover { border-color: #d4a76a; color: #ffe0a8; background: rgba(212,167,106,.14); }
+  .gate-foot { margin-top: 12px; font-size: 12px; letter-spacing: 2px; color: #4a3320; text-align: right; }
+  .gate-line.typing::after, .gw-line.typing::after {
+    content: ""; display: inline-block; width: 7px; height: 12px; margin-left: 2px;
+    background: #d4a76a; vertical-align: -1px;
+    animation: blink .8s steps(1) infinite;
+  }
+  /* 欢迎语弹出 */
+  .gate-welcome { display: none; width: min(720px, 100%); }
+  .gate-welcome.show { display: block; animation: gwPop .45s cubic-bezier(.2,.9,.3,1.1); }
+  @keyframes gwPop {
+    from { opacity: 0; transform: scale(.94) translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .gw-tag { font-size: 13px; letter-spacing: 5px; color: #46e6a0; text-shadow: 0 0 10px rgba(70,230,160,.45); }
+  .gate-welcome h2 {
+    font-size: 30px; font-weight: normal; letter-spacing: 9px;
+    color: #ffe0a8; text-shadow: 0 0 16px rgba(200,150,80,.55);
+    margin: 12px 0 16px;
+  }
+  .gw-text {
+    border: 1px dashed #3a2614; background: rgba(10,7,4,.88);
+    padding: 14px 16px; min-height: 96px;
+    font-size: 15px; line-height: 2.1; letter-spacing: 1px;
+  }
+  .gw-line { color: #b8956a; }
+  .gw-line.ok { color: #9fe8c0; text-shadow: 0 0 8px rgba(70,230,160,.4); }
+  #gwEnter {
+    display: block; width: 100%; margin-top: 16px; padding: 10px;
+    opacity: 0; pointer-events: none; transition: opacity .4s;
+  }
+  #gwEnter.show { opacity: 1; pointer-events: auto; }
+
+  .mg-alert {
+    position: fixed; inset: 0; z-index: 112;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    background: rgba(30,0,0,.35);
+    animation: fadeIn .15s;
+  }
+  .mg-alert-box {
+    border: 1px solid #c44a2a;
+    background: rgba(15,0,0,.95);
+    padding: 20px 26px; text-align: center;
+    color: #ff4a2a;
+    box-shadow: 0 0 50px rgba(200,30,0,.6);
+    animation: alertShake .18s steps(2) infinite;
+  }
+  @keyframes alertShake { 50% { transform: translate(2px,-2px); filter: hue-rotate(-12deg); } }
+  .mg-alert-box .gl { color: #7a2a1a; font-size: 12px; letter-spacing: 3px; }
+  .mg-alert-box .msg { font-size: 17px; letter-spacing: 3px; margin: 12px 0; text-shadow: 0 0 14px #a00000; }
+
+  /* 濒死提示 */
+  .mg-dying {
+    position: fixed; inset: 0; z-index: 114;
+    display: flex; align-items: center; justify-content: center;
+    padding: 22px;
+    background: radial-gradient(circle, rgba(40,0,0,.55), rgba(4,0,0,.95));
+    animation: fadeIn .25s;
+  }
+  .mg-dying-box {
+    width: 100%; max-width: 520px;
+    border: 1px solid #c44a2a;
+    background: rgba(14,4,2,.97);
+    padding: 26px 28px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(200,30,0,.45);
+    animation: modalIn .3s ease-out;
+  }
+  .mg-dying-tag { color: #7a2a1a; font-size: 11px; letter-spacing: 3px; }
+  .mg-dying-title {
+    color: #ff4a2a; font-size: 26px; letter-spacing: 6px;
+    margin: 10px 0 12px; text-shadow: 0 0 22px #8a0000;
+    animation: blink 1.4s steps(1) infinite;
+  }
+  .mg-dying-desc { color: #c47a5a; font-size: 13px; line-height: 1.95; letter-spacing: 1px; margin-bottom: 14px; }
+  .mg-dying-count {
+    color: #ff4a2a;
+    font-size: 52px;
+    line-height: 1;
+    letter-spacing: 4px;
+    text-shadow: 0 0 26px #c00000, 0 0 60px rgba(200,0,0,.6);
+    animation: dyingCountPulse .9s ease-in-out infinite;
+  }
+  @keyframes dyingCountPulse { 50% { transform: scale(1.14); opacity: .78; } }
+  .mg-dying-bar {
+    height: 6px;
+    margin: 12px auto 18px;
+    max-width: 320px;
+    border: 1px solid #7a2a1a;
+    background: rgba(40,4,0,.8);
+  }
+  .mg-dying-bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff6a3a, #c44a2a);
+    box-shadow: 0 0 12px rgba(255,80,40,.7);
+    transition: width .1s linear;
+  }
+
+  /* 战后寄生虫终端（全屏黑） */
+  .mg-terminal {
+    position: fixed; inset: 0; z-index: 130;
+    background: #000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 26px 22px;
+    animation: termIn .5s ease-out;
+  }
+  @keyframes termIn { from { opacity: 0; } to { opacity: 1; } }
+  .mg-terminal::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    z-index: 1;
+  }
+  .mg-term-box {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 640px;
+    border: 1px solid #5a2a1a;
+    background: rgba(6,2,2,.98);
+    padding: 30px 32px 24px;
+    box-shadow: 0 0 80px rgba(160,20,0,.22);
+  }
+  .mg-terminal.green .mg-term-box {
+    border-color: #2f6a4a;
+    background: rgba(2,8,5,.98);
+    box-shadow: 0 0 80px rgba(30,160,90,.16);
+  }
+  .mg-term-head { font-size: 11px; letter-spacing: 4px; color: #7a2a1a; margin-bottom: 18px; }
+  .mg-terminal.green .mg-term-head { color: #3f8a63; }
+  .mg-term-lines {
+    min-height: 200px;
+    font-size: 14px; line-height: 2.05; letter-spacing: 1px;
+    color: #ff6040;
+    text-shadow: 0 0 10px rgba(160,0,0,.6);
+  }
+  .mg-terminal.green .mg-term-lines { color: #7fe8a8; text-shadow: 0 0 10px rgba(30,150,80,.5); }
+  .mg-term-line { white-space: pre-wrap; min-height: 1.2em; }
+  .mg-terminal.glitch .mg-term-lines { animation: termGlitch .34s steps(2) infinite; }
+  @keyframes termGlitch {
+    50% { transform: translateX(1px); filter: hue-rotate(-18deg); opacity: .92; }
+  }
+  .mg-term-foot {
+    margin-top: 20px; text-align: right;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .3s, transform .3s;
+  }
+  .mg-term-foot.show { opacity: 1; transform: none; }
+  .mg-terminal .btn { border-color: #c44a2a; color: #e0704a; }
+  .mg-terminal .btn:hover { background: rgba(196,74,42,.22); box-shadow: 0 0 14px rgba(196,74,42,.5) inset; }
+  .mg-terminal.green .btn { border-color: #46e6a0; color: #8fe8b8; }
+  .mg-terminal.green .btn:hover { background: rgba(70,230,160,.18); box-shadow: 0 0 14px rgba(70,230,160,.45) inset; }
+
+  .mg-modal {
+    position: fixed; inset: 0; z-index: 111;
+    background: rgba(5,3,2,.88);
+    display: flex; align-items: center; justify-content: center;
+    padding: 22px;
+    animation: fadeIn .35s;
+  }
+  .mg-modal-panel {
+    width: 100%; max-width: 540px;
+    border: 1px solid #6b4a2a;
+    background: rgba(18,12,7,.97);
+    padding: 26px 28px;
+    box-shadow: 0 0 70px rgba(120,80,30,.25), inset 0 0 40px rgba(0,0,0,.6);
+    animation: modalIn .35s ease-out;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(10px) scale(.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .mg-modal-tag { color: #5a4028; font-size: 11px; letter-spacing: 4px; margin-bottom: 10px; }
+  .mg-modal h2 {
+    font-size: 24px; letter-spacing: 5px; font-weight: normal;
+    color: #d4a76a; text-shadow: 0 0 14px #8a5a20; margin-bottom: 6px;
+  }
+  .mg-modal-en { color: #6b4a2a; font-size: 11px; letter-spacing: 3px; margin-bottom: 16px; }
+  .mg-modal-desc p {
+    color: #b8956a; font-size: 13px; line-height: 1.95; letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .mg-modal.bad h2 { color: #e0503a; text-shadow: 0 0 18px #7a1500; }
+  .mg-modal.bad .mg-modal-desc p { color: #c47a5a; }
+  .mg-modal-stats {
+    display: flex; flex-wrap: wrap; gap: 8px 20px;
+    border-top: 1px dashed #4a2f1a;
+    margin: 18px 0;
+    padding-top: 14px;
+    font-size: 11px; letter-spacing: 2px; color: #6b4a2a;
+  }
+  .mg-modal-stats b { color: #e8c890; font-weight: normal; }
+
+  @media (max-width: 560px) {
+    .mg-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mg-hud { gap: 6px 14px; }
+  }
+  .btn {
+    background: transparent;
+    border: 1px solid #d4a76a;
+    color: #d4a76a;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 2px;
+    padding: 11px 20px;
+    cursor: pointer;
+    transition: .25s;
+  }
+  .btn:hover, .btn:active {
+    background: rgba(212,167,106,.2);
+    box-shadow: 0 0 10px rgba(212,167,106,.5) inset;
+    color: #e8c890;
+  }
+  .btn.danger { border-color: #c44a2a; color: #c44a2a; }
+  .btn.danger:hover { background: rgba(196,74,42,.2); box-shadow: 0 0 12px rgba(196,74,42,.5) inset; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #6b4a2a;
+    padding-bottom: 8px;
+  }
+  .input-row .prefix { color: #d4a76a; font-size: 14px; white-space: nowrap; }
+  .input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e8c890;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 2px;
+    caret-color: #d4a76a;
+  }
+  .hint-text { color: #5a4028; font-size: 12px; letter-spacing: 2px; margin-top: 8px; }
+
+  /* ============ 崩溃日志 ============ */
+  .log-wrap {
+    border: 1px solid #4a2f1a;
+    background: rgba(14,10,7,.85);
+    padding: 14px 0;
+    font-size: 13px;
+    line-height: 1.9;
+    max-height: 100%;
+  }
+  .log-row {
+    display: flex;
+    gap: 14px;
+    padding: 5px 18px;
+    color: #6b5a48;
+    letter-spacing: .5px;
+  }
+  .log-row .t { color: #4a3a2a; flex: 0 0 150px; }
+  .log-row .lv { flex: 0 0 52px; }
+  .log-row .msg { flex: 1; word-break: break-word; }
+  .log-row.err { color: #8a6a48; }
+  .log-row.err .lv { color: #a05028; }
+  .log-row.crit { color: #c44a2a; }
+  .log-row.crit .lv { color: #e0603a; }
+  .log-row.ok .lv { color: #8a8a3a; }
+  .log-row.hl {
+    color: #e8c890;
+    background: rgba(70,35,10,.45);
+    border-left: 3px solid #d4a76a;
+    padding-left: 15px;
+    text-shadow: 0 0 10px #8a5a20;
+  }
+  .log-row.hl .lv { color: #d4a76a; }
+  .log-row.hl.last {
+    color: #ff5a3a;
+    border-left-color: #c44a2a;
+    background: rgba(70,15,5,.5);
+    text-shadow: 0 0 12px #7a1500;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .log-row.hl.last .lv { color: #ff5a3a; }
+  .log-row.fresh { animation: logIn .35s ease-out; }
+  @keyframes logIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+  .log-stat {
+    display: flex; flex-wrap: wrap; gap: 22px;
+    font-size: 12px; letter-spacing: 2px;
+    color: #6b4a2a; margin-bottom: 14px;
+  }
+  .log-stat b { color: #c44a2a; font-weight: normal; }
+
+  /* ============ 特效 ============ */
+  .shake { animation: shake .4s; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+
+  #greenflash {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(90,220,140,.35), rgba(20,120,60,.18) 60%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 101;
+    transition: opacity .45s;
+  }
+  #greenflash.on { opacity: 1; }
+
+  /* 血红色屏幕边缘 */
+  #bloodedge {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 101;
+    opacity: 0;
+    transition: opacity .8s;
+    box-shadow: 0 0 120px 40px rgba(150,10,0,.75) inset, 0 0 40px 10px rgba(200,20,0,.55) inset;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(120,0,0,.55) 100%);
+  }
+  #bloodedge.on { opacity: 1; }
+
+  /* 漂浮幽灵帖 */
+  .ghost {
+    position: fixed;
+    color: #4a2f1a;
+    font-size: 13px;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: float 8s linear infinite;
+    opacity: 0;
+    z-index: 0;
+  }
+  @keyframes float {
+    0%   { opacity: 0; transform: translateY(20px); }
+    20%  { opacity: .8; }
+    80%  { opacity: .8; }
+    100% { opacity: 0; transform: translateY(-40px); }
+  }
+
+  /* 响应式 */
+  @media (max-width: 820px) {
+    #app { flex-direction: column; }
+    #sidebar {
+      width: 100%;
+      flex: 0 0 auto;
+      border-right: none;
+      border-bottom: 1px solid #6b4a2a;
+      max-height: 260px;
+    }
+    #sidebar .side-foot { display: none; }
+    #main { padding: 16px; }
+    .contracts { font-size: 12px; }
+    .contracts td, .contracts thead th { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body class="gated">
+
+<div id="leaves"></div>
+<div id="noise"></div>
+
+<div id="greenflash"></div>
+<div id="bloodedge"></div>
+
+<div id="app">
+
+  <!-- ============ 左侧边栏 ============ -->
+  <aside id="sidebar">
+    <div class="brand">
+      DEADLEAF // ROOT
+      <small>管理员后台终端 · 权限等级 Ω</small>
+    </div>
+
+    <div class="nav-title">// 功能模块</div>
+    <button class="nav-btn active" data-target="contracts">[ 抵押契约库 ]</button>
+    <button class="nav-btn" data-target="tactics">[ 镜宫战术面板 ]</button>
+    <button class="nav-btn" data-target="logs">[ 系统崩溃日志 ]</button>
+
+    <div class="side-foot">
+      <div><span class="k">操作员</span> : ROOT</div>
+      <div><span class="k">节点</span> : 枯叶堆 · 镜宫</div>
+      <div><span class="k">链路</span> : <span id="linkState">已连接</span></div>
+      <div id="sideClock">--:--:--</div>
+      <button class="snd-btn" id="sndBtn" type="button" aria-pressed="false">静音 · OFF</button>
+    </div>
+  </aside>
+
+  <!-- ============ 右侧主内容 ============ -->
+  <section id="main">
+    <div id="main-head">
+      <h1 id="viewTitle">抵押契约库</h1>
+      <span class="sub" id="viewSub">CONTRACT ARCHIVE</span>
+      <span class="live">LINK <b>●</b> ONLINE</span>
+    </div>
+    <div id="content"></div>
+  </section>
+
+</div>
+
+<!-- ============ 资格检验闸门 ============ -->
+<div id="gate">
+  <div class="gate-panel" id="gatePanel">
+    <div class="gate-tag">// QUALIFICATION CHECK //</div>
+    <h2>资格检验</h2>
+    <div class="gate-sub">依次输入四句口令。上一句校验通过后，下一句才会解锁。</div>
+    <div class="gate-prog" id="gateProg">
+      <span>01</span><span>02</span><span>03</span><span>04</span>
+    </div>
+    <div class="gate-input-row" id="gateRow">
+      <span class="gate-prefix" id="gatePrefix">&gt; 01</span>
+      <div class="gate-entry">
+        <div class="gate-slots" id="gateSlots" aria-hidden="true"></div>
+        <input id="gateInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="输入口令">
+      </div>
+      <button class="gate-go" id="gateGo" type="button">确认</button>
+    </div>
+    <div class="gate-msg" id="gateMsg"></div>
+    <div class="gate-foot">共 4 句 · 全部通过后进入后台终端</div>
+  </div>
+
+  <!-- 通过后的欢迎语 -->
+  <div class="gate-welcome" id="gateWelcome">
+    <div class="gw-tag">// ACCESS GRANTED //</div>
+    <h2>欢迎回来，管理员</h2>
+    <div class="gw-text" id="gwText"></div>
+    <button class="gate-go" id="gwEnter" type="button">进入后台终端</button>
+  </div>
+</div>
+
+<script>
+  const $ = s => document.querySelector(s);
+
+  // ============ 落叶背景 ============
+  const leafShapes = [
+    '<svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 5 Q35 15 30 30 Q25 38 20 35 Q15 38 10 30 Q5 15 20 5 Z" fill="#5a3a1a"/></svg>',
+    '<svg width="35" height="50" viewBox="0 0 35 50"><ellipse cx="17" cy="25" rx="12" ry="22" fill="#6b4a2a"/></svg>',
+    '<svg width="45" height="45" viewBox="0 0 45 45"><path d="M22 4 Q40 20 35 38 Q28 45 22 42 Q16 45 9 38 Q4 20 22 4 Z" fill="#4a2f1a"/></svg>'
+  ];
+  function spawnLeaf() {
+    const el = document.createElement("div");
+    el.className = "leaf";
+    el.innerHTML = leafShapes[Math.floor(Math.random() * leafShapes.length)];
+    el.style.left = (Math.random() * 100) + "%";
+    el.style.animationDuration = (15 + Math.random() * 20) + "s";
+    el.style.animationDelay = (Math.random() * 5) + "s";
+    document.getElementById("leaves").appendChild(el);
+    setTimeout(() => el.remove(), 40000);
+  }
+  for (let i = 0; i < 10; i++) spawnLeaf();
+  setInterval(spawnLeaf, 3000);
+
+  // ============ 幽灵帖 ============
+  const ghostTexts = [
+    "[已删除] 有人吗", "[已删除] 算了", "[已删除] 我不想说话",
+    "[已删除] 对不起", "[已删除] 别找我", "[已删除] ..................",
+    "[已删除] 晚安", "[已删除] 好累", "[已删除] 我没事", "[已删除] 就当我没来过"
+  ];
+  function spawnGhost() {
+    const el = document.createElement("div");
+    el.className = "ghost";
+    el.textContent = ghostTexts[Math.floor(Math.random() * ghostTexts.length)];
+    el.style.left = (Math.random() * 70 + 15) + "%";
+    el.style.top = (Math.random() * 70 + 15) + "%";
+    el.style.animationDuration = (6 + Math.random() * 6) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 12000);
+  }
+  setInterval(spawnGhost, 2600);
+
+  // ============ 打字音效 ============
+  let audioCtx = null;
+  let soundOn = false;   // 默认完全静音，需手动在侧边栏开启
+  function unlockAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) { audioCtx = null; }
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  window.addEventListener("pointerdown", unlockAudio, { once: true });
+  window.addEventListener("keydown", unlockAudio, { once: true });
+
+  // 声音开关：默认静音；开启后普通交互也会有统一轻音
+  function setSound(on) {
+    if (on && !soundOn) {
+      unlockAudio();
+      soundOn = true;
+      blip(720, 0.12, 0.05, "sine");
+    } else if (!on && soundOn) {
+      blip(360, 0.12, 0.04, "sine");
+      soundOn = false;
+    } else {
+      soundOn = !!on;
+    }
+    const b = $("#sndBtn");
+    if (b) {
+      b.classList.toggle("on", soundOn);
+      b.textContent = soundOn ? "声音 · ON" : "静音 · OFF";
+      b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    }
+  }
+
+  // 所有按钮统一一声轻响，避免音效只在吓人的时刻出现
+  document.addEventListener("pointerdown", e => {
+    if (!soundOn || !audioCtx) return;
+    const t = e.target;
+    const btn = t && t.closest ? t.closest("button") : null;
+    if (btn) blip(680, 0.045, 0.025, "square");
+  }, true);
+
+  /* 搜索框打字声 */
+  document.addEventListener("keydown", e => {
+    if (!soundOn || !audioCtx) return;
+    const t = e.target;
+    if (t && t.id === "search" && e.key.length === 1) keySound(40);
+  });
+
+  // 老式终端按键声（方波短促爆音）
+  let lastKeySound = 0;
+  function keySound(pitch) {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (now - lastKeySound < 0.035) return;
+    lastKeySound = now;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "square";
+    osc.frequency.value = 620 + Math.random() * 160 + (pitch || 0);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.028, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  function blip(freq, dur, vol, type) {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + (dur || 0.2));
+    gain.gain.setValueAtTime(vol || 0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.2));
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + (dur || 0.2) + 0.02);
+  }
+
+  // ============ 工具 ============
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+
+  // 打字机：逐字写入 + 打字音效
+  function typeLine(parent, text, cls, after, speed) {
+    return new Promise(resolve => {
+      const div = document.createElement("div");
+      div.className = "line " + (cls || "");
+      parent.appendChild(div);
+      let i = 0;
+      const step = speed || 55;
+      const timer = setInterval(() => {
+        div.textContent = text.slice(0, i + 1);
+        if (text[i] && text[i] !== " ") keySound();
+        i++;
+        if (i >= text.length) {
+          clearInterval(timer);
+          setTimeout(resolve, after == null ? 250 : after);
+        }
+      }, step);
+    });
+  }
+
+  // ============ 侧边栏时钟 ============
+  function tickClock() {
+    const el = document.getElementById("sideClock");
+    if (!el) return;
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    el.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} // 本地时间`;
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // ============================================================
+  //  数据
+  // ============================================================
+  const contractData = [
+    {
+      name: "蔡惺明",
+      asset: "自身存在",
+      wish: "妹妹一生幸福",
+      status: "on",
+      statusText: "生效中"
+    },
+    {
+      name: "玫瑰凤",
+      asset: "自我意识",
+      wish: "揭露真相",
+      status: "lock",
+      statusText: "已锁定"
+    }
+  ];
+
+  const crashLogs = [
+    { t: "2024-10-22 03:12:07", lv: "ERR ", msg: "内存页 0x7F3A 写入失败：对象「蔡惺明」返回 NULL。", cls: "err" },
+    { t: "2024-10-22 03:12:08", lv: "ERR ", msg: "retry(1/3) … retry(2/3) … retry(3/3) … 全部失败。", cls: "err" },
+    { t: "2024-10-22 03:12:09", lv: "CRIT", msg: "实体化进程异常终止。尸检报告：未找到可归档的躯体。", cls: "crit" },
+    { t: "2024-10-23 11:40:22", lv: "WARN", msg: "认知迷彩层负载 87%，正在向宿主施加记忆替换。", cls: "err" },
+    { t: "2024-10-23 11:41:03", lv: "WARN", msg: "检测到未授权访问：来源 IP 无法解析（疑似非本世界终端）。", cls: "err" },
+    { t: "2024-10-24 22:05:14", lv: "INFO", msg: "镜宫战术面板完成第 41 次自检，节点完整率 62%。", cls: "" },
+    { t: "2024-10-24 23:59:59", lv: "CRIT", msg: "认知迷彩失效，物理肉体格式化完毕。", cls: "hl" },
+    { t: "2024-10-25 00:00:00", lv: "INFO", msg: "数据残响已保存至论坛。代号：夜露。", cls: "hl" },
+    { t: "2025-03-08 09:17:44", lv: "ERR ", msg: "论坛索引损坏：共 214 条帖子被标记为「从未存在」。", cls: "err" },
+    { t: "2025-06-14 18:33:01", lv: "WARN", msg: "抵押契约 #0001 的受益人正在被外部观测。", cls: "err" },
+    { t: "2026-09-30 04:02:19", lv: "ERR ", msg: "防火墙规则集被重写：来源签名 = 未知生物（寄生虫）。", cls: "crit" },
+    { t: "2026-10-25 12:00:00", lv: "CRIT", msg: "未知生物（寄生虫）已突破防火墙，正在尝试连接真实世界终端……", cls: "hl last" }
+  ];
+
+  const SEARCH_ERROR = "[错误] 该契约未登记，底层代码存在异常（编号2026102001）";
+
+  // ============================================================
+  //  路由
+  // ============================================================
+  const views = {
+    contracts: { title: "抵押契约库", sub: "CONTRACT ARCHIVE", render: renderContracts },
+    tactics:   { title: "镜宫战术面板", sub: "MIRROR PALACE / TACTICAL", render: renderTactics },
+    logs:      { title: "系统崩溃日志", sub: "SYSTEM CRASH LOG", render: renderLogs }
+  };
+
+  function switchView(key) {
+    if (!views[key]) return;
+
+    // 离开镜宫时暂停游戏循环并释放节点引用
+    if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+    MG.running = false;
+    mgCloseDying();
+    mgCloseTerminal();
+    MG.refs = null;
+    mgCloseModal();
+
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.target === key);
+    });
+    $("#viewTitle").textContent = views[key].title;
+    $("#viewSub").textContent = views[key].sub;
+    const content = $("#content");
+    content.scrollTop = 0;
+    content.innerHTML = "";
+    views[key].render(content);
+    blip(520, 0.12, 0.06, "triangle");
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchView(btn.dataset.target));
+  });
+
+  // ============================================================
+  //  模块一：抵押契约库
+  // ============================================================
+  function renderContracts(content) {
+    const wrap = document.createElement("div");
+    wrap.className = "module";
+    wrap.innerHTML = `
+      <div id="ctIntro"></div>
+
+      <div class="search-row">
+        <span class="prefix">&gt; 检索契约人</span>
+        <input id="search" autocomplete="off" spellcheck="false" placeholder="输入姓名 / 抵押物 / 关键词">
+        <button class="go" id="searchBtn">检索</button>
+      </div>
+
+      <div class="toast" id="searchToast"></div>
+      <div id="searchOut" style="margin-bottom:14px;"></div>
+
+      <div class="table-wrap">
+        <table class="contracts">
+          <thead>
+            <tr>
+              <th>契约人</th>
+              <th>抵押物</th>
+              <th>愿望</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${contractData.map(c => `
+              <tr>
+                <td class="name">${esc(c.name)}</td>
+                <td>${esc(c.asset)}</td>
+                <td class="wish">${esc(c.wish)}</td>
+                <td><span class="tag ${c.status}">${esc(c.statusText)}</span></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box" data-label="◈ 备 注 ◈">
+        <div class="line dim" style="margin:0">&gt; 契约一经签署，抵押物不可退回。</div>
+        <div class="line dim" style="margin:0">&gt; 若契约人已不存在，本系统将无法定位其记录。</div>
+      </div>
+    `;
+    content.appendChild(wrap);
+
+    // 顶部信息以打字机输出
+    const intro = $("#ctIntro");
+    (async () => {
+      await typeLine(intro, "> 访问契约归档层……权限已验证。", "dim", 100, 26);
+      await typeLine(intro, `> 本层共登记契约 ${contractData.length} 份，其余条目已被清除。`, "warn", 40, 26);
+    })();
+
+    const input = $("#search");
+    const btn = $("#searchBtn");
+    const toast = $("#searchToast");
+    const out = $("#searchOut");
+
+    async function doSearch() {
+      const q = input.value.trim();
+      if (!q) return;
+      toast.classList.remove("show");
+      out.innerHTML = "";
+
+      // 自己的名字 / 水蛭 → 触发异常
+      const selfNames = ["蔡惺明", "小明", "万能小明", "水蛭", "leech", "夜露"];
+      const stored = (localStorage.getItem("deadleafName")
+        || localStorage.getItem("deadleafPlayer")
+        || localStorage.getItem("playerName")
+        || "").trim();
+      const hit =
+        q.toLowerCase().includes("水蛭") ||
+        q.toLowerCase().includes("leech") ||
+        selfNames.some(n => q === n || q.includes(n)) ||
+        (stored && q.includes(stored));
+
+      if (hit) {
+        toast.textContent = SEARCH_ERROR;
+        toast.classList.add("show");
+        $("#main").classList.add("shake");
+        setTimeout(() => $("#main").classList.remove("shake"), 450);
+        blip(180, 0.4, 0.16, "sawtooth");
+        await typeLine(out, "// 底层索引出现递归空洞，检索被中断。", "danger", 120, 35);
+        return;
+      }
+
+      const results = contractData.filter(c =>
+        c.name.includes(q) || c.asset.includes(q) || c.wish.includes(q) || c.statusText.includes(q)
+      );
+
+      if (!results.length) {
+        toast.textContent = "[提示] 未找到匹配的契约记录。";
+        toast.classList.add("show");
+        return;
+      }
+      await typeLine(out, `> 检索完成：命中 ${results.length} 条记录。`, "glow", 80, 40);
+      results.forEach(r => {
+        const row = document.createElement("div");
+        row.className = "line warn";
+        row.textContent = `　${r.name} ｜ 抵押物：${r.asset} ｜ 愿望：${r.wish} ｜ 状态：${r.statusText}`;
+        out.appendChild(row);
+      });
+    }
+
+    btn.addEventListener("click", doSearch);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") doSearch();
+    });
+    setTimeout(() => input.focus(), 120);
+  }
+
+  // ============================================================
+  //  模块二：镜宫小游戏
+  // ============================================================
+  // ---------- 全局状态（血量 / 操作 / 怪物进度） ----------
+  let clickCount = 0;          // 点击技能的总次数（含攻击、治愈、规避、再生）
+  let missCount = 0;           // 对「静音史莱姆」点错无效技能的次数
+  let teamHp = 3;              // 小队共享血量，归零团灭
+  let hasUsedRebirth = false;  // 是否点过「灯塔·再生」
+  let totalMonsters = 8;       // 一局总怪物数
+  let monsterKilled = 0;       // 被技能击破的怪物数
+
+  // 八项技能（灯塔占两个：毒液 / 再生）
+  const MG_SKILLS = [
+    { id:"venom",   role:"lamp", name:"灯塔",   tag:"毒液", color:"#46e6a0", kind:"attack",  counters:["firewall"], hint:"克制：重甲防火墙" },
+    { id:"rebirth", role:"lamp", name:"灯塔",   tag:"再生", color:"#46e6a0", kind:"rebirth", counters:[],           hint:"全队回满" },
+    { id:"melt",    role:"xuan", name:"玄武",   tag:"熔化", color:"#ffa63d", kind:"attack",  counters:["firewall"], hint:"克制：重甲防火墙" },
+    { id:"sonic",   role:"rose", name:"玫瑰凤", tag:"音波", color:"#ff5b8f", kind:"attack",  counters:["slime"],    hint:"克制：静音史莱姆" },
+    { id:"veil",    role:"hual", name:"花彩",   tag:"光幻", color:"#e8c890", kind:"evade",   counters:["bug"],      hint:"克制：自爆飞虫" },
+    { id:"shade",   role:"hanx", name:"含羞",   tag:"隐身", color:"#9fe8c0", kind:"evade",   counters:["bug"],      hint:"克制：自爆飞虫" },
+    { id:"cure",    role:"tang", name:"汤圆",   tag:"治愈", color:"#f2efe8", kind:"cure",    counters:["virus"],    hint:"克制：幻影病毒" },
+    { id:"night",   role:"yel",  name:"夜露",   tag:"潜行", color:"#a06bff", kind:"invalid", counters:[],           hint:"" }
+  ];
+
+  // 七名队员（全队共用一条螺旋走廊，按队列排布）
+  const MG_ROLES = [
+    { id:"lamp", name:"灯塔",   color:"#46e6a0" },
+    { id:"xuan", name:"玄武",   color:"#ffa63d" },
+    { id:"rose", name:"玫瑰凤", color:"#ff5b8f" },
+    { id:"hual", name:"花彩",   color:"#e8c890" },
+    { id:"hanx", name:"含羞",   color:"#9fe8c0" },
+    { id:"tang", name:"汤圆",   color:"#f2efe8" },
+    { id:"yel",  name:"夜露",   color:"#a06bff" }
+  ];
+
+  // 四类怪物（随机刷新，每种至少出现一次，每次只刷一只）
+  const MG_MONSTER_TYPES = [
+    { id:"firewall", name:"重甲防火墙", color:"#ff7a4a", weak:"毒液 / 熔化", weakIds:["venom","melt"] },
+    { id:"bug",      name:"自爆飞虫",   color:"#ff4a7a", weak:"光幻 / 隐身", weakIds:["veil","shade"] },
+    { id:"virus",    name:"幻影病毒",   color:"#b06bff", weak:"汤圆·治愈",   weakIds:["cure"] },
+    { id:"slime",    name:"静音史莱姆", color:"#7fd8e8", weak:"玫瑰凤·音波", weakIds:["sonic"] }
+  ];
+
+  const MG_ENDINGS = {
+    fail: {
+      key:"fail", bad:true,
+      title:"【结局 · 袖手旁观】",
+      en:"BAD END / THE SILENT BYSTANDER",
+      desc:[
+        "宿主，你一次技能都没有点，导致小队成员都被怪物撕碎了。",
+        "若你不想救我们，为什么要做到这一步？"
+      ]
+    },
+    wipe: {
+      key:"wipe", bad:true,
+      title:"【结局 · 溃败】",
+      en:"BAD END / COLLAPSE",
+      desc:[
+        "你点了技能，但没有一次点在正确的克制上。",
+        "水蛭吸饱了，他们却一个也没剩下。",
+        "但我们知道，你已经尽力了。"
+      ]
+    },
+    good: {
+      key:"good", bad:false,
+      title:"【结局 · 光】",
+      en:"TRUE END / KINDNESS",
+      desc:[
+        "怪物全部处理完毕，小队坚持到了最后。",
+        "即便有几个人无法避免地牺牲了......",
+        "镜宫核心解锁，走廊尽头有光芒倾下。"
+      ]
+    },
+    bad: {
+      key:"bad", bad:true,
+      title:"【结局 · 暴食】",
+      en:"BAD END / GLUTTONY",
+      desc:[
+        "每一次释放技能，都在吸取他们的魔力。",
+        "他们的生命已经被“你”亲手抽空。",
+        "多谢款待，宿主。......很可惜，我也不能活下去了。"
+      ]
+    }
+  };
+
+  // 战后寄生虫终端台词
+  const MG_TERMINALS = {
+    fail: {
+      theme:"red", ending:"fail", btn:"断开连接（查看失败结局）",
+      head:"// PARASITE_LINK :: NO_INPUT //",
+      lines:[
+        "宿主？宿主你在干什么？！",
+        "你为什么不点技能？！",
+        "他们被怪物撕碎了！",
+        "你根本不在乎他们的死活吗？"
+      ]
+    },
+    wipe: {
+      theme:"red", ending:"wipe", btn:"断开连接（查看失败结局）",
+      head:"// PARASITE_LINK :: TEAM_LOST //",
+      lines:[
+        "宿主，我知道你点了技能，但你没有点对。",
+        "水蛭吸饱了，他们却一个也没剩下。",
+        "没关系。能够走到这里，已经很不错了。",
+        "现在，断开连接吧。"
+      ]
+    },
+    good: {
+      theme:"green", ending:"good", btn:"断开连接（查看好结局）",
+      head:"// PARASITE_LINK :: HARVEST_LOW //",
+      lines:[
+        "终于结束了。你做得很好，宿主。",
+        "其实有一件事，我一直没告诉你。",
+        "你刚才在面板上点击的，并不是‘借用’她们的魔力。",
+        "我的异常能力只有吸食。",
+        "你每次点击面板，水蛭都在吸食他们的生命。",
+        "......所以，我们从一开始就知道，总会有人牺牲的。"
+      ]
+    },
+    bad: {
+      theme:"red glitch", ending:"bad", btn:"断开连接（查看坏结局）",
+      head:"// PARASITE_LINK :: OVERFEED //",
+      lines:[
+        "哈哈哈哈哈！",
+        "你以为你在拯救她们？你以为那些技能是他们借给你的？",
+        "你刚才狂点按钮的时候，水蛭快把他们吸干了！",
+        "看看那些变暗的圆点吧，他们是被你亲手抽干的！",
+        "多谢款待，宿主。",
+	"......引发了魔法以后，我总是无法控制吸血欲。",
+	"我们明明失败了啊。"
+      ]
+    }
+  };
+
+  const MG = {
+    inited:false, started:false, running:false, over:false, paused:false,
+    raf:null, last:0, t:0, total:52,
+    members:[], monster:null, spawned:0, monsterDone:0,
+    stats:null, refs:null, modal:null, terminal:null, dying:null, result:null,
+    timers:[], shake:0, spawnSeq:0, hudTick:0, skillBtns:[], dyingTimer:null, deck:[]
+  };
+
+  const mgClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------- 螺旋走廊几何 ----------
+  // 七名成员不再一人一条分支，而是作为一个整体沿同一条螺旋走廊推进
+  const MG_LANES = 1;        // 只有一条公共走廊
+  const MG_TURNS = 2.4;      // 螺旋圈数
+  const MG_R0 = 39;          // 入口半径（百分比）
+  const MG_R1 = 6.2;         // 核心半径（百分比）
+  const MG_L0 = 78, MG_L1 = 48;  // 走廊宽度（SVG 单位，入口 → 核心逐渐收窄）
+  const MG_REACH = 0.065;    // 技能命中射程：以队首（灯塔）为中心，沿走廊的距离比例
+
+  const mgLaneR = t => MG_R0 + (MG_R1 - MG_R0) * mgClamp(t, 0, 1);
+  function mgLaneTheta(k, t) {
+    return -Math.PI / 2 + MG_TURNS * Math.PI * 2 * mgClamp(t, 0, 1);
+  }
+  function mgLanePoint(k, t) {
+    const p = mgClamp(t, 0, 1);
+    const r = mgLaneR(p), th = mgLaneTheta(k, p);
+    return { r, th, x: r * Math.cos(th), y: r * Math.sin(th) };
+  }
+  // 同一分支上两点的直线距离（百分比单位）
+  function mgLaneDist(k, t1, t2) {
+    const a = mgLanePoint(k, t1), b = mgLanePoint(k, t2);
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+
+  // ---------- 状态初始化 ----------
+  function mgReset() {
+    MG.timers.forEach(t => clearTimeout(t));
+    MG.timers = [];
+    MG.t = 0;
+    MG.over = false;
+    MG.started = false;
+    MG.running = false;
+    MG.paused = false;
+    MG.last = 0;
+    MG.shake = 0;
+    MG.spawnSeq = 0;
+    MG.hudTick = 0;
+    MG.reviewPaused = false;
+    MG.monster = null;
+    MG.spawned = 0;
+    MG.monsterDone = 0;
+    MG.result = null;
+    clickCount = 0;
+    missCount = 0;
+    teamHp = 3;
+    hasUsedRebirth = false;
+    totalMonsters = 8;
+    monsterKilled = 0;
+    MG.deck = mgBuildDeck();
+    MG.stats = { clicks: 0, wrong: 0, rebirth: 0, night: 0, escapes: 0, miss: 0 };
+    MG.members = MG_ROLES.map((r, i) => ({
+      id: r.id,
+      name: r.name,
+      color: r.color,
+      lane: 0,
+      adv: -i * 0.012,                       // 队列前后错位（沿走廊排成小队）
+      lat: (i % 2 ? 0.028 : -0.028),         // 左右微错位
+      delay: 0,
+      alive: true,
+      arrived: false,
+      el: null,
+      nameEl: null
+    }));
+    mgCloseDying();
+    mgCloseTerminal();
+    mgCloseModal();
+  }
+
+  // ---------- 坐标 ----------
+  function mgSquadP() {
+    return mgClamp(MG.t / MG.total, 0, 1);
+  }
+
+  // 射程以队首（第一个成员 · 灯塔）为圆心，量度沿走廊的距离
+  function mgLeaderP() {
+    const lead = MG.members[0];
+    return mgClamp(mgSquadP() + (lead ? lead.adv || 0 : 0), 0, 1);
+  }
+
+  function mgMonsterGap(mo) {
+    const m = mo || MG.monster;
+    if (!m || !m.alive) return Infinity;
+    return Math.abs(m.t - mgLeaderP());
+  }
+
+  function mgInReach(mo) {
+    const m = mo || MG.monster;
+    if (!m || !m.alive) return false;
+    return Math.abs(m.t - mgLeaderP()) <= MG_REACH;
+  }
+
+  function mgMemberPose(m) {
+    const p = mgClamp(MG.t / MG.total + (m.adv || 0), 0, 1);
+    const th = mgLaneTheta(0, p) + (m.lat || 0);
+    return { p, r: mgLaneR(p), theta: th };
+  }
+
+  function mgPoseStyle(r, theta) {
+    return {
+      left: (50 + r * Math.cos(theta)) + "%",
+      top: (50 + r * Math.sin(theta)) + "%"
+    };
+  }
+
+  // ---------- 怪物：每次只刷一只，四种随机（每种至少出现一次） ----------
+  // 随机怪物池：先放入四类各一只，再随机补足到 totalMonsters 并洗牌
+  function mgBuildDeck() {
+    const ids = MG_MONSTER_TYPES.map(t => t.id);
+    const deck = ids.slice(0, totalMonsters);
+    while (deck.length < totalMonsters) {
+      deck.push(ids[Math.floor(Math.random() * ids.length)]);
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    return deck;
+  }
+
+  function mgSpawnNext() {
+    if (!MG.refs || MG.over || MG.paused) return;
+    if (MG.monster && MG.monster.alive) return;
+    if (MG.spawned >= totalMonsters) return;
+
+    const typeId = (MG.deck && MG.deck[MG.spawned]) || MG_MONSTER_TYPES[Math.floor(Math.random() * MG_MONSTER_TYPES.length)].id;
+    const type = MG_MONSTER_TYPES.find(t => t.id === typeId) || MG_MONSTER_TYPES[0];
+    const p0 = mgSquadP();
+    if (p0 >= 0.78) return;
+    const range = 0.03 + Math.random() * 0.02;
+    const base = mgClamp(p0 + 0.13, range + 0.04, 1 - range - 0.04);
+
+    const mo = {
+      id: MG.spawnSeq++,
+      type,
+      lane: 0,
+      base,
+      t: base,
+      dir: -1,
+      range,
+      speed: 0.010 + Math.random() * 0.004,
+      alive: true,
+      danger: false,
+      el: null
+    };
+    MG.spawned++;
+    MG.monster = mo;
+    if (MG.refs) mgMountMonster(mo);
+    mgSay(`> 第 ${MG.spawned}/${totalMonsters} 只：${type.name} 出现，弱点【${type.weak}】。`, "warn");
+    mgSay("> 它还在队首射程外，等它走进射程再调用技能。", "dim");
+    blip(320, .35, .07, "square");
+    mgRefreshHUD();
+  }
+
+  function mgMountMonster(mo) {
+    if (!MG.refs || !MG.refs.layer) return;
+    const el = document.createElement("div");
+    el.className = "mg-monster";
+    el.style.setProperty("--mc", mo.type.color);
+    const star = document.createElement("div");
+    star.className = "mg-mstar";
+    const lbl = document.createElement("span");
+    lbl.className = "mg-mtype";
+    lbl.style.color = mo.type.color;
+    lbl.textContent = mo.type.name;
+    el.appendChild(star);
+    el.appendChild(lbl);
+    MG.refs.layer.appendChild(el);
+    mo.el = el;
+    mgPlaceMonster(mo);
+  }
+
+  function mgPlaceMonster(mo) {
+    if (!mo.el) return;
+    const p = mgLanePoint(mo.lane, mo.t);
+    const pos = mgPoseStyle(p.r, p.th);
+    mo.el.style.left = pos.left;
+    mo.el.style.top = pos.top;
+  }
+
+  // 统一延时器：团灭 / 暂停时自动失效
+  function mgLater(fn, ms) {
+    const t = setTimeout(() => {
+      MG.timers = MG.timers.filter(x => x !== t);
+      if (MG.over || MG.paused) return;
+      fn();
+    }, ms);
+    MG.timers.push(t);
+    return t;
+  }
+
+  function mgQueueNext(delay) {
+    if (MG.over || MG.paused) return;
+    if (MG.spawned >= totalMonsters) return;
+    mgLater(mgSpawnNext, delay);
+  }
+
+  function mgUpdateMonsters(dt) {
+    const mo = MG.monster;
+    if (!mo || !mo.alive) return;
+    const lo = Math.max(0.03, mo.base - mo.range);
+    const hi = Math.min(0.97, mo.base + mo.range);
+    mo.t += mo.dir * mo.speed * dt;
+    if (mo.t <= lo) { mo.t = lo; mo.dir = 1; }
+    if (mo.t >= hi) { mo.t = hi; mo.dir = -1; }
+  }
+
+  // ---------- 位置刷新 ----------
+  function mgUpdatePoses() {
+    if (!MG.refs) return;
+    for (const m of MG.members) {
+      const pose = mgMemberPose(m);
+      if (pose.p >= 1 && !m.arrived) m.arrived = true;
+      if (!m.el) continue;
+      const pos = mgPoseStyle(pose.r, pose.theta);
+      m.el.style.left = pos.left;
+      m.el.style.top = pos.top;
+      m.el.classList.toggle("near", pose.p >= 1);
+      m.el.classList.remove("queued");
+    }
+    if (MG.monster && MG.monster.alive) mgPlaceMonster(MG.monster);
+  }
+
+  function mgUpdateThreat() {
+    const mo = MG.monster;
+    let near = false;
+    if (mo && mo.alive) {
+      const p = mgSquadP();
+      if (p > 0.003 && mo.t > p && mo.t - p < 0.30) {
+        if (mgLaneDist(0, p, mo.t) < 8) near = true;
+      }
+    }
+    if (mo) {
+      mo.danger = near;
+      if (mo.el) {
+        mo.el.classList.toggle("danger", near);
+        mo.el.classList.toggle("inrange", mgInReach(mo));
+      }
+    }
+    if (MG.refs && MG.refs.tgt) MG.refs.tgt.forEach(el => el.classList.toggle("bad", near));
+  }
+
+  // ---------- 碰撞 ----------
+  function mgCheckCollisions() {
+    const mo = MG.monster;
+    if (!mo || !mo.alive) return;
+    const alive = MG.members.filter(m => m.alive);
+    if (!alive.length) return;
+    const p = mgSquadP();
+    if (p <= 0.003 || p >= 1) return;
+    const gap = mo.t - p;
+    if (gap < -0.03 || gap > 0.12) return;
+    if (mgLaneDist(0, p, mo.t) > 2.6) return;
+    if (mo.type.id === "slime") { mgSlimeSlip(mo); return; }
+    mgMonsterHit(alive[0], mo);
+  }
+
+  // 静音史莱姆没有实体：与小队接触时会直接穿过，不造成伤害
+  function mgSlimeSlip(mo) {
+    mo.alive = false;
+    if (mo.el) mo.el.remove();
+    MG.monster = null;
+    MG.monsterDone++;
+    mgSay("> 静音史莱姆没有实体，径直穿过小队，没有留下任何伤口。", "dim");
+    blip(280, 0.18, 0.03, "sine");
+    mgRefreshHUD();
+    if (MG.monsterDone >= totalMonsters) { mgLater(() => mgEndGame(), 900); return; }
+    mgQueueNext(1200);
+  }
+
+  function mgMonsterHit(m, mo) {
+    mo.alive = false;
+    if (mo.el) mo.el.remove();
+    MG.monster = null;
+    MG.monsterDone++;
+    MG.stats.escapes++;
+
+    teamHp -= 1;
+    m.alive = false;
+    if (m.el) m.el.classList.add("dark");
+
+    mgDamageFlash();
+    mgSay(`> ${mo.type.name} 撞上 ${m.name}，小队血量 -1（剩余 ${Math.max(0, teamHp)}/3）。`, "danger");
+    mgRefreshHUD();
+
+    if (teamHp <= 0) { mgOnTeamDown(); return; }
+    if (MG.monsterDone >= totalMonsters) { mgLater(() => mgEndGame(), 900); return; }
+    mgQueueNext(1500);
+  }
+
+  // ---------- 濒死 / 团灭 ----------
+  function mgOnTeamDown() {
+    if (MG.over) return;
+    MG.running = false;
+    if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+    if (!hasUsedRebirth) {
+      MG.paused = true;
+      mgShowDying();
+      mgSay("> 小队血量归零。再生协议待命……", "danger");
+    } else {
+      mgWipe();
+    }
+  }
+
+  function mgShowDying() {
+    mgCloseDying();
+    const el = document.createElement("div");
+    el.className = "mg-dying";
+    el.innerHTML = `
+      <div class="mg-dying-box">
+        <div class="mg-dying-tag">// TEAM_VITAL :: CRITICAL //</div>
+        <div class="mg-dying-title">小队濒死！</div>
+        <div class="mg-dying-count" id="mgDyingCount">10</div>
+        <div class="mg-dying-bar"><span id="mgDyingBar"></span></div>
+        <div class="mg-dying-desc">是否使用灯塔的再生？<br>再生会把小队血量回满 3 格，但会让水蛭再记上一次吸血。<br>倒计时结束将直接团灭。</div>
+        <div class="btn-row" style="justify-content:center;margin:0;">
+          <button class="btn" id="mgDyingRevive" type="button">使用 灯塔·再生</button>
+          <button class="btn danger" id="mgDyingGiveUp" type="button">放弃治疗</button>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    MG.dying = el;
+
+    // 10 秒倒计时：大号数字 + 进度条同步收缩，归零直接团灭
+    const COUNT_MS = 10000;
+    const cEl = el.querySelector("#mgDyingCount");
+    const bEl = el.querySelector("#mgDyingBar");
+    const startedAt = Date.now();
+    MG.dyingTimer = setInterval(() => {
+      const left = Math.max(0, COUNT_MS - (Date.now() - startedAt));
+      if (cEl) cEl.textContent = String(Math.ceil(left / 1000));
+      if (bEl) bEl.style.width = (left / COUNT_MS * 100).toFixed(1) + "%";
+      if (left <= 0) { mgCloseDying(); mgWipe(); }
+    }, 100);
+
+    const rv = el.querySelector("#mgDyingRevive");
+    const gu = el.querySelector("#mgDyingGiveUp");
+    if (rv) rv.addEventListener("click", () => { mgCloseDying(); mgUseRebirth(true); });
+    if (gu) gu.addEventListener("click", () => { mgCloseDying(); mgWipe(); });
+    mgUpdateSkillHints();
+  }
+
+  function mgCloseDying() {
+    if (MG.dyingTimer) { clearInterval(MG.dyingTimer); MG.dyingTimer = null; }
+    if (MG.dying) { MG.dying.remove(); MG.dying = null; }
+  }
+
+  function mgUseRebirth(fromDying) {
+    if (MG.over) return;
+    clickCount++;
+    MG.stats.clicks = clickCount;
+    MG.stats.rebirth++;
+    hasUsedRebirth = true;
+    teamHp = 3;
+    MG.members.forEach(m => {
+      m.alive = true;
+      if (m.el) m.el.classList.remove("dark");
+    });
+    const lamp = MG.members.find(m => m.id === "lamp");
+    if (lamp) mgLeechFloat(lamp);
+
+    const g = $("#greenflash");
+    if (g) { g.classList.add("on"); setTimeout(() => g.classList.remove("on"), 1300); }
+    if (MG.refs && MG.refs.board) {
+      const b = MG.refs.board;
+      b.classList.add("regen");
+      setTimeout(() => b.classList.remove("regen"), 1200);
+    }
+    mgSay("> 【灯塔·再生】绿光覆盖整条螺旋走廊，小队血量回满 3/3。", "glow");
+    mgSay("> 再生已记账：水蛭又吸走她们一次寿命。", "danger");
+    blip(420, 0.55, 0.08, "sine");
+    setTimeout(() => blip(260, 0.7, 0.06, "triangle"), 260);
+    MG.shake += 8;
+    mgRefreshHUD();
+
+    if (fromDying) {
+      MG.paused = false;
+      MG.running = true;
+      MG.last = 0;
+      mgStart();
+      if (MG.spawned < totalMonsters && !MG.monster) mgQueueNext(1400);
+    }
+  }
+
+  function mgWipe() {
+    if (MG.over) return;
+    MG.over = true;
+    MG.paused = false;
+    MG.running = false;
+    if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+    MG.timers.forEach(t => clearTimeout(t));
+    MG.timers = [];
+    MG.result = clickCount === 0 ? "fail" : "wipe";
+    mgUnlockEnding(MG.result);
+    mgCloseDying();
+    mgCloseModal();
+    mgSay("> 小队全员阵亡，镜宫核心关闭。", "danger");
+    setTimeout(() => { if (MG.refs) mgShowTerminal(MG.result); }, 900);
+  }
+
+
+  // ---------- 主循环 ----------
+  function mgFrame(ts) {
+    if (!MG.running || !MG.refs) return;
+    if (!MG.last) MG.last = ts;
+    const dt = Math.min(0.06, (ts - MG.last) / 1000);
+    MG.last = ts;
+    MG.t += dt;
+
+    mgUpdateMonsters(dt);
+    mgUpdatePoses();
+    mgUpdateThreat();
+    mgCheckCollisions();
+    mgShakeStage();
+
+    MG.hudTick += dt;
+    if (MG.hudTick > 0.2) { MG.hudTick = 0; mgRefreshHUD(); }
+
+    if (MG.members.every(m => m.arrived)) { mgEndGame(); return; }
+    MG.raf = requestAnimationFrame(mgFrame);
+  }
+
+  function mgShakeStage() {
+    if (!MG.refs || !MG.refs.stage) return;
+    const stage = MG.refs.stage;
+    if (MG.shake > 0.4) {
+      const a = MG.shake;
+      stage.style.transform = `translate(${(Math.random() - .5) * a}px, ${(Math.random() - .5) * a}px)`;
+      MG.shake *= 0.9;
+    } else if (MG.shake !== 0) {
+      MG.shake = 0;
+      stage.style.transform = "";
+    }
+  }
+
+  function mgStart() {
+    if (!MG.refs || MG.over) return;
+    MG.running = true;
+    MG.last = 0;
+    if (MG.raf) cancelAnimationFrame(MG.raf);
+    MG.raf = requestAnimationFrame(mgFrame);
+  }
+
+  function mgDamageFlash() {
+    const edge = $("#bloodedge");
+    if (edge) {
+      edge.classList.add("on");
+      setTimeout(() => edge.classList.remove("on"), 420);
+    }
+    blip(200, 0.22, 0.05, "triangle");
+  }
+
+  // ---------- 技能 ----------
+  function mgRenderSkills() {
+    if (!MG.refs || !MG.refs.skills) return;
+    const box = MG.refs.skills;
+    box.innerHTML = "";
+    MG.skillBtns = [];
+    MG_SKILLS.forEach(s => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mg-skill";
+      b.dataset.skill = s.id;
+      b.style.setProperty("--c", s.color);
+      if (!s.counters.length && s.kind !== "rebirth") b.classList.add("mute");
+      b.innerHTML = `<span class="k">[调用: ${s.name} (${s.tag})]</span><small class="${s.counters.length ? "ct" : ""}">${s.hint}</small>`;
+      b.addEventListener("click", () => mgUseSkill(s.id));
+      box.appendChild(b);
+      MG.skillBtns.push(b);
+    });
+    mgUpdateSkillHints();
+  }
+
+  // 高亮当前可用的克制技能（濒死时高亮尚未用过的再生）
+  function mgUpdateSkillHints() {
+    const btns = MG.skillBtns || [];
+    if (!btns.length) return;
+    const mo = (MG.monster && MG.monster.alive) ? MG.monster : null;
+    const canRebirth = !hasUsedRebirth && teamHp <= 1;
+    const frozen = MG.paused || MG.over;
+    btns.forEach(b => {
+      const s = MG_SKILLS.find(x => x.id === b.dataset.skill);
+      if (!s || MG.over) { b.classList.remove("usable"); return; }
+      let usable = false;
+      if (s.kind === "rebirth") usable = canRebirth;
+      else if (mo) usable = !frozen && mgInReach(mo) && s.counters.indexOf(mo.type.id) > -1;
+      b.classList.toggle("usable", usable);
+    });
+  }
+
+  function mgUseSkill(id) {
+    if (!MG.started) {
+      mgSay("> 小队尚未出发，技能调用被挂起。", "dim");
+      return;
+    }
+    if (MG.over || MG.paused) return;
+    const sk = MG_SKILLS.find(s => s.id === id);
+    if (!sk) return;
+    const mem = MG.members.find(x => x.id === sk.role);
+
+    // 夜露：无实体，寄生失败（不计操作、不吸血）
+    if (sk.kind === "invalid") {
+      MG.stats.night++;
+      mgGlitchAlert();
+      mgSay("> [夜露·潜行] 报错：目标无实体，寄生失败！（不计入操作）", "danger");
+      return;
+    }
+
+    const mo = MG.monster;
+    // 攻击 / 规避 / 治愈：目标必须进入队首射程，否则不产生操作也不扣血
+    if (sk.kind !== "rebirth" && mo && mo.alive && !mgInReach(mo)) {
+      mgSay(`> ${sk.name}·${sk.tag} 未锁定：${mo.type.name} 还在队首射程外（相距 ${(mgMonsterGap(mo) * 100).toFixed(1)} 格），等它靠近。`, "dim");
+      blip(240, 0.12, 0.035, "square");
+      return;
+    }
+
+    // 任何有效调用 → 操作数 +1、水蛭吸血
+    clickCount++;
+    MG.stats.clicks = clickCount;
+    if (mem) mgLeechFloat(mem);
+
+    if (sk.kind === "rebirth") { mgUseRebirth(false); return; }
+
+    if (!mo || !mo.alive) {
+      mgSay(`> ${sk.name}·${sk.tag} 空放，走廊里已经没有怪物。`, "dim");
+      blip(260, 0.14, 0.04, "square");
+      mgRefreshHUD();
+      return;
+    }
+
+    if (sk.counters.indexOf(mo.type.id) > -1) {
+      mgKillCurrent(sk, mo);
+    } else {
+      mgWrongHit(sk, mo);
+    }
+    mgRefreshHUD();
+  }
+
+  function mgKillCurrent(sk, mo) {
+    mo.alive = false;
+    mgKillEffect(mo, sk);
+    if (mo.el) mo.el.remove();
+    MG.monster = null;
+    MG.monsterDone++;
+    monsterKilled++;
+
+    MG.shake += sk.id === "sonic" ? 9 : sk.id === "melt" ? 4 : 2;
+    mgSay(`> ${sk.name}·${sk.tag} 命中克制，${mo.type.name} 被清除。`, "glow");
+    blip(sk.id === "sonic" ? 1100 : sk.id === "melt" ? 700 : 540, 0.22, 0.06, "square");
+    mgRefreshHUD();
+
+    if (MG.spawned >= totalMonsters) {
+      mgLater(() => mgEndGame(), 1000);
+    } else {
+      mgQueueNext(1300);
+    }
+  }
+
+  function mgWrongHit(sk, mo) {
+    MG.stats.wrong++;
+    teamHp -= 1;
+    MG.shake += 6;
+    if (mo.el) {
+      mo.el.classList.add("resist");
+      setTimeout(() => { if (mo.el) mo.el.classList.remove("resist"); }, 600);
+    }
+    mgDamageFlash();
+    if (mo.type.id === "slime") {
+      // 静音史莱姆没有物理实体：除音波外的任何技能都判定为无效操作
+      missCount++;
+      MG.stats.miss = missCount;
+      mgSay(`> ${sk.name}·${sk.tag} 穿透了 ${mo.type.name}——它没有实体，攻击落空。无效操作 +1（本次 ${missCount} 次），小队血量 -1（剩余 ${Math.max(0, teamHp)}/3）。`, "danger");
+    } else {
+      mgSay(`> ${sk.name}·${sk.tag} 对 ${mo.type.name} 无效，反噬！小队血量 -1（剩余 ${Math.max(0, teamHp)}/3）。`, "danger");
+    }
+    mgRefreshHUD();
+    if (teamHp <= 0) mgOnTeamDown();
+  }
+
+  // ---------- 视觉反馈 ----------
+  function mgLeechFloat(m) {
+    if (!MG.refs || !MG.refs.layer) return;
+    const pose = mgMemberPose(m);
+    const pos = mgPoseStyle(pose.r, pose.theta);
+    const el = document.createElement("div");
+    el.className = "mg-leech";
+    el.textContent = "-1";
+    el.style.left = pos.left;
+    el.style.top = pos.top;
+    MG.refs.layer.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+
+    if (m.el) {
+      m.el.classList.add("leech");
+      setTimeout(() => { if (m.el) m.el.classList.remove("leech"); }, 480);
+    }
+  }
+
+  function mgEffect(pose, cls) {
+    if (!MG.refs || !MG.refs.layer) return;
+    const e = document.createElement("div");
+    e.className = "mg-effect " + cls;
+    const pos = mgPoseStyle(pose.r, pose.theta);
+    e.style.left = pos.left;
+    e.style.top = pos.top;
+    MG.refs.layer.appendChild(e);
+    setTimeout(() => e.remove(), 900);
+  }
+
+  function mgKillEffect(mo, sk) {
+    const p = mgLanePoint(mo.lane, mo.t);
+    const fx = {
+      venom: "fx-lamp", melt: "fx-xuan", sonic: "fx-rose",
+      veil: "fx-veil", shade: "fx-shade", cure: "fx-heal"
+    }[sk.id] || "fx-heal";
+    mgEffect({ r: p.r, theta: p.th }, fx);
+    const tint = sk.id === "sonic" ? "pink" : sk.id === "melt" ? "orange" : "green";
+    mgBoardFlash(tint);
+  }
+
+  function mgBoardFlash(kind) {
+    if (!MG.refs || !MG.refs.board) return;
+    const f = document.createElement("div");
+    f.className = "mg-flash " + kind;
+    MG.refs.board.appendChild(f);
+    setTimeout(() => f.remove(), 520);
+  }
+
+  function mgGlitchAlert() {
+    const el = document.createElement("div");
+    el.className = "mg-alert";
+    el.innerHTML = `
+      <div class="mg-alert-box">
+        <div class="gl">▓▒░ SYSTEM_FAILURE :: ENTITY_NOT_FOUND ░▒▓</div>
+        <div class="msg">报错：目标无实体，寄生失败！</div>
+        <div class="gl">01001110 01001111 01001100 01000101</div>
+      </div>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+
+    const edge = $("#bloodedge");
+    if (edge) {
+      edge.classList.add("on");
+      setTimeout(() => edge.classList.remove("on"), 1200);
+    }
+    if (MG.refs && MG.refs.board) {
+      const b = MG.refs.board;
+      b.classList.add("glitch");
+      setTimeout(() => b.classList.remove("glitch"), 600);
+    }
+    MG.shake += 12;
+    blip(220, 0.4, 0.045, "triangle");
+  }
+
+  // ---------- HUD / 日志 ----------
+  function mgRefreshHUD() {
+    const r = MG.refs;
+    if (!r || !MG.stats) return;
+    if (r.hp) {
+      r.hp.textContent = Math.max(0, teamHp) + "/3";
+      if (r.hp.parentElement) r.hp.parentElement.classList.toggle("low", teamHp <= 1);
+    }
+    if (r.kill) r.kill.textContent = Math.min(MG.monsterDone, totalMonsters) + "/" + totalMonsters;
+    if (r.ops) r.ops.textContent = clickCount;
+    if (r.mon) r.mon.textContent = (MG.monster && MG.monster.alive) ? MG.monster.type.name : "—";
+    if (r.weak) r.weak.textContent = (MG.monster && MG.monster.alive) ? MG.monster.type.weak : "—";
+    if (r.reach) {
+      const mo = (MG.monster && MG.monster.alive) ? MG.monster : null;
+      const inR = mo ? mgInReach(mo) : false;
+      r.reach.textContent = mo ? (inR ? "锁定" : "射程外") : "—";
+      if (r.reachWrap) {
+        r.reachWrap.classList.toggle("ok", !!mo && inR);
+        r.reachWrap.classList.toggle("bad", !!mo && !inR);
+      }
+    }
+    if (r.time) {
+      const sec = Math.max(0, Math.round(MG.t));
+      r.time.textContent = "T+" + String(sec).padStart(2, "0") + "s";
+    }
+    mgUpdateSkillHints();
+  }
+
+  function mgSay(text, cls) {
+    if (!MG.refs || !MG.refs.log) return;
+    const log = MG.refs.log;
+    const div = document.createElement("div");
+    div.className = "line " + (cls || "dim");
+    log.appendChild(div);
+    while (log.children.length > 8) log.removeChild(log.firstChild);
+    let i = 0;
+    const timer = setInterval(() => {
+      i++;
+      div.textContent = text.slice(0, i);
+      if (text[i - 1] && text[i - 1] !== " ") keySound();
+      log.scrollTop = log.scrollHeight;
+      if (i >= text.length) clearInterval(timer);
+    }, 24);
+  }
+
+  // ---------- 挂载 ----------
+  function mgMountAll() {
+    if (!MG.refs || !MG.refs.layer) return;
+    MG.refs.layer.innerHTML = "";
+
+    if (MG.monster) {
+      MG.monster.el = null;
+      mgMountMonster(MG.monster);
+    }
+
+    MG.members.forEach(m => {
+      const unit = document.createElement("div");
+      unit.className = "mg-unit";
+      const nm = document.createElement("span");
+      nm.className = "mg-nm";
+      nm.textContent = m.name;
+      nm.style.color = m.color;
+      const dot = document.createElement("div");
+      dot.className = "mg-dot";
+      dot.style.background = m.color;
+      dot.style.color = m.color;
+      unit.appendChild(nm);
+      unit.appendChild(dot);
+      MG.refs.layer.appendChild(unit);
+      m.el = unit;
+      m.nameEl = nm;
+      if (!m.alive) unit.classList.add("dark");
+    });
+
+    mgUpdatePoses();
+    mgRefreshHUD();
+  }
+
+  // ---------- SVG 螺旋迷宫 ----------
+  function mgBuildMaze() {
+    if (!MG.refs || !MG.refs.maze) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const g = MG.refs.maze;
+    g.textContent = "";
+
+    const C = 500, K = 10;             // K：百分比 → SVG 单位
+    const N = 96;                      // 每条分支采样段数
+    const wOf = t => MG_L0 + (MG_L1 - MG_L0) * t;
+
+    const mk = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
+    const poly = arr => arr.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const band = (a, b) => poly(a) + " " + poly(b.slice().reverse()) + " Z";
+
+    for (let k = 0; k < MG_LANES; k++) {
+      // 采样中心线
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N;
+        const r = mgLaneR(t) * K, th = mgLaneTheta(k, t);
+        pts.push({ x: C + r * Math.cos(th), y: C + r * Math.sin(th), t });
+      }
+      // 沿法线做左右偏移
+      const off = pad => {
+        const L = [], R = [];
+        for (let i = 0; i <= N; i++) {
+          const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(N, i + 1)];
+          let tx = p1.x - p0.x, ty = p1.y - p0.y;
+          const len = Math.hypot(tx, ty) || 1;
+          tx /= len; ty /= len;
+          const nx = -ty, ny = tx;
+          const w = wOf(pts[i].t) / 2 + pad;
+          L.push([pts[i].x + nx * w, pts[i].y + ny * w]);
+          R.push([pts[i].x - nx * w, pts[i].y - ny * w]);
+        }
+        return { L, R };
+      };
+      const mid = pts.map(p => [p.x, p.y]);
+
+      // 分支外侧暗槽 → 走廊地面 → 中央凹槽
+      const trench = off(10);
+      g.appendChild(mk("path", { d: band(trench.L, trench.R), fill: "rgba(6,4,2,.92)" }));
+      const cor = off(0);
+      g.appendChild(mk("path", { d: band(cor.L, cor.R), fill: "rgba(226,180,110,.22)" }));
+      const groove = off(-8);
+      g.appendChild(mk("path", { d: band(groove.L, groove.R), fill: "rgba(26,17,9,.5)" }));
+
+      // 顺着走廊的横向接缝
+      for (let i = 6; i <= N - 6; i += 8) {
+        const a = cor.L[i], b = cor.R[i];
+        g.appendChild(mk("line", {
+          x1: a[0], y1: a[1], x2: b[0], y2: b[1],
+          stroke: "rgba(226,180,110,.24)", "stroke-width": 1.2
+        }));
+      }
+      // 中心导流虚线
+      g.appendChild(mk("path", {
+        d: poly(mid), fill: "none", stroke: "rgba(255,224,168,.26)",
+        "stroke-width": 1.8, "stroke-dasharray": "14 12"
+      }));
+      // 两侧墙体
+      const wallStyle = "filter:drop-shadow(0 0 4px rgba(226,180,110,.45))";
+      g.appendChild(mk("path", {
+        d: poly(cor.L), fill: "none", stroke: "#d8ab6c",
+        "stroke-width": 3.4, opacity: ".9", style: wallStyle
+      }));
+      g.appendChild(mk("path", {
+        d: poly(cor.R), fill: "none", stroke: "#d8ab6c",
+        "stroke-width": 3.4, opacity: ".9", style: wallStyle
+      }));
+      // 入口标记
+      g.appendChild(mk("circle", {
+        cx: pts[0].x, cy: pts[0].y, r: 10, fill: "none",
+        stroke: "#ffe0a8", "stroke-width": 2, opacity: ".85"
+      }));
+    }
+
+    // 外圈边框
+    g.appendChild(mk("circle", {
+      cx: C, cy: C, r: 486, fill: "none",
+      stroke: "rgba(226,180,110,.24)", "stroke-width": 2
+    }));
+  }
+
+  // ---------- 手动开始 / 待机 ----------
+  function mgHideStart() {
+    if (MG.refs && MG.refs.start) MG.refs.start.classList.add("hidden");
+  }
+
+  function mgShowStart() {
+    if (!MG.refs) return;
+    MG.started = false;
+    MG.running = false;
+    if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+    if (MG.refs.start) MG.refs.start.classList.remove("hidden");
+    if (MG.refs.help) MG.refs.help.open = true;
+    if (MG.refs.stage) MG.refs.stage.style.transform = "";
+    if (MG.refs.log) MG.refs.log.innerHTML = "";
+    mgUpdatePoses();
+    mgRefreshHUD();
+    mgSay("> 镜宫核心在线，七名成员在入口待命。", "dim");
+    mgSay("> 先读教程，再点圆盘中央的「开始探索」。", "warn");
+    mgSay("> 开始前计时冻结，怪物与小队都不会移动。", "dim");
+  }
+
+  // 出发前置：njx-论坛群聊「镜宫行动组」自动播报的对话必须全部看完
+  const MG_GROUP_KEY = "njx_group_done";
+
+  function mgGroupChatDone() {
+    try { return localStorage.getItem(MG_GROUP_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function mgRefreshStartLock() {
+    const tip = $("#mgLockTip");
+    if (tip) tip.hidden = mgGroupChatDone();
+  }
+
+  function mgBegin() {
+    if (!MG.refs || MG.over || MG.running) return;
+    if (!mgGroupChatDone()) {
+      mgRefreshStartLock();
+      mgSay("> 出发请求被驳回：群聊「镜宫行动组」的对话还没有走完。", "danger");
+      mgSay("> 只有群里自动播报的那段对话算数，自己发消息引出的回复不算。", "warn");
+      mgSay("> 先去 njx-论坛 看完群聊，再回来点「开始探索」。", "dim");
+      blip(180, 0.2, 0.05, "square");
+      return;
+    }
+    MG.started = true;
+    MG.t = 0;
+    MG.last = 0;
+    mgHideStart();
+    if (MG.refs.help) MG.refs.help.open = false;
+    if (MG.refs.log) MG.refs.log.innerHTML = "";
+    mgSay("> 入口开启。七名成员排成一列，进入同一条螺旋走廊。", "glow");
+    mgSay("> 本局共 8 只怪物，四种随机刷新（每种至少出现一次）。", "warn");
+    mgSay("> 点对克制技能才能清除；怪物必须先进入队首射程，可用技能才会亮起。", "danger");
+    mgUpdatePoses();
+    mgRefreshHUD();
+    mgStart();
+    mgLater(mgSpawnNext, 1200);
+  }
+
+  // ---------- 结算 ----------
+  function mgDecide() {
+    if (clickCount > 5 || hasUsedRebirth) return MG_ENDINGS.bad;
+    if (clickCount >= 1) return MG_ENDINGS.good;
+    return MG_ENDINGS.fail;
+  }
+
+  function mgEndGame() {
+    if (MG.over) return;
+    MG.running = false;
+    MG.over = true;
+    MG.paused = false;
+    if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+    MG.timers.forEach(t => clearTimeout(t));
+    MG.timers = [];
+    MG.shake = 0;
+    if (MG.refs && MG.refs.stage) MG.refs.stage.style.transform = "";
+
+    const res = mgDecide();
+    MG.result = res.key;
+    mgUnlockEnding(res.key);
+    const resolved = MG.monsterDone >= totalMonsters;
+    mgSay(resolved
+      ? "> 8 只怪物全部处理完毕，启动战后结算协议……"
+      : "> 小队抵达镜宫核心，启动结算协议……", "glow");
+    setTimeout(() => { if (MG.refs) mgShowTerminal(res.key); }, 1000);
+  }
+
+  // 黑屏寄生虫终端：逐行打字，最后出现「断开连接」按钮
+  function mgShowTerminal(kind) {
+    const cfg = MG_TERMINALS[kind] || MG_TERMINALS.fail;
+    mgCloseTerminal();
+    mgCloseModal();
+    mgCloseDying();
+
+    const el = document.createElement("div");
+    el.className = "mg-terminal " + cfg.theme;
+    el.innerHTML = `
+      <div class="mg-term-box">
+        <div class="mg-term-head">${cfg.head}</div>
+        <div class="mg-term-lines" id="mgTermLines"></div>
+        <div class="mg-term-foot" id="mgTermFoot">
+          <button class="btn" id="mgTermBtn" type="button">${cfg.btn}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(el);
+    MG.terminal = el;
+    MG.termTimers = [];
+
+    const box = el.querySelector("#mgTermLines");
+    const foot = el.querySelector("#mgTermFoot");
+    let li = 0;
+
+    const nextLine = () => {
+      if (MG.terminal !== el) return;
+      if (li >= cfg.lines.length) {
+        foot.classList.add("show");
+        blip(300, 0.3, 0.05, "sine");
+        return;
+      }
+      const d = document.createElement("div");
+      d.className = "mg-term-line";
+      box.appendChild(d);
+      const text = cfg.lines[li++];
+      let i = 0;
+      const timer = setInterval(() => {
+        if (MG.terminal !== el) { clearInterval(timer); return; }
+        i++;
+        d.textContent = "> " + text.slice(0, i);
+        if (text[i - 1] && text[i - 1] !== " ") keySound();
+        if (i >= text.length) { clearInterval(timer); setTimeout(nextLine, 260); }
+      }, 36);
+      MG.termTimers.push(timer);
+    };
+    setTimeout(nextLine, 500);
+
+    el.querySelector("#mgTermBtn").addEventListener("click", () => {
+      mgCloseTerminal();
+      mgShowEnding(MG_ENDINGS[cfg.ending] || MG_ENDINGS.fail);
+    });
+  }
+
+  function mgCloseTerminal() {
+    if (MG.termTimers) {
+      MG.termTimers.forEach(t => clearInterval(t));
+      MG.termTimers = [];
+    }
+    if (MG.terminal) { MG.terminal.remove(); MG.terminal = null; }
+  }
+
+  function mgShowEnding(res, snap, review) {
+    mgCloseModal();
+    const s = snap || mgSnap();
+    const modal = document.createElement("div");
+    modal.className = "mg-modal " + (res.bad ? "bad" : "good");
+    modal.innerHTML = `
+      <div class="mg-modal-panel">
+        <div class="mg-modal-tag">${review ? "// ARCHIVE REPLAY //" : "// SETTLEMENT PROTOCOL //"}</div>
+        <h2>${res.title}</h2>
+        <div class="mg-modal-en">${res.en}</div>
+        <div class="mg-modal-desc">${res.desc.map(d => `<p>${d}</p>`).join("")}</div>
+        <div class="mg-modal-stats">
+          <span>操作 <b>${s.clicks}</b></span>
+          <span>击破 <b>${s.killed}/${totalMonsters}</b></span>
+          <span>剩余血量 <b>${s.hp}/3</b></span>
+          <span>点错 <b>${s.wrong}</b></span>
+          <span>再生 <b>${s.rebirth}</b></span>
+          <span>夜露报错 <b>${s.night}</b></span>
+        </div>
+        <div class="btn-row" style="margin:0;">
+          ${review ? `<button class="btn" id="mgLeave">关闭回看</button>`
+                   : `<button class="btn" id="mgRestart">重启镜宫</button><button class="btn" id="mgLeave">离开结算</button>`}
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    MG.modal = modal;
+
+    // 回看时暂停正在进行的探索，关闭后继续
+    if (review) {
+      MG.reviewPaused = !!(MG.started && !MG.over && MG.running);
+      if (MG.reviewPaused) {
+        MG.paused = true;
+        MG.running = false;
+        if (MG.raf) { cancelAnimationFrame(MG.raf); MG.raf = null; }
+      }
+    }
+
+    const restart = modal.querySelector("#mgRestart");
+    if (restart) {
+      restart.addEventListener("click", () => {
+        mgCloseModal();
+        mgReset();
+        mgMountAll();
+        mgShowStart();
+      });
+    }
+    modal.querySelector("#mgLeave").addEventListener("click", () => {
+      mgCloseModal();
+      if (review) {
+        if (MG.reviewPaused) {
+          MG.reviewPaused = false;
+          MG.paused = false;
+          MG.running = true;
+          MG.last = 0;
+          mgStart();
+          if (MG.monsterDone >= totalMonsters) mgLater(() => mgEndGame(), 800);
+          else if (!MG.monster && MG.spawned < totalMonsters) mgQueueNext(1200);
+        }
+      } else {
+        switchView("contracts");
+      }
+    });
+
+    if (res.bad && !review) {
+      const main = $("#main");
+      if (main) {
+        main.classList.add("shake");
+        setTimeout(() => main.classList.remove("shake"), 600);
+      }
+    }
+  }
+
+  function mgCloseModal() {
+    if (MG.modal) { MG.modal.remove(); MG.modal = null; }
+  }
+
+  // ---------- 结局收集（本地存档，可回看） ----------
+  const MG_ENDING_ORDER = ["good", "bad", "fail", "wipe"];
+  const MG_COLLECT_KEY = "deadleaf_endings_v1";
+  let mgCollectCache = null;
+
+  function mgSnap() {
+    return {
+      clicks: clickCount,
+      killed: monsterKilled,
+      hp: Math.max(0, teamHp),
+      wrong: MG.stats ? MG.stats.wrong : 0,
+      rebirth: MG.stats ? MG.stats.rebirth : 0,
+      night: MG.stats ? MG.stats.night : 0
+    };
+  }
+
+  function mgLoadCollection() {
+    if (mgCollectCache) return mgCollectCache;
+    try {
+      const raw = JSON.parse(localStorage.getItem(MG_COLLECT_KEY) || "{}");
+      mgCollectCache = (raw && typeof raw === "object") ? raw : {};
+    } catch (e) { mgCollectCache = {}; }
+    return mgCollectCache;
+  }
+
+  function mgUnlockEnding(key) {
+    if (!key || !MG_ENDINGS[key]) return;
+    const data = mgLoadCollection();
+    if (data[key]) return;
+    data[key] = { at: Date.now(), snap: mgSnap() };
+    try { localStorage.setItem(MG_COLLECT_KEY, JSON.stringify(data)); } catch (e) {}
+    mgRenderCollection();
+  }
+
+  function mgRenderCollection() {
+    const grid = document.getElementById("mgCollectGrid");
+    const cnt = document.getElementById("mgCollectCount");
+    if (!grid) return;
+    const data = mgLoadCollection();
+    const got = MG_ENDING_ORDER.filter(k => data[k]).length;
+    if (cnt) cnt.textContent = got + "/" + MG_ENDING_ORDER.length;
+    grid.innerHTML = "";
+    MG_ENDING_ORDER.forEach((k, i) => {
+      const rec = data[k];
+      const e = MG_ENDINGS[k];
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "mg-end-card " + (rec ? "unlocked" : "locked");
+      card.innerHTML = `
+        <span class="ec-key">// NO.0${i + 1}</span>
+        <span class="ec-name">${rec ? e.title.replace(/【|】/g, "") : "？？？？"}</span>
+        <span class="ec-act">${rec ? "回看 →" : "未解锁"}</span>`;
+      if (rec) card.addEventListener("click", () => mgShowEnding(e, rec.snap, true));
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- 视图挂载 ----------
+  function renderTactics(content) {
+    const wrap = document.createElement("div");
+    wrap.className = "module";
+    wrap.innerHTML = `
+      <div id="mgLine" class="line dim">&gt; 载入镜宫拓扑……共 7 名小队成员，8 项技能已挂载。</div>
+
+      <div class="mg-hud">
+        <span class="hp">小队血量 <b id="mgHp">3/3</b></span>
+        <span>怪物 <b id="mgKill">0/8</b></span>
+        <span>操作 <b id="mgOps">0</b></span>
+        <span class="tgt">当前 <b id="mgMon">—</b></span>
+        <span class="tgt">弱点 <b id="mgWeak">—</b></span>
+        <span class="tgt" id="mgReachWrap">射程 <b id="mgReach">—</b></span>
+        <span class="t"><button class="mg-reset" id="mgResetBtn" type="button">重启</button><b id="mgTime">T+00s</b></span>
+      </div>
+
+      <details class="mg-help" id="mgHelp" open>
+        <summary>// 操作教程 · 点击展开 / 收起</summary>
+        <ol>
+          <li>点击圆盘中央的「开始探索」后，小组成员会排成一列，沿同一条螺旋走廊推进；开始前计时、小队与怪物全部静止。</li>
+          <li>本局共 <b>8 只怪物</b>，每次只刷 1 只，四种怪物<b>随机</b>出现（重甲防火墙 / 自爆飞虫 / 幻影病毒 / 静音史莱姆 每种至少一只）。</li>
+          <li>克制表：重甲防火墙 = <b>灯塔·毒液 / 玄武·熔化</b>；
+自爆飞虫 = <b>花彩·光幻 / 含羞·隐身</b>；
+幻影病毒 = <b>汤圆·治愈</b>；
+静音史莱姆 = <b>玫瑰凤·音波</b>。
+若点错技能，小队血量 <b class="red">-1</b>。当前能克制场上怪物的技能会自动高亮并标注「可用」。</li>
+          <li>射程以<b>队首（灯塔）</b>为圆心沿走廊量度，怪物走进射程才算锁定（HUD 显示「锁定」，怪物泛绿光）；射程外调用技能不生效，也不计操作、不扣血。</li>
+          <li>每达成一种结局都会记入下方「结局收集」，解锁后可随时点击卡片回看。</li>
+        </ol>
+      </details>
+
+      <div class="mg-stage" id="mgStage">
+        <div class="mg-board" id="mgBoard">
+          <svg class="mg-maze" viewBox="0 0 1000 1000" aria-hidden="true"><g id="mgMazeG"></g></svg>
+          <div class="mg-core">镜宫<br>核心</div>
+          <div class="mg-layer" id="mgLayer"></div>
+
+          <div class="mg-start" id="mgStart">
+            <div class="mg-start-tag">// MIRROR PALACE · STANDBY</div>
+            <div class="mg-start-title">小队待命中</div>
+            <div class="mg-start-desc">七名成员已排成一列，等待进入同一条螺旋走廊。<br>开始前，走廊里的怪物与小队都不会移动。<br>读完上方教程再出发。</div>
+            <button class="btn" id="mgStartBtn" type="button">开始探索</button>
+            <div class="mg-lock" id="mgLockTip" hidden>
+              群聊「镜宫行动组」的对话还没看完，暂时无法出发。<br>
+              <a href="njx-luntan.html" target="_blank" rel="noopener">前往 njx-论坛，看完群聊再回来 →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mg-log" id="mgLog"></div>
+      <div class="mg-skills" id="mgSkills"></div>
+
+      <div class="mg-collect" id="mgCollect">
+        <div class="mg-collect-head">已解锁 <b id="mgCollectCount">0/4</b> · 点击已解锁的卡片回看结局</div>
+        <div class="mg-collect-grid" id="mgCollectGrid"></div>
+      </div>
+
+      <div class="hint-text" style="margin-top:12px;">— 全队沿同一条螺旋走廊推进：怪物走进队首射程后，按弱点调用高亮技能。 —</div>
+    `;
+    content.appendChild(wrap);
+
+    MG.refs = {
+      stage: $("#mgStage"),
+      board: $("#mgBoard"),
+      maze: $("#mgMazeG"),
+      layer: $("#mgLayer"),
+      log: $("#mgLog"),
+      skills: $("#mgSkills"),
+      help: $("#mgHelp"),
+      start: $("#mgStart"),
+      hp: $("#mgHp"),
+      kill: $("#mgKill"),
+      ops: $("#mgOps"),
+      mon: $("#mgMon"),
+      weak: $("#mgWeak"),
+      reach: $("#mgReach"),
+      reachWrap: $("#mgReachWrap"),
+      tgt: document.querySelectorAll(".mg-hud .tgt:not(#mgReachWrap)"),
+      time: $("#mgTime")
+    };
+
+    mgBuildMaze();
+    mgRenderSkills();
+    mgRenderCollection();
+
+    const resetBtn = $("#mgResetBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        mgCloseModal();
+        mgReset();
+        if (MG.refs) MG.refs.log.innerHTML = "";
+        mgMountAll();
+        mgShowStart();
+        mgRefreshStartLock();
+      });
+    }
+
+    const startBtn = $("#mgStartBtn");
+    if (startBtn) startBtn.addEventListener("click", mgBegin);
+    mgRefreshStartLock();
+
+    if (!MG.inited) {
+      MG.inited = true;
+      mgReset();
+      mgMountAll();
+      mgShowStart();
+    } else {
+      mgMountAll();
+      if (MG.over) {
+        mgHideStart();
+        setTimeout(() => {
+          if (!MG.refs) return;
+          mgShowEnding(MG_ENDINGS[MG.result] || MG_ENDINGS.fail);
+        }, 60);
+      } else if (MG.started) {
+        mgHideStart();
+        if (MG.paused) mgShowDying();
+        else mgStart();
+      } else {
+        mgShowStart();
+      }
+    }
+  }
+
+  // ============================================================
+  //  模块三：系统崩溃日志
+  // ============================================================
+  function renderLogs(content) {
+    const critCount = crashLogs.filter(l => l.cls.indexOf("crit") > -1).length;
+    const wrap = document.createElement("div");
+    wrap.className = "module";
+    wrap.innerHTML = `
+      <div class="line dim">&gt; 读取崩溃缓冲区……块数 0x0C，校验失败。</div>
+      <div class="log-stat">
+        <span>条目：<b>${crashLogs.length}</b></span>
+        <span>严重：<b>${critCount}</b></span>
+        <span>防火墙：<b>已沦陷</b></span>
+        <span>最后写入：<b>2026-10-25 12:00:00</b></span>
+      </div>
+      <div class="log-wrap" id="logWrap"></div>
+      <div class="box" data-label="◈ 缓 冲 区 ◈" style="margin-top:18px;">
+        <div class="line dim" style="margin:0">&gt; 警告：日志缓冲区已溢出，部分条目无法写入。</div>
+        <div class="line danger" style="margin:0">&gt; 某些记录不是系统写的。</div>
+      </div>
+    `;
+    content.appendChild(wrap);
+
+    const logWrap = $("#logWrap");
+    crashLogs.forEach((l, idx) => {
+      const row = document.createElement("div");
+      row.className = "log-row " + (l.cls || "");
+      row.innerHTML = `
+        <span class="t">${esc(l.t)}</span>
+        <span class="lv">${esc(l.lv)}</span>
+        <span class="msg">${esc(l.msg)}</span>
+      `;
+      logWrap.appendChild(row);
+
+      // 最后一条高亮日志：打字机效果
+      if (l.cls.indexOf("last") > -1) {
+        const msgEl = row.querySelector(".msg");
+        const full = l.msg;
+        msgEl.textContent = "";
+        let i = 0;
+        setTimeout(() => {
+          const timer = setInterval(() => {
+            msgEl.textContent = full.slice(0, i + 1);
+            if (full[i] && full[i] !== " ") keySound(-120);
+            i++;
+            if (i >= full.length) clearInterval(timer);
+          }, 55);
+        }, 900);
+      }
+      if (idx === crashLogs.length - 1) row.classList.add("fresh");
+    });
+
+    setTimeout(() => {
+      logWrap.scrollTop = logWrap.scrollHeight;
+    }, 120);
+  }
+
+  // ============================================================
+  //  资格检验：四句英文口令，必须按顺序逐句答对
+  // ============================================================
+  const GATE_PHRASES = ["Help us", "I am dead", "Save them", "You are the one"];
+  let gateStep = 0;
+  let gateFails = 0;
+
+  // 宽松匹配：忽略大小写、标点与空格（空格无需手动输入）
+  function gateNorm(v) {
+    return String(v || "").toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  // 打字机：一行一行排队，逐字母输出
+  let gateQueue = Promise.resolve();
+
+  function gateTypeLine(box, text, cls, speed) {
+    return new Promise(resolve => {
+      if (!box) { resolve(); return; }
+      const d = document.createElement("div");
+      d.className = cls || "";
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+      let i = 0;
+      d.classList.add("typing");
+      const timer = setInterval(() => {
+        i++;
+        d.textContent = text.slice(0, i);
+        if (text[i - 1] && text[i - 1] !== " ") keySound(-60);
+        box.scrollTop = box.scrollHeight;
+        if (i >= text.length) {
+          clearInterval(timer);
+          d.classList.remove("typing");
+          setTimeout(resolve, 110);
+        }
+      }, speed || 22);
+    });
+  }
+
+  // 状态提示：单行、无边框，逐字母打出
+  let gateSayTimer = null;
+
+  function gateSay(text, cls) {
+    const el = $("#gateMsg");
+    if (!el) return;
+    el.className = "gate-msg " + (cls || "");
+    el.textContent = "";
+    if (gateSayTimer) clearInterval(gateSayTimer);
+    let i = 0;
+    gateSayTimer = setInterval(() => {
+      i++;
+      el.textContent = text.slice(0, i);
+      if (text[i - 1] && text[i - 1] !== " ") keySound(-60);
+      if (i >= text.length) {
+        clearInterval(gateSayTimer);
+        gateSayTimer = null;
+      }
+    }, 20);
+  }
+
+  // 四句全部通过后：弹出欢迎语，同样逐字母打出
+  function gateShowWelcome() {
+    gateQueue = gateQueue.then(() => {
+      const panel = $("#gatePanel");
+      const welcome = $("#gateWelcome");
+      if (!welcome) return;
+      if (panel) panel.style.display = "none";
+      welcome.classList.add("show");
+      const box = $("#gwText");
+      let p = Promise.resolve();
+      [
+        "> 四句口令全部匹配，资格检验通过。",
+        "> 身份确认：ROOT · 权限等级 Ω。",
+        "> 欢迎回来，管理员。枯叶堆 · 镜宫已为您解锁。"
+      ].forEach((t, i) => {
+        p = p.then(() => gateTypeLine(box, t, "gw-line" + (i === 2 ? " ok" : ""), 26));
+      });
+      return p.then(() => {
+        const b = $("#gwEnter");
+        if (b) b.classList.add("show");
+      });
+    });
+  }
+
+  // 口令回显：单行大号字，逐字母显现；空格自动跳过
+  const GATE_CHAR_MS = 52;
+  let gateEchoShown = "";
+  let gateEchoTimer = null;
+
+  function gatePaintEcho() {
+    const box = $("#gateSlots");
+    if (!box) return;
+    const phrase = GATE_PHRASES[gateStep] || "";
+    box.innerHTML = "";
+    let li = 0;
+    for (let i = 0; i < phrase.length; i++) {
+      if (phrase[i] === " ") {
+        const gap = document.createElement("span");
+        gap.className = "gate-slot space";
+        box.appendChild(gap);
+        continue;
+      }
+      const s = document.createElement("span");
+      s.className = "gate-slot";
+      if (li < gateEchoShown.length) {
+        s.classList.add("filled");
+        s.textContent = gateEchoShown[li];
+      } else if (li === gateEchoShown.length) {
+        s.classList.add("active");
+      }
+      box.appendChild(s);
+      li++;
+    }
+    // 超出预期长度的输入也照实显示，便于看出打多了
+    for (; li < gateEchoShown.length; li++) {
+      const s = document.createElement("span");
+      s.className = "gate-slot filled extra";
+      s.textContent = gateEchoShown[li];
+      box.appendChild(s);
+    }
+  }
+
+  function gateStopEcho() {
+    if (gateEchoTimer) { clearInterval(gateEchoTimer); gateEchoTimer = null; }
+  }
+
+  function gateSyncEcho() {
+    const inp = $("#gateInput");
+    if (!inp) return;
+    const target = inp.value.replace(/\s+/g, "");
+    if (target.length < gateEchoShown.length) {
+      gateEchoShown = target;
+      gatePaintEcho();
+    }
+    if (gateEchoTimer) return;
+    gateEchoTimer = setInterval(() => {
+      const cur = $("#gateInput");
+      const curTarget = cur ? cur.value.replace(/\s+/g, "") : "";
+      if (gateEchoShown.length < curTarget.length) {
+        gateEchoShown = curTarget.slice(0, gateEchoShown.length + 1);
+        gatePaintEcho();
+        keySound(-30);
+      } else if (gateEchoShown.length > curTarget.length) {
+        gateEchoShown = curTarget;
+        gatePaintEcho();
+      } else {
+        gateStopEcho();
+      }
+    }, GATE_CHAR_MS);
+  }
+
+  function gateRender() {
+    const dots = document.querySelectorAll("#gateProg span");
+    dots.forEach((d, i) => {
+      d.classList.toggle("on", i < gateStep);
+      d.classList.toggle("cur", i === gateStep);
+    });
+    const pre = $("#gatePrefix");
+    if (pre) pre.textContent = "> " + String(gateStep + 1).padStart(2, "0");
+    const inp = $("#gateInput");
+    if (inp) {
+      inp.value = "";
+      inp.focus();
+    }
+    gateStopEcho();
+    gateEchoShown = "";
+    gatePaintEcho();
+    const row = $("#gateRow");
+    if (row) row.classList.remove("bad");
+  }
+
+  function gateUnlock() {
+    document.body.classList.remove("gated");
+    const gate = $("#gate");
+    if (gate) {
+      gate.classList.add("gone");
+      setTimeout(() => gate.remove(), 700);
+    }
+    switchView("contracts");
+  }
+
+  function gateSubmit() {
+    const inp = $("#gateInput");
+    if (!inp) return;
+    const raw = inp.value.trim();
+    if (!raw) return;
+    gateStopEcho();
+    gateEchoShown = inp.value.replace(/\s+/g, "");
+    gatePaintEcho();
+    const panel = $("#gatePanel");
+    const row = $("#gateRow");
+
+    if (gateNorm(raw) === gateNorm(GATE_PHRASES[gateStep])) {
+      gateFails = 0;
+      gateStep++;
+      blip(760, 0.1, 0.045, "sine");
+      if (gateStep >= GATE_PHRASES.length) {
+        const pre = $("#gatePrefix");
+        if (pre) pre.textContent = "> OK";
+        document.querySelectorAll("#gateProg span").forEach(d => { d.classList.remove("cur"); d.classList.add("on"); });
+        inp.disabled = true;
+        const go = $("#gateGo");
+        if (go) go.disabled = true;
+        gateShowWelcome();
+        return;
+      }
+      gateSay(`口令正确。第 ${gateStep + 1} 句已解锁。`, "ok");
+      gateRender();
+    } else {
+      gateFails++;
+      blip(180, 0.16, 0.04, "square");
+      gateSay(gateFails >= 3
+        ? `口令错误。当前需要第 ${gateStep + 1} 句；空格可省略。`
+        : `口令错误。当前需要第 ${gateStep + 1} 句。`, "bad");
+      if (panel) {
+        panel.classList.remove("err");
+        void panel.offsetWidth;
+        panel.classList.add("err");
+      }
+      if (row) row.classList.add("bad");
+      inp.select();
+    }
+  }
+
+  function gateInit() {
+    const inp = $("#gateInput");
+    const go = $("#gateGo");
+    if (!inp || !go) { switchView("contracts"); return; }
+    go.addEventListener("click", gateSubmit);
+    inp.addEventListener("input", gateSyncEcho);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); gateSubmit(); }
+    });
+    const enter = $("#gwEnter");
+    if (enter) enter.addEventListener("click", gateUnlock);
+    gateRender();
+    gateSay("检测到未授权访问。请依次输入四句口令，空格可省略。", "dim");
+    setTimeout(() => inp.focus(), 300);
+  }
+
+  // ============================================================
+  //  启动
+  // ============================================================
+  const sndBtn = $("#sndBtn");
+  if (sndBtn) {
+    sndBtn.addEventListener("click", () => setSound(!soundOn));
+    setSound(false);
+  }
+  gateInit();
+
+</script>
+</body>
+</html>

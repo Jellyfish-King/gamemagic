@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魔法课程总览 · 思维导图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f7f4ec; color: #2c2c28;
+    padding: 32px 30px 44px; line-height: 1.6;
+  }
+  .kicker { font-size: 11px; letter-spacing: 3px; color: #6b7d70; text-align: center; }
+  h1 { font-size: 26px; color: #24402c; text-align: center; margin: 8px 0 6px; letter-spacing: 1px; }
+  .sub { font-size: 13px; color: #8a8a80; text-align: center; }
+  .divider { height: 1px; background: #e2e6dc; margin: 20px 0 0; }
+
+  .root {
+    position: relative; width: max-content; margin: 26px auto 0;
+    padding: 14px 34px; border-radius: 14px;
+    background: #2d5a3d; color: #fff;
+    font-size: 22px; font-weight: 700; letter-spacing: 2px;
+    box-shadow: 0 6px 18px rgba(45, 90, 61, .22);
+    text-align: center;
+  }
+  .root span { display: block; font-size: 11px; font-weight: 400; letter-spacing: 3px; color: #cfe0d4; margin-top: 2px; }
+  .root::after {
+    content: ""; position: absolute; left: 50%; bottom: -22px;
+    width: 2px; height: 22px; background: #b9cfbd; transform: translateX(-50%);
+  }
+
+  .map { position: relative; margin-top: 46px; }
+  .map::before {
+    content: ""; position: absolute; top: -24px; left: 12.5%; right: 12.5%;
+    height: 2px; background: #b9cfbd;
+  }
+  .cols { display: flex; gap: 24px; }
+
+  .domain {
+    position: relative; flex: 1 1 0; min-width: 0;
+    background: #fff; border: 1px solid #e2e6dc; border-radius: 14px;
+    padding: 0 0 18px; box-shadow: 0 4px 14px rgba(107, 125, 112, .08);
+    overflow: hidden;
+  }
+  .domain::before {
+    content: ""; position: absolute; top: -24px; left: 50%;
+    width: 2px; height: 24px; background: #b9cfbd; transform: translateX(-50%);
+  }
+  .domain-head {
+    padding: 16px 20px 12px; border-bottom: 1px solid #eef0ea; margin-bottom: 14px;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .domain-head h2 { font-size: 18px; letter-spacing: 1px; }
+  .domain-head em { font-style: normal; font-size: 11px; color: #9a9a92; white-space: nowrap; }
+  .theory .domain-head { border-top: 5px solid #4f7f63; }
+  .beast .domain-head { border-top: 5px solid #8a6f55; }
+  .apply .domain-head { border-top: 5px solid #5b8f74; }
+  .culture .domain-head { border-top: 5px solid #3f6b52; }
+  .theory .domain-head h2 { color: #3f6b52; }
+  .beast .domain-head h2 { color: #6b5540; }
+  .apply .domain-head h2 { color: #4a7a5f; }
+  .culture .domain-head h2 { color: #345a46; }
+
+  .group { padding: 0 20px; margin-bottom: 16px; }
+  .group:last-child { margin-bottom: 0; }
+  .group-title { font-size: 15px; font-weight: 700; color: #2f4d3b; margin-bottom: 4px; }
+  .group-note { font-size: 11.5px; color: #9a6a6a; background: #fbf5f5; border-left: 3px solid #d9b8b8; padding: 3px 8px; border-radius: 0 4px 4px 0; margin: 5px 0 8px; }
+  .tree { list-style: none; margin-left: 4px; padding-left: 14px; border-left: 2px solid #e9eee3; }
+  .tree > li { position: relative; padding: 4px 0 4px 14px; font-size: 13px; color: #3c3c36; }
+  .tree > li::before {
+    content: ""; position: absolute; left: 0; top: 14px; width: 9px; height: 2px; background: #dfe6da;
+  }
+  .tree .leaf { display: block; font-size: 11.5px; color: #8a8a80; margin-top: 1px; }
+  .tree .depth2 { margin-top: 2px; padding-left: 14px; border-left: 2px solid #f0f3ea; }
+  .tree .depth2 > li { position: relative; padding: 2px 0 2px 12px; font-size: 12.5px; color: #55554d; }
+  .tree .depth2 > li::before {
+    content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 2px; background: #e6ebe0;
+  }
+  .tag {
+    display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px;
+    font-size: 10.5px; color: #7a6a3f; background: #f7f1e2; vertical-align: 1px;
+  }
+  footer { text-align: center; font-size: 11px; color: #9a9a92; margin-top: 30px; }
+
+  @media (max-width: 900px) {
+    body { padding: 24px 16px 36px; }
+    .cols { flex-direction: column; }
+    .domain { width: 100%; flex: 0 0 auto; }
+    .map::before { display: none; }
+    .domain::before { display: none; }
+    .root { margin-top: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="kicker">NANJIXING ACADEMY · 课程总览</div>
+<h1>魔法课程总览</h1>
+<div class="sub">不知道课程有哪些的同学看过来</div>
+<div class="divider"></div>
+
+<div class="root">魔法课程<span>四大板块</span></div>
+
+<div class="map">
+  <div class="cols">
+    <section class="domain theory">
+      <div class="domain-head"><h2>魔法理论</h2><em>3 门</em></div>
+
+      <div class="group">
+        <div class="group-title">魔法符号学</div>
+        <div class="group-note">注意：和魔咒符文完全不是一种东西！</div>
+        <ul class="tree">
+          <li>魔力量化方法<span class="leaf">魔力计算 · 魔力分配</span></li>
+          <li>魔阵构造解析<span class="leaf">平面魔阵 · 立体魔阵</span></li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法原理</div>
+        <ul class="tree">
+          <li>魔法起源理论
+            <ul class="tree depth2">
+              <li>魔力起源<span class="leaf">粒子魔力 · 波动魔力</span></li>
+              <li>魔阵作用原理<span class="leaf">魔阵结构搭建 · 魔阵能量波动</span></li>
+              <li>附魔机理<span class="leaf">附魔魔力学 · 附魔能量学</span></li>
+            </ul>
+          </li>
+          <li>魔法应用科学<span class="leaf">魔力应用科学 · 魔阵优化理论 · 附魔与魔介质</span></li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔药学</div>
+        <ul class="tree">
+          <li>基础魔药学
+            <span class="leaf">基础魔药物质（魔气 / 魔晶 / 传统魔药）</span>
+            <span class="leaf">基础魔药反应（状态转换 / 性质转换）</span>
+          </li>
+          <li>魔药学基础
+            <span class="leaf">结构基础（微观结构 / 宏观表征）</span>
+            <span class="leaf">反应基础（反应机理 / 反应条件 / 反应与能量）</span>
+          </li>
+          <li>魔兽魔药学<span class="tag">选修</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="domain beast">
+      <div class="domain-head"><h2>魔兽学</h2><em>3 门</em></div>
+
+      <div class="group" style="margin-bottom: 12px;">
+        <div class="group-note" style="margin: 0;">注意：魔兽不属于生物</div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔兽进化史</div>
+        <ul class="tree">
+          <li>生物引发过程</li>
+          <li>魔兽演化过程</li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔兽习性学</div>
+        <ul class="tree">
+          <li>动物型魔兽习性</li>
+          <li>植物型及微生物型魔兽习性</li>
+          <li>非生物型魔兽习性<span class="tag">难点</span>
+            <span class="leaf">前两类与生物习性相似</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔兽驯化技术</div>
+        <ul class="tree">
+          <li>控制引发技术</li>
+          <li>魔宠饲养技术</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="domain apply">
+      <div class="domain-head"><h2>魔法应用</h2><em>3 门</em></div>
+
+      <div class="group">
+        <div class="group-title">魔咒学</div>
+        <ul class="tree">
+          <li>现代通用魔咒<span class="leaf">魔咒符文 · 魔咒发音</span></li>
+          <li>古魔咒<span class="leaf">古魔咒符文 · 古魔咒发音</span></li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法实操教程</div>
+        <div class="group-note">根据你的魔法类型分配课程</div>
+        <ul class="tree">
+          <li>魔力使用训练<span class="leaf">攻击：魔力爆发与集中 / 控制：魔力凝集与控制 / 治愈：魔力发散与流动</span></li>
+          <li>魔法战术训练<span class="leaf">单人协调训练 · 小组配合训练</span></li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法通信</div>
+        <ul class="tree">
+          <li>魔法与程序设计</li>
+          <li>魔法与信息安全</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="domain culture">
+      <div class="domain-head"><h2>魔法文化</h2><em>5 门</em></div>
+
+      <div class="group">
+        <div class="group-title">魔法史</div>
+        <ul class="tree">
+          <li>魔法人物史</li>
+          <li>魔法与人文历史</li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法与地缘科学</div>
+        <ul class="tree">
+          <li>魔法与地质</li>
+          <li>魔法与气候</li>
+          <li>魔法与地缘人文</li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法与人文社会</div>
+        <ul class="tree">
+          <li>魔法礼仪与道德</li>
+          <li>魔法规范与制度</li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法仪态</div>
+        <ul class="tree">
+          <li>咒语设计</li>
+          <li>动作设计</li>
+        </ul>
+      </div>
+
+      <div class="group">
+        <div class="group-title">魔法造型</div>
+        <ul class="tree">
+          <li>战斗服设计</li>
+          <li>魔阵设计</li>
+          <li>魔法效果设计</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div style="text-align:center; margin-top:18px; font-size:12px; color:#9a6a6a; background:#fbf5f5; border:1px solid #ecdcdc; border-radius:10px; padding:8px 14px; display:table; margin-left:auto; margin-right:auto;">
+  ※ 注意：魔兽不属于生物
+</div>
+
+<footer>南极星学院 · 资料共享 · 仅供校内学习使用</footer>
+</body>
+</html>
