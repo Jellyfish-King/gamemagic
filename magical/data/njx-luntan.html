@@ -1,0 +1,5405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南极星学院 · 校园论坛</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f2eb;
+    color: #222;
+    min-height: 100vh;
+  }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    background: #2d5a3d; color: #fff;
+    padding: 22px 36px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .topbar .logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .school-badge {
+    width: 76px; height: 76px; border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    border: 2px dashed rgba(255,255,255,.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: rgba(255,255,255,.7);
+    flex-shrink: 0;
+    cursor: pointer;
+    background-size: cover; background-position: center;
+    transition: .15s;
+  }
+  .school-badge:hover {
+    background-color: rgba(255,255,255,.25);
+    border-color: #fff;
+  }
+  .school-badge.has-img {
+    border-style: solid;
+    border-color: rgba(255,255,255,.6);
+  }
+  .school-name {
+    font-size: 28px; font-weight: 700; letter-spacing: 2px;
+  }
+  .school-name span {
+    display: block; font-size: 14px; font-weight: 400;
+    opacity: .75; letter-spacing: 0; margin-top: 2px;
+  }
+
+  .nav {
+    display: flex; gap: 4px;
+  }
+  .nav-item {
+    padding: 8px 16px; font-size: 14px;
+    color: rgba(255,255,255,.75);
+    cursor: pointer; border-radius: 6px;
+    transition: .15s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,.18); color: #fff; font-weight: 600; }
+
+  .user-area {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: #888; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.4);
+    transition: .15s;
+    background-size: cover; background-position: center;
+  }
+  .avatar-btn:hover { border-color: #fff; transform: scale(1.05); }
+  .avatar-btn.logged-in { background: #ff8c42; }
+  .login-hint {
+    font-size: 12px; color: #ffc4c4;
+    cursor: pointer; user-select: none;
+    transition: .15s;
+  }
+  .login-hint:hover { color: #fff; }
+
+  /* ===== 容器 ===== */
+  .container {
+    max-width: 900px; margin: 24px auto; padding: 0 16px;
+  }
+  .card {
+    background: #fff; border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .card h2 {
+    font-size: 18px; color: #2d5a3d;
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 2px solid #eef0ea;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2::before {
+    content: ""; width: 4px; height: 18px;
+    background: #2d5a3d; border-radius: 2px;
+  }
+  .card p {
+    font-size: 14px; line-height: 1.9; color: #444;
+    margin-bottom: 10px;
+  }
+  .card p:last-child { margin-bottom: 0; }
+  .info-row {
+    display: flex; gap: 12px; padding: 8px 0;
+    font-size: 13px; border-bottom: 1px dashed #eee;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label { color: #888; min-width: 70px; }
+  .info-row .value { color: #333; }
+
+  /* ===== 校园风采横幅 ===== */
+  .campus-banner {
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    background: #e6e3db;
+    background-size: contain; background-repeat: no-repeat; background-position: center;
+    margin-bottom: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #999; font-size: 14px;
+    border: 2px dashed #ccc;
+    transition: .15s;
+    overflow: hidden;
+  }
+  .campus-banner:hover {
+    border-color: #2d5a3d;
+    color: #2d5a3d;
+    background-color: #ece9e0;
+  }
+  .campus-banner.has-img {
+    border: none;
+    color: transparent;
+    box-shadow: 0 4px 16px rgba(0,0,0,.1);
+  }
+
+  /* ===== 帖子列表 ===== */
+  .post-item {
+    padding: 14px 0; border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+  }
+  .post-item:last-child { border-bottom: none; }
+  .post-item:hover .post-title { color: #2d5a3d; }
+  .post-title {
+    font-size: 15px; color: #333; margin-bottom: 6px;
+    font-weight: 500; transition: .15s;
+  }
+  .post-meta {
+    font-size: 12px; color: #999;
+    display: flex; gap: 14px;
+  }
+  .post-empty {
+    text-align: center; color: #bbb; padding: 60px 0;
+    font-size: 14px;
+  }
+
+  /* ===== 个人主页 ===== */
+  #profilePage { display: none; }
+  .profile-header {
+    background: #fff; border-radius: 10px;
+    padding: 24px 28px; margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    display: flex; align-items: center; gap: 20px;
+  }
+  .profile-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #ff8c42; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .profile-info h2 {
+    font-size: 20px; color: #2d5a3d; margin-bottom: 6px;
+  }
+.profile-info .signature {
+    font-size: 13px;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 8px;
+}
+  .profile-info .meta {
+    font-size: 13px; color: #888;
+    display: flex; gap: 16px;
+  }
+
+  .tabs {
+    display: flex; gap: 4px;
+    background: #fff; border-radius: 10px 10px 0 0;
+    padding: 0 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 14px 18px; font-size: 14px; color: #666;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    white-space: nowrap; transition: .15s;
+  }
+  .tab:hover { color: #2d5a3d; }
+  .tab.active {
+    color: #2d5a3d; font-weight: 600;
+    border-bottom-color: #2d5a3d;
+  }
+
+  .tab-content {
+    background: #fff; border-radius: 0 0 10px 10px;
+    padding: 20px 28px; min-height: 300px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .diary-item {
+    background: #fffbf0; border-left: 3px solid #ffb84d;
+    padding: 14px 18px; margin-bottom: 12px;
+    border-radius: 0 6px 6px 0;
+  }
+  .diary-item .date {
+    font-size: 12px; color: #999; margin-bottom: 6px;
+  }
+  .diary-item .text {
+    font-size: 14px; line-height: 1.7; color: #444;
+    white-space: pre-wrap;
+  }
+  .diary-notice {
+    font-size: 12px; color: #b8860b;
+    background: #fff8e6; padding: 8px 12px;
+    border-radius: 6px; margin-bottom: 16px;
+  }
+
+  .friend-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+  }
+  .friend-item:last-child { border-bottom: none; }
+  .friend-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; flex-shrink: 0;
+  }
+  .friend-item .friend-name { font-size: 14px; color: #333; }
+  .friend-item .friend-sign {
+    font-size: 12px; color: #999; margin-top: 2px;
+  }
+
+  /* ===== 帖子详情弹层 ===== */
+  #postModal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    align-items: center; justify-content: center;
+    z-index: 100; padding: 20px;
+  }
+  #postModal.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 10px;
+    max-width: 680px; width: 100%;
+    max-height: 88vh; overflow-y: auto;
+    padding: 28px 32px;
+  }
+  .modal-title {
+    font-size: 18px; color: #2d5a3d; margin-bottom: 16px;
+    padding-bottom: 12px; border-bottom: 1px solid #eee;
+  }
+
+  .floor {
+    display: flex; gap: 12px; margin-bottom: 20px;
+  }
+  .floor-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 17px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .floor-body { flex: 1; min-width: 0; }
+  .floor-name {
+    font-size: 14px; color: #2d5a3d; font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .floor-text {
+    font-size: 14px; line-height: 1.8; color: #333;
+    white-space: pre-wrap;
+  }
+
+  .divider {
+    border: none; border-top: 1px dashed #e5e5e5;
+    margin: 16px 0;
+  }
+  .reply-count {
+    font-size: 12px; color: #999; margin-bottom: 14px;
+  }
+
+  .reply-item {
+    display: flex; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid #f5f5f5;
+  }
+  .reply-item:last-child { border-bottom: none; }
+  .reply-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 13px; flex-shrink: 0;
+    background-size: cover; background-position: center;
+  }
+  .reply-body { flex: 1; min-width: 0; }
+  .reply-tag {
+    font-size: 11px; color: #aaa; margin-bottom: 2px;
+  }
+  .reply-line {
+    font-size: 13.5px; line-height: 1.7; color: #333;
+    word-break: break-word;
+  }
+  .reply-line b { color: #2d5a3d; font-weight: 600; }
+
+  .reply-actions { margin-top: 4px; }
+  .reply-mini-btn {
+    font-size: 11.5px; color: #8a8f98;
+    background: none; border: none; padding: 0; cursor: pointer;
+  }
+  .reply-mini-btn:hover { color: #2d5a3d; }
+  .reply-target-hint {
+    display: none; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #2d5a3d; background: #eef4ee;
+    border-radius: 6px; padding: 6px 10px; margin-top: 12px;
+  }
+  .reply-target-hint button {
+    background: none; border: none; color: #999;
+    cursor: pointer; font-size: 12px;
+  }
+
+  .reply-input-box {
+    display: flex; gap: 8px; margin-top: 16px;
+    padding-top: 16px; border-top: 1px solid #eee;
+  }
+  .reply-input-box input {
+    flex: 1; padding: 10px 12px; font-size: 14px;
+    border: 1px solid #d5dae0; border-radius: 6px; outline: none;
+  }
+  .reply-input-box input:focus { border-color: #2d5a3d; }
+  .reply-input-box button {
+    padding: 10px 20px; font-size: 14px;
+    background: #2d5a3d; color: #fff; border: none;
+    border-radius: 6px; cursor: pointer;
+  }
+  .reply-input-box button:hover { background: #234a31; }
+
+  .modal-close {
+    width: 100%; padding: 10px; margin-top: 14px;
+    background: #eef1f5; border: none; border-radius: 6px;
+    font-size: 14px; color: #666; cursor: pointer;
+  }
+  .modal-close:hover { background: #e2e6ec; }
+
+  /* ===== 登录弹层 ===== */
+  #loginModal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+  }
+  #loginModal.show { display: flex; }
+  .login-box {
+    background: #fff; border-radius: 12px;
+    padding: 32px 28px; width: 360px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  .login-box h1 {
+    font-size: 18px; color: #2d5a3d; text-align: center;
+    margin-bottom: 4px;
+  }
+  .login-box .sub {
+    font-size: 12px; color: #999; text-align: center;
+    margin-bottom: 22px;
+  }
+  .field { margin-bottom: 14px; }
+  .field label { font-size: 13px; color: #555; display: block; margin-bottom: 6px; }
+  .field input {
+    width: 100%; padding: 10px 12px; font-size: 14px;
+    border: 1px solid #d5dae0; border-radius: 6px; outline: none;
+  }
+  .field input:focus { border-color: #2d5a3d; }
+  #loginBtn {
+    width: 100%; padding: 11px; font-size: 15px;
+    border: none; background: #2d5a3d; color: #fff;
+    border-radius: 6px; cursor: pointer; margin-top: 6px;
+  }
+  #loginBtn:hover { background: #234a31; }
+  #loginCancel {
+    width: 100%; padding: 10px; margin-top: 8px;
+    background: transparent; border: none;
+    font-size: 13px; color: #888; cursor: pointer;
+  }
+  #loginCancel:hover { color: #444; }
+  #loginError {
+    color: #d9534f; font-size: 13px; text-align: center;
+    margin-top: 10px; min-height: 18px;
+  }
+.profile-layout {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 18px;
+    align-items: start;
+}
+.profile-main { min-width: 0; }
+
+.profile-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.side-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.side-card h3 {
+    font-size: 13px;
+    color: #2d5a3d;
+    font-weight: 600;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef0ea;
+}
+.side-card .side-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #555;
+    word-break: break-word;
+}
+
+@media (max-width: 720px) {
+    .profile-layout { grid-template-columns: 1fr; }
+}
+.notice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.notice-item {
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #f5f7f3;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #555;
+    transition: .15s;
+}
+.notice-item:hover { background: #eef3ea; }
+.notice-item.unread {
+    background: #fff8e6;
+    border-left: 3px solid #d4a76a;
+    padding-left: 7px;
+    font-weight: 500;
+    color: #333;
+}
+.notice-item .notice-from {
+    font-size: 11px;
+    color: #999;
+    margin-bottom: 3px;
+}
+/* ==========================================================
+   可爱主题 · 日间 / 夜间
+   ========================================================== */
+:root {
+  --bg: #fff4f8;
+  --bg-blob: rgba(255, 190, 214, .45);
+  --card: #fffdfe;
+  --card-soft: #fff8fb;
+  --text: #5c4654;
+  --text-2: #826d7b;
+  --muted: #b9a5b2;
+  --line: #f9dce8;
+  --line-strong: #f3c6d8;
+  --accent: #ff9fbd;
+  --accent-2: #a99bf5;
+  --accent-deep: #dd5f89;
+  --accent-soft: #ffe4ee;
+  --soft: #fff1f6;
+  --warm: #fff8ec;
+  --warm-line: #ffc98a;
+  --gold: #c9994e;
+  --hover: #fff0f6;
+  --input: #fffafc;
+  --shadow: 0 8px 22px rgba(255, 150, 185, .16);
+  --shadow-lift: 0 14px 30px rgba(255, 150, 185, .28);
+  --topbar: linear-gradient(135deg, #ffc3d7 0%, #ffe4ec 52%, #d7ecff 100%);
+  --topbar-text: #7c4059;
+  --topbar-sub: rgba(124, 64, 89, .72);
+  --topbar-border: rgba(255, 255, 255, .75);
+  --nav-hover: rgba(255, 255, 255, .45);
+  --nav-active: rgba(255, 255, 255, .72);
+  --danger: #d9534f;
+  --overlay: rgba(84, 42, 66, .42);
+  --topbar-shadow: 0 10px 26px rgba(255, 160, 195, .22);
+}
+
+html[data-theme="night"] {
+  --bg: #181330;
+  --bg-blob: rgba(150, 120, 255, .20);
+  --card: #241e3d;
+  --card-soft: #2a2347;
+  --text: #ece6fb;
+  --text-2: #c0b5da;
+  --muted: #887ca3;
+  --line: #3a3159;
+  --line-strong: #4d4179;
+  --accent: #c3a1ff;
+  --accent-2: #8ecbff;
+  --accent-deep: #c9a6ff;
+  --accent-soft: #332a55;
+  --soft: #2b2447;
+  --warm: #332b4d;
+  --warm-line: #a482d8;
+  --gold: #e2bd87;
+  --hover: #312955;
+  --input: #201a38;
+  --shadow: 0 8px 22px rgba(0, 0, 0, .35);
+  --shadow-lift: 0 16px 34px rgba(0, 0, 0, .5);
+  --topbar: linear-gradient(135deg, #2b2452 0%, #3b2d68 55%, #22315a 100%);
+  --topbar-text: #f1e9ff;
+  --topbar-sub: rgba(241, 233, 255, .72);
+  --topbar-border: rgba(255, 255, 255, .12);
+  --nav-hover: rgba(255, 255, 255, .1);
+  --nav-active: rgba(255, 255, 255, .18);
+  --danger: #ff8fa3;
+  --overlay: rgba(6, 4, 18, .62);
+  --topbar-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+
+body {
+  font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 10%, var(--bg-blob) 0, transparent 34%),
+    radial-gradient(circle at 92% 4%, var(--bg-blob) 0, transparent 28%),
+    radial-gradient(circle at 84% 94%, var(--bg-blob) 0, transparent 32%);
+  background-attachment: fixed;
+  color: var(--text);
+  transition: background-color .35s ease, color .35s ease;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--bg-blob) 1.2px, transparent 1.4px);
+  background-size: 28px 28px;
+  opacity: .5;
+}
+::selection { background: var(--accent-soft); color: var(--accent-deep); }
+
+/* ---------- 顶部栏 ---------- */
+.topbar {
+  background: var(--topbar);
+  color: var(--topbar-text);
+  padding: 20px 32px 22px;
+  border-radius: 0 0 30px 30px;
+  border-bottom: 3px solid var(--topbar-border);
+  box-shadow: var(--topbar-shadow);
+  gap: 18px;
+  flex-wrap: wrap;
+  transition: background .35s ease, color .35s ease;
+}
+.topbar .logo { gap: 14px; min-width: 0; }
+.school-badge {
+  width: 74px; height: 74px;
+  background: rgba(255, 255, 255, .32);
+  border: 3px dashed rgba(255, 255, 255, .8);
+  color: var(--topbar-sub);
+  box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .14);
+  cursor: default;
+}
+.school-badge:hover {
+  background-color: rgba(255, 255, 255, .32);
+  border-color: rgba(255, 255, 255, .8);
+}
+.school-badge.has-img { border: 3px solid var(--topbar-border); }
+.school-name {
+  font-size: 26px; letter-spacing: 1px;
+  color: var(--topbar-text);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .25);
+}
+.school-name span { font-size: 13px; opacity: .8; }
+.nav { gap: 6px; flex-wrap: wrap; }
+.nav-item {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--topbar-sub);
+  transition: .18s;
+}
+.nav-item:hover { background: var(--nav-hover); color: var(--topbar-text); }
+.nav-item.active {
+  background: var(--nav-active);
+  color: var(--topbar-text);
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .06);
+}
+.user-area { flex-shrink: 0; }
+.avatar-btn {
+  background: var(--accent-2);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, .6);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+}
+.avatar-btn:hover { border-color: #fff; }
+.avatar-btn.logged-in { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.login-hint { color: var(--topbar-sub); }
+.login-hint:hover { color: var(--topbar-text); }
+
+/* 日夜切换按钮 */
+.theme-toggle {
+  width: 42px; height: 42px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--topbar-border);
+  background: var(--nav-hover);
+  color: var(--topbar-text);
+  font-size: 19px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform .28s ease, background .2s ease, border-color .2s ease;
+}
+.theme-toggle:hover {
+  transform: rotate(22deg) scale(1.08);
+  background: var(--nav-active);
+  border-color: #fff;
+}
+.theme-toggle:active { transform: scale(.94); }
+
+/* ---------- 容器 / 卡片 ---------- */
+.container { max-width: 920px; margin: 26px auto; padding: 0 16px; }
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  padding: 24px 28px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  transition: background .35s ease, border-color .35s ease;
+}
+.card h2 {
+  font-size: 18px;
+  color: var(--accent-deep);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed var(--line);
+  gap: 10px;
+}
+.card h2::before {
+  width: 8px; height: 18px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+}
+.card p { color: var(--text-2); line-height: 1.9; }
+.info-row { border-bottom: 1px dashed var(--line); }
+.info-row .label { color: var(--muted); }
+.info-row .value { color: var(--text); }
+
+/* ---------- 校园风采 ---------- */
+.campus-banner {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 22px;
+  background-color: var(--card-soft);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 3px dashed var(--line-strong);
+  color: var(--muted);
+  box-shadow: var(--shadow);
+  cursor: default;
+}
+.campus-banner:hover {
+  border-color: var(--line-strong);
+  color: var(--muted);
+  background-color: var(--card-soft);
+}
+.campus-banner.has-img {
+  border: none;
+  box-shadow: var(--shadow-lift);
+  background-color: transparent;
+}
+
+/* ---------- 各版块顶图 ---------- */
+.board-banner {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: transparent;
+}
+.board-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+.board-banner.is-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 28px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--muted);
+  background: var(--card-soft);
+  border: 3px dashed var(--line-strong);
+}
+
+/* ---------- 角落装饰：day.png / night.png ---------- */
+.corner-art-wrap {
+  position: fixed;
+  right: 10px;
+  bottom: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.corner-art {
+  display: block;
+  width: clamp(160px, 18vw, 240px);
+  height: auto;
+  max-height: 46vh;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 8px 18px rgba(120, 60, 90, .16));
+}
+.corner-art:hover { filter: drop-shadow(0 10px 22px rgba(120, 60, 90, .26)) brightness(1.03); }
+.corner-art.shake { animation: mascotShake .4s ease-in-out; }
+@keyframes mascotShake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.2deg); }
+  55% { transform: rotate(1.2deg); }
+  80% { transform: rotate(-.5deg); }
+}
+.corner-bubble {
+  position: absolute;
+  right: 4px;
+  bottom: 100%;
+  margin-bottom: 10px;
+  max-width: 220px;
+  padding: 10px 14px;
+  background: var(--card);
+  color: var(--text);
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift);
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: .2px;
+  opacity: 0;
+  transform: translateY(8px) scale(.96);
+  transform-origin: bottom right;
+  transition: opacity .2s ease, transform .2s ease;
+  pointer-events: none;
+}
+.corner-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+.corner-bubble::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: var(--card);
+  border-right: 2px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+.corner-art.night-only { display: none; }
+html[data-theme="night"] .corner-art.day-only { display: none; }
+html[data-theme="night"] .corner-art.night-only { display: block; }
+@media (max-width: 860px) {
+  .corner-art-wrap { right: 4px; }
+  .corner-art { width: 130px; max-height: 30vh; }
+  .corner-bubble { max-width: 180px; font-size: 12px; padding: 8px 11px; }
+}
+
+/* ---------- 帖子列表 ---------- */
+.post-item {
+  padding: 13px 14px;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 14px;
+  transition: background .16s ease;
+}
+.post-item:hover { background: var(--hover); }
+.post-item:hover .post-title { color: var(--accent-deep); }
+.post-title { color: var(--text); font-weight: 600; }
+.post-meta { color: var(--muted); flex-wrap: wrap; }
+.post-empty { color: var(--muted); }
+
+/* ---------- 个人主页 ---------- */
+.profile-header {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.profile-avatar {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border: 3px solid var(--accent-soft);
+  box-shadow: var(--shadow);
+}
+.profile-info h2 { color: var(--accent-deep); }
+.profile-info .signature { color: var(--muted); }
+.profile-info .meta { color: var(--text-2); flex-wrap: wrap; }
+
+.tabs {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-bottom: none;
+  border-radius: 22px 22px 0 0;
+  padding: 8px 12px 0;
+  box-shadow: var(--shadow);
+}
+.tab {
+  border-radius: 12px 12px 0 0;
+  color: var(--text-2);
+  transition: .16s;
+}
+.tab:hover { color: var(--accent-deep); background: var(--hover); }
+.tab.active {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tab-content {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-top: none;
+  border-radius: 0 0 22px 22px;
+  box-shadow: var(--shadow);
+}
+
+.diary-item {
+  background: var(--warm);
+  border-left: 4px solid var(--warm-line);
+  border-radius: 4px 16px 16px 4px;
+}
+.diary-item .date { color: var(--muted); }
+.diary-item .text { color: var(--text-2); }
+.diary-notice { color: var(--gold); background: var(--soft); border-radius: 12px; }
+.diary-write-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.diary-write-btn {
+  padding: 6px 15px; font-size: 12.5px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--line-strong); background: var(--card); color: var(--text-2);
+  transition: .15s;
+}
+.diary-write-btn:hover { border-color: var(--accent); color: var(--accent); }
+.diary-editor {
+  background: var(--card-soft); border: 1.5px dashed var(--line-strong);
+  border-radius: 14px; padding: 12px; margin-bottom: 14px;
+}
+.diary-editor textarea {
+  width: 100%; min-height: 96px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; font: inherit; font-size: 13.5px; line-height: 1.8;
+  background: var(--card); color: var(--text); outline: none;
+}
+.diary-editor textarea:focus { border-color: var(--accent); }
+.diary-editor-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px; font-size: 12px; color: var(--muted);
+}
+.diary-save-btn {
+  padding: 7px 20px; border: none; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #fff; font-size: 13px; font-weight: 600;
+}
+.diary-save-btn:hover { filter: brightness(1.06); }
+.diary-save-hint { color: var(--gold); margin-left: 8px; }
+.msg-author {
+  font-size: 11.5px; color: var(--muted);
+  margin-bottom: 3px; padding-left: 2px;
+}
+.chat-messages.revealing .chat-msg,
+.chat-msg.pop { animation: msgPop .38s ease both; }
+@keyframes msgPop {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.friend-item { border-bottom: 1px dashed var(--line); }
+.friend-item .friend-name { color: var(--text); }
+.friend-item .friend-sign { color: var(--muted); }
+
+/* ---------- 侧栏 ---------- */
+.side-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.side-card h3 {
+  color: var(--accent-deep);
+  border-bottom: 1.5px dashed var(--line);
+}
+.side-card .side-text { color: var(--text-2); }
+.notice-item {
+  background: var(--soft);
+  color: var(--text-2);
+  border-radius: 12px;
+}
+.notice-item:hover { background: var(--hover); }
+.notice-item.unread {
+  background: var(--warm);
+  border-left: 3px solid var(--warm-line);
+  color: var(--text);
+}
+.notice-item .notice-from { color: var(--muted); }
+
+/* ---------- 弹层 ---------- */
+#postModal, #loginModal {
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal-box {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 22px;
+  box-shadow: var(--shadow-lift);
+}
+.modal-title {
+  color: var(--accent-deep);
+  border-bottom: 2px dashed var(--line);
+}
+.floor-name { color: var(--accent-deep); }
+.floor-text { color: var(--text-2); }
+.divider { border-top: 2px dashed var(--line); }
+.reply-count { color: var(--muted); }
+.reply-item { border-bottom: 1px dashed var(--line); }
+.reply-tag { color: var(--muted); }
+.reply-line { color: var(--text-2); }
+.reply-line b { color: var(--accent-deep); }
+.reply-input-box { border-top: 2px dashed var(--line); }
+.reply-input-box input, .field input {
+  background: var(--input);
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  color: var(--text);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.reply-input-box input:focus, .field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input::placeholder { color: var(--muted); }
+.reply-input-box button {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: filter .16s ease, transform .1s ease;
+}
+.reply-input-box button:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); filter: brightness(.95); }
+.reply-input-box button:active { transform: scale(.97); }
+.modal-close {
+  background: var(--soft);
+  color: var(--text-2);
+  border-radius: 12px;
+}
+.modal-close:hover { background: var(--hover); color: var(--text); }
+
+.login-box {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-lift);
+}
+.login-box h1 { color: var(--accent-deep); }
+.login-box .sub { color: var(--muted); }
+.field label { color: var(--text-2); }
+#loginBtn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-weight: 600;
+  border-radius: 12px;
+  transition: filter .16s ease, transform .1s ease;
+}
+#loginBtn:hover { background: linear-gradient(135deg, var(--accent), var(--accent-2)); filter: brightness(.95); }
+#loginBtn:active { transform: scale(.98); }
+#loginCancel { color: var(--muted); }
+#loginCancel:hover { color: var(--text-2); }
+#loginError { color: var(--danger); }
+
+/* ---------- 小屏适配 ---------- */
+@media (max-width: 860px) {
+  .topbar { padding: 18px 18px 20px; gap: 12px; }
+  .school-badge { width: 58px; height: 58px; }
+  .school-name { font-size: 20px; }
+  .nav { order: 3; width: 100%; justify-content: center; }
+  .user-area { order: 2; margin-left: auto; }
+  .card { padding: 20px 18px; border-radius: 20px; }
+}
+
+/* ---------- 搜索 ---------- */
+.search-box {
+  display: flex; align-items: center; gap: 4px;
+  flex: 1 1 220px; min-width: 170px; max-width: 300px;
+  background: rgba(255, 255, 255, .55);
+  border: 2px solid var(--topbar-border);
+  border-radius: 999px;
+  padding: 4px 5px 4px 14px;
+  transition: background .2s ease, border-color .2s ease;
+}
+html[data-theme="night"] .search-box { background: rgba(255, 255, 255, .08); }
+.search-box:focus-within {
+  background: rgba(255, 255, 255, .82);
+  border-color: #fff;
+}
+html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 255, .14); }
+.search-box input {
+  flex: 1; min-width: 0;
+  border: none; outline: none; background: transparent;
+  font-family: inherit; font-size: 13px;
+  color: var(--topbar-text);
+}
+.search-box input::placeholder { color: var(--topbar-sub); }
+.search-box button {
+  flex-shrink: 0;
+  width: 30px; height: 30px;
+  border: none; border-radius: 50%;
+  background: var(--nav-active); color: var(--topbar-text);
+  font-size: 14px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: .16s;
+}
+.search-box button:hover { background: var(--nav-hover); }
+.search-summary {
+  font-size: 13px; color: var(--text-2); line-height: 1.7;
+  margin-bottom: 10px; word-break: break-word;
+}
+.search-summary b { color: var(--accent-deep); }
+.search-note {
+  font-size: 12px; color: var(--muted); line-height: 1.7;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1.5px dashed var(--line);
+}
+.board-tag {
+  display: inline-block; margin-right: 6px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  background: var(--accent-soft); color: var(--accent-deep);
+}
+.post-snippet {
+  font-size: 12.5px; color: var(--text-2); line-height: 1.7;
+  margin: 4px 0 6px; word-break: break-word;
+}
+.post-snippet mark, .post-title mark {
+  background: var(--accent-soft); color: var(--accent-deep);
+  border-radius: 4px; padding: 0 2px;
+}
+.local-hint {
+  font-size: 11px; color: var(--muted); text-align: center;
+  margin-top: 10px; line-height: 1.6;
+}
+.local-tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 400;
+  color: var(--muted); background: var(--soft);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 0 4px; margin-left: 4px;
+}
+
+/* ---------- 板块标题 / 发帖按钮 ---------- */
+.board-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.board-desc {
+  font-size: 13px; color: var(--muted); line-height: 1.7;
+  margin: 0 !important;
+}
+.compose-btn {
+  flex-shrink: 0; padding: 7px 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent-deep); font-family: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  transition: .16s;
+}
+.compose-btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+
+/* ---------- 胆小勿入：二级板块 ---------- */
+.sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.sub-tab {
+  padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; color: var(--text-2);
+  background: var(--soft); border: 1.5px solid var(--line);
+  transition: .16s; user-select: none;
+}
+.sub-tab:hover { background: var(--hover); color: var(--accent-deep); }
+.sub-tab.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; border-color: transparent; font-weight: 700;
+}
+
+/* ---------- 好友聊天 ---------- */
+.chat-wrap { display: grid; grid-template-columns: 205px minmax(0, 1fr); gap: 12px; }
+.chat-side {
+  border-right: 2px dashed var(--line);
+  padding-right: 10px; overflow-y: auto; max-height: 500px;
+}
+.chat-side-title {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  padding: 4px 10px 8px; letter-spacing: 1px;
+}
+.chat-friend {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: 12px;
+  cursor: pointer; transition: background .15s;
+}
+.chat-friend:hover { background: var(--hover); }
+.chat-friend.active { background: var(--accent-soft); }
+.chat-friend .friend-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 14px;
+  background-size: cover; background-position: center;
+}
+.chat-friend .friend-name { font-size: 13px; color: var(--text); font-weight: 600; }
+.chat-friend .friend-sign {
+  font-size: 11px; color: var(--muted); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chat-me { border-bottom: 2px dashed var(--line); border-radius: 0; margin-bottom: 4px; }
+.chat-main {
+  display: flex; flex-direction: column; min-width: 0;
+  height: 500px; border: 2px solid var(--line);
+  border-radius: 18px; overflow: hidden;
+  background: var(--card-soft);
+}
+.chat-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-bottom: 2px dashed var(--line);
+  background: var(--card);
+}
+.chat-header .friend-avatar { width: 36px; height: 36px; }
+.chat-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.chat-sign { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-msg { display: flex; gap: 8px; align-items: flex-end; }
+.chat-msg.mine { flex-direction: row-reverse; }
+.chat-msg .msg-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px;
+  background-size: cover; background-position: center;
+}
+.msg-content { max-width: 78%; }
+.msg-bubble {
+  padding: 9px 12px; border-radius: 14px 14px 14px 4px;
+  background: var(--card); border: 1.5px solid var(--line);
+  font-size: 13px; line-height: 1.65; color: var(--text-2);
+  word-break: break-word; white-space: pre-wrap;
+}
+.chat-msg.mine .msg-bubble {
+  background: linear-gradient(135deg, var(--accent-soft), var(--soft));
+  border-color: var(--accent-soft); color: var(--text);
+  border-radius: 14px 14px 4px 14px;
+}
+.msg-time { font-size: 10px; color: var(--muted); margin-top: 3px; text-align: left; }
+.chat-msg.mine .msg-time { text-align: right; }
+.chat-input-row {
+  display: flex; gap: 8px; padding: 10px 12px;
+  border-top: 2px dashed var(--line); background: var(--card);
+}
+.chat-input-row input {
+  flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px;
+  font-family: inherit; color: var(--text); background: var(--input);
+  border: 2px solid var(--line-strong); border-radius: 12px; outline: none;
+}
+.chat-input-row input:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.chat-input-row button {
+  padding: 9px 18px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 700; font-family: inherit;
+  font-size: 13px; cursor: pointer;
+}
+.chat-empty {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 30px 20px;
+  font-size: 13px; color: var(--muted); line-height: 1.9;
+}
+
+/* ---------- 好友搜索 / 申请 ---------- */
+.friend-search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.friend-search-row input {
+  flex: 1; min-width: 0; padding: 9px 12px; font-size: 13px;
+  font-family: inherit; color: var(--text); background: var(--input);
+  border: 2px solid var(--line-strong); border-radius: 12px; outline: none;
+}
+.friend-search-row input:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.friend-search-row button {
+  padding: 9px 18px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 700; font-family: inherit;
+  font-size: 13px; cursor: pointer;
+}
+.friend-search-results { margin-bottom: 12px; max-height: 240px; overflow-y: auto; }
+.friend-result {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; margin-bottom: 6px;
+  border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--card);
+}
+.friend-result .friend-avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 13px;
+  background-size: cover; background-position: center;
+}
+.friend-result .fr-info { flex: 1; min-width: 0; }
+.friend-result .fr-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.friend-result .fr-sub {
+  font-size: 11px; color: var(--muted); margin-top: 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fr-btn {
+  flex-shrink: 0; padding: 6px 12px; border: none; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-deep);
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.fr-btn:hover { filter: brightness(.96); }
+.fr-btn.done { background: var(--soft); color: var(--muted); cursor: default; }
+.friend-search-empty { font-size: 12.5px; color: var(--muted); padding: 8px 2px 10px; }
+
+/* ---------- 注册 / 发帖弹层 ---------- */
+#registerModal, #composeModal {
+  display: none; position: fixed; inset: 0;
+  background: var(--overlay);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  align-items: center; justify-content: center;
+  z-index: 300; padding: 20px;
+}
+#registerModal.show, #composeModal.show { display: flex; }
+.panel-box {
+  background: var(--card); border: 2px solid var(--line);
+  border-radius: 24px; box-shadow: var(--shadow-lift);
+  width: 400px; max-width: 100%; max-height: 92vh;
+  overflow-y: auto; padding: 28px 26px;
+}
+.panel-box h1 { font-size: 18px; color: var(--accent-deep); text-align: center; margin-bottom: 4px; }
+.panel-box .sub { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+.panel-box .field label { font-size: 13px; color: var(--text-2); display: block; margin-bottom: 6px; }
+.panel-box .field input, .panel-box .field textarea {
+  width: 100%; padding: 10px 12px; font-size: 14px;
+  font-family: inherit; color: var(--text);
+  background: var(--input); border: 2px solid var(--line-strong);
+  border-radius: 12px; outline: none; resize: vertical;
+}
+.panel-box .field textarea { min-height: 140px; line-height: 1.7; }
+.panel-box .field input:focus, .panel-box .field textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.panel-actions { display: flex; gap: 8px; margin-top: 16px; }
+.btn-main, .btn-ghost {
+  flex: 1; padding: 10px; border: none; border-radius: 12px;
+  font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.btn-main {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; font-weight: 700;
+}
+.btn-main:hover { filter: brightness(.95); }
+.btn-ghost { background: var(--soft); color: var(--text-2); }
+.btn-ghost:hover { background: var(--hover); color: var(--text); }
+.form-error { color: var(--danger); font-size: 12.5px; text-align: center; min-height: 18px; margin-top: 10px; line-height: 1.5; }
+.login-switch { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
+.login-switch span { color: var(--accent-deep); font-weight: 700; cursor: pointer; }
+.login-switch span:hover { text-decoration: underline; }
+
+.avatar-picker { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.avatar-preview {
+  width: 66px; height: 66px; border-radius: 50%; flex-shrink: 0;
+  border: 3px solid var(--accent-soft); background-color: var(--accent-soft);
+  background-size: cover; background-position: center;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent-deep); font-size: 22px; font-weight: 700;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.avatar-pick-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.upload-btn {
+  padding: 7px 14px; border: none; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-deep);
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.upload-btn:hover { filter: brightness(.96); }
+.clear-btn {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 11px; cursor: pointer; padding: 0; font-family: inherit;
+}
+.clear-btn:hover { color: var(--danger); }
+.form-hint { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+/* ---------- 移动端适配 ---------- */
+@media (max-width: 720px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  .topbar {
+    padding: 14px 14px 16px; gap: 10px;
+    border-radius: 0 0 22px 22px;
+  }
+  .topbar .logo { gap: 10px; }
+  .school-badge { width: 50px; height: 50px; font-size: 10px; border-width: 2px; }
+  .school-name { font-size: 18px; letter-spacing: .5px; }
+  .school-name span { font-size: 11px; }
+  .nav {
+    order: 3; width: 100%; justify-content: space-between;
+    gap: 4px; flex-wrap: nowrap; overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav-item { padding: 6px 11px; font-size: 13px; white-space: nowrap; }
+  .user-area { order: 2; margin-left: auto; gap: 8px; }
+  .theme-toggle { width: 36px; height: 36px; font-size: 16px; }
+  .avatar-btn { width: 34px; height: 34px; font-size: 13px; }
+  .login-hint { font-size: 11px; }
+  .search-box {
+    order: 4; flex: 1 1 100%; width: 100%;
+    min-width: 0; max-width: none;
+    padding: 5px 6px 5px 14px;
+  }
+  .search-box input { font-size: 16px; } /* 避免 iOS 聚焦时页面放大 */
+  .search-box button { width: 32px; height: 32px; }
+
+  .container { margin: 16px auto; padding: 0 12px; }
+  .card { padding: 16px 14px; border-radius: 18px; }
+  .card h2 { font-size: 16px; }
+  .campus-banner { border-radius: 16px; }
+
+  .post-item { padding: 12px 10px; }
+  .post-title { font-size: 14px; }
+  .post-meta { gap: 8px; font-size: 11px; }
+  .post-snippet { font-size: 12px; }
+
+  .profile-header { padding: 18px 16px; gap: 14px; }
+  .profile-avatar { width: 56px; height: 56px; font-size: 22px; }
+  .profile-info h2 { font-size: 17px; }
+  .tabs { padding: 6px 8px 0; }
+  .tab { padding: 11px 12px; font-size: 13px; }
+  .tab-content { padding: 14px 12px; }
+  .side-card { padding: 14px 14px; }
+  .diary-item { padding: 12px 14px; }
+  .notice-item { font-size: 12px; }
+
+  #postModal, #loginModal { padding: 10px; }
+  .modal-box {
+    padding: 20px 16px; border-radius: 18px;
+    max-height: 92vh;
+  }
+  .modal-title { font-size: 16px; }
+  .floor-avatar { width: 38px; height: 38px; font-size: 15px; }
+  .floor-text, .reply-line { font-size: 13.5px; }
+  .reply-item { gap: 8px; }
+  .reply-input-box { gap: 6px; }
+  .reply-input-box input {
+    font-size: 16px; padding: 9px 10px;
+  }
+  .reply-input-box button { padding: 9px 16px; font-size: 13px; }
+  .login-box { width: 100%; max-width: 380px; padding: 24px 20px; }
+  .field input { font-size: 16px; }
+
+  .corner-art-wrap { right: 2px; }
+  .corner-art { width: 92px; max-height: 20vh; opacity: .92; }
+}
+@media (max-width: 420px) {
+  .school-name span { display: none; }
+  .nav-item { padding: 6px 9px; font-size: 12px; }
+  .theme-toggle, .avatar-btn { width: 32px; height: 32px; }
+  .corner-art-wrap { right: 0; }
+  .corner-art { width: 68px; max-height: 14vh; opacity: .9; }
+}
+@media (max-width: 720px) {
+  .sub-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .sub-tab { white-space: nowrap; }
+
+  .chat-wrap { grid-template-columns: 1fr; gap: 10px; }
+  .chat-side {
+    display: flex; gap: 8px;
+    border-right: none; border-bottom: 2px dashed var(--line);
+    padding-right: 0; padding-bottom: 10px;
+    max-height: none; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chat-side .chat-friend {
+    min-width: 152px; border: 1.5px solid var(--line);
+    background: var(--card); flex-shrink: 0;
+  }
+  .chat-side .chat-friend.active { border-color: var(--accent); }
+  .chat-side-title { display: none; }
+  .chat-main { height: 430px; }
+  .msg-bubble { font-size: 13px; }
+  .chat-input-row input { font-size: 16px; }
+
+  #registerModal, #composeModal { padding: 10px; }
+  .panel-box { padding: 22px 18px; border-radius: 18px; }
+  .panel-box .field input, .panel-box .field textarea { font-size: 16px; }
+  .panel-box .field textarea { min-height: 120px; }
+  .board-head { gap: 8px; }
+}
+
+/* ---------- 观鸟区名单 / 资料共享文件：右侧可折叠抽屉 ---------- */
+.board-drawer {
+  position: fixed;
+  top: 138px;
+  right: max(10px, calc(50% - 896px));
+  z-index: 90;
+  display: flex;
+  align-items: flex-start;
+  font-family: inherit;
+}
+.drawer-toggle {
+  flex-shrink: 0;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 2px;
+  padding: 16px 9px;
+  border: 2px solid var(--line);
+  border-right: none;
+  border-radius: 16px 0 0 16px;
+  background: var(--card);
+  color: var(--accent-deep);
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: background .18s ease, color .18s ease;
+}
+.drawer-toggle:hover { background: var(--accent-soft); color: var(--accent-deep); }
+.drawer-toggle[aria-expanded="true"] { background: var(--accent-soft); }
+.drawer-panel {
+  width: 0;
+  max-height: calc(100vh - 190px);
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 0 solid var(--line);
+  border-radius: 20px 0 0 20px;
+  box-shadow: none;
+  transition: width .26s ease, opacity .2s ease, border-width .2s ease;
+}
+.board-drawer.open .drawer-panel {
+  width: 460px;
+  border-width: 2px;
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  box-shadow: var(--shadow-lift);
+}
+.drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border-bottom: 2px dashed var(--line);
+  flex-shrink: 0;
+}
+.drawer-title { font-size: 14px; font-weight: 700; color: var(--accent-deep); }
+.drawer-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.drawer-close {
+  width: 26px; height: 26px; flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--soft);
+  color: var(--text-2);
+  font-size: 16px; line-height: 1;
+  font-family: inherit; cursor: pointer;
+}
+.drawer-close:hover { background: var(--hover); color: var(--accent-deep); }
+.drawer-body { padding: 12px 14px 16px; overflow: auto; }
+.registry-table-wrap { overflow: auto; }
+.registry-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.registry-table th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--soft); color: var(--accent-deep);
+  font-weight: 700; text-align: left;
+  padding: 7px 6px; border-bottom: 2px solid var(--line-strong);
+  white-space: nowrap;
+}
+.registry-table td {
+  padding: 7px 6px;
+  border-bottom: 1px dashed var(--line);
+  color: var(--text-2);
+  line-height: 1.5;
+  word-break: break-word;
+}
+.registry-table tr:hover td { background: var(--hover); }
+.registry-table td.ability { color: var(--accent-deep); }
+.file-list { display: flex; flex-direction: column; gap: 9px; }
+.file-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-soft);
+}
+.file-badge {
+  width: 38px; height: 38px; flex-shrink: 0;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 12.5px; font-weight: 600; color: var(--text); line-height: 1.5; }
+.file-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.file-note { font-size: 11px; color: var(--text-2); margin-top: 3px; line-height: 1.5; }
+.file-download {
+  flex-shrink: 0; align-self: center;
+  padding: 6px 10px; border-radius: 9px;
+  background: var(--accent-soft); color: var(--accent-deep);
+  font-size: 11px; font-weight: 700; text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: .15s;
+}
+.file-download:hover { border-color: var(--accent); background: var(--card); }
+.drawer-note { font-size: 11px; color: var(--muted); line-height: 1.7; margin-top: 12px; }
+
+/* ---------- 自定义签名 ---------- */
+.sign-edit-btn {
+  float: right;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--soft);
+  color: var(--text-2);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.sign-edit-btn:hover { background: var(--hover); color: var(--accent-deep); }
+.sign-editor { display: none; margin-top: 10px; }
+.sign-editor.show { display: block; }
+.sign-editor textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--input);
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  outline: none;
+}
+.sign-editor textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sign-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.sign-actions .btn-main, .sign-actions .btn-ghost {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+.sign-hint { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+@media (max-width: 720px) {
+  .board-drawer { top: 96px; right: 6px; }
+  .board-drawer.open .drawer-panel {
+    width: min(calc(100vw - 54px), 460px);
+    max-height: calc(100vh - 150px);
+  }
+  .drawer-toggle { padding: 12px 6px; font-size: 12px; letter-spacing: 1px; }
+  .file-item { padding: 9px; }
+}
+/* ---------- 点赞 / @提及 ---------- */
+.mention {
+  color: var(--accent-deep);
+  font-weight: 700;
+  background: var(--accent-soft);
+  padding: 0 3px;
+  border-radius: 5px;
+}
+.like-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: inherit;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: .15s;
+}
+.like-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+.like-btn.liked {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+.like-btn b { font-weight: 700; }
+.like-btn.like-lg { font-size: 13px; padding: 5px 14px; border-radius: 12px; }
+.post-like-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+/* ---------- 文件在线浏览 ---------- */
+.file-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  align-self: center;
+}
+.file-viewbtn {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: .15s;
+}
+.file-viewbtn:hover { filter: brightness(1.05); box-shadow: var(--shadow); }
+#fileViewer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(20, 14, 24, .55);
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+#fileViewer.show { display: flex; }
+.file-viewer-box {
+  width: min(900px, 94vw);
+  height: 86vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lift);
+}
+.file-viewer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 2px dashed var(--line);
+  flex-shrink: 0;
+}
+.file-viewer-title { font-size: 14px; font-weight: 700; color: var(--accent-deep); }
+.file-viewer-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.file-viewer-body { flex: 1; background: var(--soft); min-height: 0; }
+.file-viewer-body iframe { width: 100%; height: 100%; border: 0; background: #fff; display: block; }
+.file-viewer-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 2px dashed var(--line);
+  flex-shrink: 0;
+}
+.file-viewer-foot a.btn-main { text-decoration: none; display: inline-flex; align-items: center; }
+.file-viewer-foot .btn-main,
+.file-viewer-foot .btn-ghost {
+  flex: 0 0 auto;
+  padding: 8px 18px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.reply-img {
+  display: block; margin-top: 8px; width: 150px; max-width: 100%;
+  border-radius: 8px; border: 1px solid var(--line);
+  cursor: zoom-in; transition: .15s;
+}
+.reply-img:hover { filter: brightness(1.04); box-shadow: var(--shadow); }
+.post-img { width: 240px; }
+#imageViewer {
+  display: none; position: fixed; inset: 0; z-index: 140;
+  background: rgba(10, 8, 12, .86);
+  align-items: center; justify-content: center; padding: 18px;
+}
+#imageViewer.show { display: flex; }
+#imageViewer img {
+  max-width: 92vw; max-height: 88vh; border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.45); cursor: zoom-out;
+}
+#imageViewer .img-close {
+  position: absolute; top: 14px; right: 18px;
+  width: 38px; height: 38px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,.16);
+  color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+}
+#imageViewer .img-close:hover { background: rgba(255,255,255,.3); }
+
+@media (max-width: 720px) {
+  .file-viewer-box { width: 96vw; height: 90vh; }
+  .file-viewer-head { padding: 12px 14px; }
+  .file-viewer-foot { padding: 10px 14px; }
+  .file-actions { flex-direction: row; }
+  .file-viewbtn, .file-download { padding: 6px 8px; font-size: 10.5px; }
+}
+</style>
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("theme") === "night") {
+        document.documentElement.setAttribute("data-theme", "night");
+      }
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+
+<!-- 角落固定装饰：日间 day.png / 夜间 night.png -->
+<div class="corner-art-wrap" id="cornerMascot">
+  <div class="corner-bubble" id="cornerBubble"></div>
+  <img class="corner-art day-only" src="images/day.png" alt="角落里的小人" title="点我一下" tabindex="0" onerror="this.style.display='none'">
+  <img class="corner-art night-only" src="images/night.png" alt="角落里的小人" title="点我一下" tabindex="0" onerror="this.style.display='none'">
+</div>
+
+<!-- ========== 顶部栏 ========== -->
+<div class="topbar">
+  <div class="logo">
+    <div class="school-badge" id="schoolBadge" title="校徽">
+      <span id="schoolBadgeText">校徽</span>
+    </div>
+    <div class="school-name">
+      南极星学院
+      <span>校园论坛 · 秘密基地（误）</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" data-nav="home">首页</div>
+    <div class="nav-item" data-nav="forum">茶水间</div>
+   <div class="nav-item" data-nav="lost">观鸟区</div>
+   <div class="nav-item" data-nav="market">跳蚤市场</div>
+   <div class="nav-item" data-nav="study">资料共享</div>
+   <div class="nav-item" data-nav="horror">胆小勿入</div>
+  </div>
+
+  <!-- 搜索框：热门/隐藏帖子都从这里找 -->
+  <div class="search-box">
+    <input id="searchInput" type="search" placeholder="搜索帖子 / 关键词" autocomplete="off" aria-label="搜索帖子">
+    <button id="searchBtn" type="button" title="搜索" aria-label="搜索">🔍</button>
+  </div>
+
+  <div class="user-area">
+    <button class="theme-toggle" id="themeToggle" type="button" title="切换日间 / 夜间模式" aria-label="切换日间 / 夜间模式">
+      <span id="themeIcon">☀</span>
+    </button>
+    <div class="login-hint" id="loginHint">点击头像登录</div>
+    <div class="login-hint" id="switchHint" style="display:none;">切换账号</div>
+    <div class="avatar-btn" id="forumAvatar" >游</div>
+  </div>
+</div>
+
+<!-- ========== 首页(游客可见) ========== -->
+<div id="homePage">
+  <div class="container">
+    <div class="campus-banner" id="campusBanner">
+      校园风采
+    </div>
+
+    <div class="card">
+      <h2>入站须知</h2>
+      <p>【欢迎来到南极星野生论坛 ✨】<p>
+
+<p>滴——欢迎打卡！
+这里是由三年级的学姐（本人）自建的“南极星非官方交流基地”！<p>
+
+<p>因为学校内网自带的论坛实在太死板了，发个帖要绕过八百个屏蔽词，连个表情包都发不了，学姐我实在忍无可忍，就偷偷用课余时间搭了这个网站。（放心，用了特殊咒语隐蔽，老师绝对查不到我们！）<p>
+
+<p>🌟 关于我们学校：
+南极星学院，官方全称是“南极星异常能力培育与实验学院”，俗称“魔法少女学院”。拥有高中一般的制度和大学一般的学业测评体系。不过不会管你做造型，毕竟魔法少女就是要Kirakira！<br>
+虽然我们叫“魔法少女学院”，但别被这名字骗了！这里有男生的！真的有男生的！ 只不过男生比例大概只有十分之一，堪称濒危物种。<br>
+而且，“魔法少女”只是个职业统称啦，就像“程序员”或者“法师”一样，男生也可以当魔法少女，这是常识哦！（别笑，严肃点！）<p>
+
+<p>📜 学姐的生存小贴士（必读）：<br>
+
+1. 别被学校名字骗了：虽然有魔法，但魔法符号学、魔法原理、甚至魔法史的理论课考试一样不少，该挂科还是得挂科。<br>
+2. 终端防窥屏咒：在教室看这个论坛的时候，记得随手点个【隐蔽模式】，不然被教导主任抓到你摸鱼，学姐可保不住你。<br>
+3. 小心钟楼：晚上的钟楼偶尔会有不明魔力波动，建议去探险前先在论坛发个帖组个队，别一个人去！<br>
+4. 垃圾分类：禁止在论坛乱发违规高阶咒语，违者会被学姐我物理禁言！<p>
+
+<p>✨ 最后：
+在这里，你可以交易闲置的魔导书、寻找一起练习飞行扫帚的搭子、吐槽食堂的魔法咖喱为什么总是糊的、或者在深夜发点伤春悲秋的emo贴。<p>
+
+<p>不管你是刚入学的新生，还是快毕业的老油条，只要来到这里，大家就是异父异母的异端（划掉）一家人！<p>
+
+<p>祝大家在南极星的每一天，魔力充沛，不脱发！<br>
+——【论坛管理员 / 你们的学姐:代号夜露】敬上 🪄</p>
+   
+    <div class="card">
+      <h2>关于本站（About）</h2>
+ <p>· 建站人：三年级快毕业，不想写论文的某学姐。<p>
+<p>· 技术支持：自学HTML与基础咒语嵌套。<p>
+<p>· 服务器位置：宿舍床底下的一台旧魔导终端（如果卡顿，说明我在用它挂机下载电影或游戏，请见谅）。<p>
+<p>· 免责声明：本站所有言论仅代表学生个人，属于地下交流，请勿截图外传。如果被老师封了，大家就当做了一场梦吧（哭）。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 学生论坛(游客可见的公开帖) ========== -->
+<div id="forumPublic" style="display:none;">
+  <div class="container">
+    <div class="board-banner" data-banner="images/茶水间.png" data-banner-empty="茶水间顶图位已预留：把「茶水间.png」放进 images 目录，刷新页面即可显示。"></div>
+    <div class="card">
+      <h2>茶水间</h2>
+      <div class="board-head">
+        <p class="board-desc" id="guestHint">可聊八卦可吐槽，说说不为人知的秘密！</p>
+        <button class="compose-btn" onclick="openComposer('public')">✏️ 发帖</button>
+      </div>
+      <div id="publicPostList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 观鸟区========== -->
+<div id="lostPage" style="display:none;">
+  <div class="container">
+    <div class="board-banner" data-banner="images/观鸟区.png"></div>
+    <div class="card">
+      <h2>观鸟区</h2>
+      <div class="board-head">
+        <p class="board-desc">引发对象为小鸟的同学集合！（嘿嘿因为学姐也是小鸟就偏心建了一个）（找学姐登记可以获得定制小人形象哦！）</p>
+        <button class="compose-btn" onclick="openComposer('lost')">✏️ 发帖</button>
+      </div>
+      <div id="lostList"></div>
+    </div>
+  </div>
+
+  <!-- 观鸟区 · 已登记人员名单（右侧可折叠抽屉，不影响原有布局尺寸） -->
+  <aside class="board-drawer" id="birdDrawer">
+    <div class="drawer-panel" id="birdDrawerPanel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-title">已登记人员名单</div>
+          <div class="drawer-sub" id="birdRegistryCount">共 6 人</div>
+        </div>
+        <button class="drawer-close" type="button" aria-label="收起名单"
+          onclick="toggleDrawer('bird', false)">×</button>
+      </div>
+      <div class="drawer-body registry-table-wrap" id="birdRegistryTableWrap"></div>
+    </div>
+    <button class="drawer-toggle" type="button" id="birdDrawerToggle"
+      aria-expanded="false" onclick="toggleDrawer('bird')">📋 登记名单</button>
+  </aside>
+</div>
+
+<!-- ========== 跳蚤市场========== -->
+<div id="marketPage" style="display:none;">
+  <div class="container">
+    <div class="board-banner" data-banner="images/跳蚤市场.png"></div>
+    <div class="card">
+      <h2>跳蚤市场</h2>
+      <div class="board-head">
+        <p class="board-desc">可二手买卖，可回收废品，还可传授魔法，请灵活使用！</p>
+        <button class="compose-btn" onclick="openComposer('market')">✏️ 发帖</button>
+      </div>
+      <div id="marketList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 资料共享 ========== -->
+<div id="studyPage" style="display:none;">
+  <div class="container">
+    <div class="board-banner" data-banner="images/资料分享.png"></div>
+    <div class="card">
+      <h2>资料共享</h2>
+      <div class="board-head">
+        <p class="board-desc">课堂笔记、实验记录、复习资料都放这里。集思广益集思广益！不过建议不要直接发答案哦。</p>
+        <button class="compose-btn" onclick="openComposer('study')">✏️ 发帖</button>
+      </div>
+      <div id="studyList"></div>
+    </div>
+  </div>
+
+  <!-- 资料共享 · 文件共享（右侧可折叠抽屉，不影响原有布局尺寸） -->
+  <aside class="board-drawer" id="fileDrawer">
+    <div class="drawer-panel" id="fileDrawerPanel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-title">文件共享</div>
+          <div class="drawer-sub" id="fileShareCount">共 4 个文件</div>
+        </div>
+        <button class="drawer-close" type="button" aria-label="收起文件"
+          onclick="toggleDrawer('file', false)">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="file-list" id="fileShareList"></div>
+        <div class="drawer-note">点击「在线浏览」可直接查看内容，Word 文件提供网页预览；如需保存原件可点「下载」。</div>
+      </div>
+    </div>
+    <button class="drawer-toggle" type="button" id="fileDrawerToggle"
+      aria-expanded="false" onclick="toggleDrawer('file')">📁 文件共享</button>
+  </aside>
+</div>
+
+<!-- ========== 胆小勿入 ========== -->
+<div id="horrorPage" style="display:none;">
+  <div class="container">
+    <div class="board-banner" data-banner="images/胆小勿入.png"></div>
+    <div class="card">
+      <h2>胆小勿入</h2>
+      <div class="sub-tabs">
+        <div class="sub-tab active" data-sub="turtle" onclick="switchHorrorTab('turtle')">海龟汤</div>
+        <div class="sub-tab" data-sub="ghost" onclick="switchHorrorTab('ghost')">怪谈</div>
+        <div class="sub-tab" data-sub="creepy" onclick="switchHorrorTab('creepy')">细思极恐</div>
+      </div>
+      <div class="board-head">
+        <p class="board-desc" id="horrorDesc">胆小者请在白天结伴阅读。看完记得回头看一眼哦~~~</p>
+        <button class="compose-btn" onclick="openHorrorComposer()">✏️ 发帖</button>
+      </div>
+      <div id="horrorList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 搜索结果 ========== -->
+<div id="searchPage" style="display:none;">
+  <div class="container">
+    <div class="card">
+      <h2>搜索</h2>
+      <div class="search-summary" id="searchSummary"></div>
+      <div id="searchResults"></div>
+      <div class="search-note">🔒 部分帖子设置了访问关键词，只有输入正确的关键词才会出现在这里。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 个人主页 ========== -->
+<div id="profilePage">
+  <div class="container">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileBigAvatar" data-avatar-name="同学">同</div>
+      <div class="profile-info">
+        <h2>同学</h2>
+ <div class="signature" id="profileSignature"></div>
+ <div class="meta">
+          <span>学号:—</span>
+          <span>代号:—</span>
+        </div>
+      </div>
+    </div>
+
+   <div class="profile-layout">
+  <div class="profile-main">
+    <div class="tabs">
+      <div class="tab active" data-tab="posts">我的帖子</div>
+      <div class="tab" data-tab="liked">我点赞的</div>
+      <div class="tab" data-tab="at">@我的</div>
+      <div class="tab" data-tab="diary">我的日记</div>
+      <div class="tab" data-tab="friends">我的好友</div>
+    </div>
+
+    <div class="tab-content">
+      <div class="tab-panel active" id="panel-posts"></div>
+      <div class="tab-panel" id="panel-liked"></div>
+      <div class="tab-panel" id="panel-at"></div>
+      <div class="tab-panel" id="panel-diary"></div>
+      <div class="tab-panel" id="panel-friends"></div>
+    </div>
+  </div>
+
+  <div class="profile-side">
+    <div class="side-card">
+      <h3>个人签名
+        <button class="sign-edit-btn" type="button" onclick="openSignatureEditor()">修改</button>
+      </h3>
+      <div class="side-text" id="sideSignature">—</div>
+      <div class="sign-editor" id="signatureEditor">
+        <textarea id="signatureInput" maxlength="80" placeholder="写一句签名，最多 80 个字" oninput="updateSignHint()"></textarea>
+        <div class="sign-actions">
+          <button class="btn-main" type="button" onclick="saveSignature()">保存</button>
+          <button class="btn-ghost" type="button" onclick="closeSignatureEditor()">取消</button>
+          <span class="sign-hint" id="signatureHint">0 / 80</span>
+        </div>
+      </div>
+    </div>
+    <div class="side-card">
+      <h3>资料</h3>
+      <div class="side-text" id="sideInfo">—</div>
+    </div>
+   <div class="side-card">
+      <h3>消息通知 <span id="unreadBadge" style="display:none;background:#d9534f;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:4px;">0</span></h3>
+      <div id="noticeList" class="notice-list"></div>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<!-- ========== 帖子详情弹层 ========== -->
+<div id="postModal">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle"></div>
+    <div id="modalFloor"></div>
+    <div class="post-like-row" id="modalLikeRow"></div>
+    <hr class="divider">
+    <div class="reply-count" id="replyCount"></div>
+    <div id="modalReplies"></div>
+    <div class="reply-target-hint" id="replyTargetHint"></div>
+    <div class="local-hint">💾 回复只保存在本机浏览器</div>
+    <div class="reply-input-box">
+      <input id="replyInput" placeholder="写点什么……用 @昵称 可以提及对方">
+      <button onclick="sendReply()">发送</button>
+    </div>
+    <button class="modal-close" onclick="closeModal()">关 闭</button>
+  </div>
+</div>
+
+<!-- ========== 登录弹层 ========== -->
+<div id="loginModal">
+  <div class="login-box">
+    <h1>学生登录</h1>
+    <div class="sub">南极星学院· 校园论坛</div>
+    <div class="field">
+      <label>账号</label>
+      <input id="loginAccount" placeholder="请输入学号或代号" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="loginPassword" type="password" placeholder="请输入密码">
+    </div>
+    <button id="loginBtn">登 录</button>
+    <button id="loginCancel">取 消</button>
+    <div id="loginError"></div>
+    <div class="login-switch">还没有账号？<span onclick="openRegister()">注册一个</span></div>
+  </div>
+</div>
+
+<!-- ========== 注册弹层 ========== -->
+<div id="registerModal">
+  <div class="panel-box">
+    <h1>学生注册</h1>
+    <div class="sub">南极星学院 · 校园论坛</div>
+    <div class="field">
+      <label>学号</label>
+      <input id="regStudentId" placeholder="例如 2024103010" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>代号</label>
+      <input id="regCodeName" placeholder="论坛上的代号，例如 夜露" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>昵称</label>
+      <input id="regNick" placeholder="帖子里显示的名字" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input id="regPassword" type="password" placeholder="至少 4 位">
+    </div>
+    <div class="avatar-picker">
+      <div class="avatar-preview" id="regAvatarPreview">＋</div>
+      <div class="avatar-pick-actions">
+        <label class="upload-btn" for="regAvatarFile">上传头像</label>
+        <input id="regAvatarFile" type="file" accept="image/*" style="display:none;">
+        <button class="clear-btn" type="button" onclick="clearRegAvatar()">使用纯色默认头像</button>
+        <span class="form-hint">不上传则使用系统默认的纯色占位头像</span>
+      </div>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-main" type="button" onclick="registerUser()">注 册</button>
+      <button class="btn-ghost" type="button" onclick="closeRegister()">取 消</button>
+    </div>
+    <div class="form-error" id="registerError"></div>
+  </div>
+</div>
+
+<!-- ========== 发帖弹层 ========== -->
+<div id="composeModal">
+  <div class="panel-box">
+    <h1>发帖 · <span id="composeBoardName">茶水间</span></h1>
+    <div class="sub">帖子只保存在本机浏览器，不会同步给其他人</div>
+    <div class="field">
+      <label>标题</label>
+      <input id="composeTitle" placeholder="起个标题吧" maxlength="60" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>正文</label>
+      <textarea id="composeBody" placeholder="写点什么……支持换行；用 @昵称 可以提及对方"></textarea>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-main" type="button" onclick="saveCompose()">发 布</button>
+      <button class="btn-ghost" type="button" onclick="closeCompose()">取 消</button>
+    </div>
+    <div class="form-error" id="composeError"></div>
+  </div>
+</div>
+
+<!-- ========== 文件在线浏览弹层 ========== -->
+<div id="fileViewer">
+  <div class="file-viewer-box">
+    <div class="file-viewer-head">
+      <div>
+        <div class="file-viewer-title" id="fileViewerTitle">文件预览</div>
+        <div class="file-viewer-sub" id="fileViewerSub"></div>
+      </div>
+      <button class="drawer-close" type="button" aria-label="关闭预览" onclick="closeFileViewer()">×</button>
+    </div>
+    <div class="file-viewer-body">
+      <iframe id="fileViewerFrame" title="文件在线预览"></iframe>
+    </div>
+    <div class="file-viewer-foot">
+      <a class="btn-main" id="fileViewerDownload" href="#" download>下载原文件</a>
+      <button class="btn-ghost" type="button" onclick="closeFileViewer()">关 闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 图片放大弹层 ========== -->
+<div id="imageViewer">
+  <button class="img-close" type="button" aria-label="关闭" onclick="closeImagePreview()">×</button>
+  <img id="imageViewerImg" alt="放大查看" onclick="closeImagePreview()">
+</div>
+
+<script>
+  // ============ 数据 ============
+  // 所有账号均通过注册页创建
+let currentUser = null;
+
+  const PLAYER_NAME = localStorage.getItem("playerName") || "无名氏";
+
+  // 茶水间
+  const publicPosts = [
+    {
+      id: "g1",
+      title: "话说，论坛右下角的小人是谁呀",
+      date: "2026-09-16",
+      author: "Dolbamin⭐花彩",
+      authorColor: "#c98a4b",
+      body: "如题，有人认识吗",
+      replies: [
+        { author: "小圆", color: "#6c8cbf", text: "是学姐吧" },
+        { author: "Dolbamin⭐花彩", color: "#c98a4b", text: "学姐的自画像，可爱w" ,replyTo:"小圆"},
+	{ author: "夜鹭鸶苦", color: "#c98a4b", text: "不是我！是Mirror啦！首页顶栏图里那个意气风发的墨镜女才是我！" ,replyTo:"小圆"},
+	{ author: "Dolbamin⭐花彩", color: "#c98a4b", text: "那那个粉色头发的是谁啊？Mirror是谁啊？" ,replyTo:"夜鹭鸶苦"},
+	{ author: "欧巴赣南style", color: "#c98a4b", text: "著名校园怪谈之一，不过有形象我是没想到的"},
+	{author:"夜鹭鸶苦",color:"#c98a4b",text:"当然是校花门面玫瑰凤学姐啦！"},
+	{author:"Stella",color:"#c98a4b",text:"都别听她的，是她硬要画我。",replyTo:"夜鹭鸶苦"},
+	{author:"Dolbamin⭐花彩",color:"#c98a4b",text:"哇~学姐能不能加几张轮换图，我也想上封面！",replyTo:"夜鹭鸶苦"},
+	{author:"夜鹭鸶苦",color:"#c98a4b",text:"安排！给你和小汤圆放到观鸟区当看板啦~"},
+	{author:"小圆",color:"#c98a4b",text:"我、我吗？",replyTo:"夜鹭鸶苦"},
+	{author:"Dolbamin⭐花彩",color:"#c98a4b",text:"学姐真好TAT",replyTo:"夜鹭鸶苦"}
+      ]
+    },
+    {
+      id: "g2",
+      title: "【求助】魔法实操课要不及格了怎么办？",
+      date: "2026-09-22",
+      author: "玄武",
+      authorColor: "#7fb07f",
+      body: "救大命，下周就要考魔法实操的网络控制了。我每次用终端连局域网，都会把宿舍的网搞断。室友已经想暗杀我了。有没有大腿教教我怎么控制魔力波动啊？请喝奶茶！",
+      replies: [
+        { author: "魔仙堡在逃保安", color: "#8a7fb0", text: "控制引发就别强求了吧，老老实实当个麻瓜不好吗。" },
+        { author: "玄武", color: "#7fb07f", text: "我引发对象好歹是火山玄武岩！我不要面子的吗！" ,replyTo:"魔仙堡在逃保安"},
+	 { author: "魔仙堡在逃保安", color: "#8a7fb0", text: "你还是去当体育生吧。" }
+      ]
+    },
+   {
+      id: "g3",
+      title: "【求助】为什么不能以yolo为名字注册账号？",
+      date: "2026-09-22",
+      author: "uolo",
+      authorColor: "#7fb07f",
+      body: "yolo是我惯用的网名，但我发现这里不能注册yolo诶！有人知道为什么吗？",
+      replies: [
+        { author: "kksk", color: "#8a7fb0", text: "好像是学姐的测试账号。" },
+        { author: "放生", color: "#7fb07f", text: "还有测试账号！@夜鹭鸶苦 学姐可以让我登录看看吗？" ,replyTo:"kksk"},
+	{ author: "夜鹭鸶苦", color: "#8a7fb0", text: "不能公开密码！你们可以猜猜，能者先赏！",replyTo:"放生"}
+      ]
+    },
+    {
+      id: "g4",
+      title: "没人觉得学号很不顺口吗",
+      date: "2026-09-25",
+      author: "海的那边是波利海苔",
+      authorColor: "#a08a6c",
+      body: "学号的编写规则是啥，有没有人知道，我只知道前四位是年份，后三位是短学号。。",
+      replies: [
+        { author: "爱解码", color: "#666", text: "年份后面那一位是引发对象类型，动物是1，植物和菌类是2，非生物是3。再后面两位是班级" },
+        { author: "海的那边是波利海苔", color: "#a08a6c", text: "这样啊，总算弄明白了" ,replyTo:"爱解码"}
+      ]
+    },
+    {
+      id: "g5",
+      title: "【吐槽】玫瑰凤的直播间到底怎么回事？",
+      date: "刚刚",
+      author: "才不是喜欢美少女呢",
+      authorColor: "#b07f7f",
+      body: "玫瑰凤的直播你们看了吗？黑屏了半个多小时，就飘了几句弹幕，后来直接封号了。学校说她在造谣，有没有内部人士透露一下到底发生了什么？",
+      replies: [
+        { author: "傲娇已经退环境了", color: "#6c8cbf", text: "估计是当主播压力太大了吧，毕竟要出去抛头露面。" },
+        { author: "why", color: "#888", text: "唉，好好一个学姐，别又进思行室了啊。" }
+      ]
+    },
+ {
+      id: "g6",
+      title: "毕业后何去何从",
+      date: "2025-08-23",
+      author: "cristy",
+      authorColor: "#b99f7f",
+      body: "我好焦虑啊，看着这么多前辈在校时就已经签好公司当偶像/网红，我长得也不好看，魔法仪态和魔法造型课的成绩也不好，留校就职的指标我也抢不到，又没有对口的专业，难道我辛辛苦苦学这么多东西一无是处吗？当初为什么要来这里，我都忘记了。",
+      replies: [
+        { author: "Neko", color: "#6c9e1f", text: "没事哒没事哒，大家都一样，搞好成绩后一定没问题的！" },
+        { author: "cristy", color: "#859f51", text: "可是我根本找不到方向，除了留校和出道我没有看见其他的就业去向，我问老师，老师也说不知道。",replyTo:"Neko" },
+        { author: "你好", color: "#136262", text: "因为老师都是留校就职的学长，可能他们自己都没有考虑过这些事。"},
+	 { author: "cristy", color: "#859f51", text: "好不公平啊，成绩好的什么都不用考虑，成绩不好的到处碰壁，还没人帮我们。",replyTo:"你好" },
+	 { author: "cristy", color: "#859f51", text: "这学校创办的意义是什么？又没有魔法少女这个职业，让我们为了能留校而不停内卷，没卷过的人怎么办？明明不想当教职工的人怎么办?"},
+	 { author: "夜鹭鸶苦", color: "#859f51", text: "试着找找自己的兴趣吧？我也没有指标，但是我创建这个网站，很有成就感呀~"},
+	 { author: "cristy", color: "#859f51", text: "但是你肯定被收编了吧。这网站能维持这么久还没被关掉。",replyTo:"夜鹭鸶苦" },
+	 { author: "纸鱼", color: "#859f51", text: "对不起，让学姐伤心的事我做不到。你发发牢骚没关系，但你对学姐的态度太差了吧？没有学姐你上哪去发牢骚？"},
+	 { author: "夜鹭鸶苦", color: "#859f51", text: "没事的~不过，野生论坛能存在至今，也离不开大家的保密呢！",replyTo:"纸鱼" },
+ 	{ author: "cristy", color: "#859f51", text: "抱歉，我太激动了。",replyTo:"夜鹭鸶苦" }
+      ]
+    }
+
+  ];
+
+// 观鸟区
+const lostPosts = [
+    {
+        id: "lo1",
+        title: "找不到学姐可QQ联系",
+        date: "2026-10-08",
+        author: "夜鹭鸶苦",
+        authorColor: "#888",
+        body: "QID：MaHosiao9，如果还加不上的话，可以给我发邮箱。（要叫我学姐让我知道你是谁哦）",
+        replies: [
+            { author: "小圆", color: "#6c8cbf", text: "MaHosiao9，马猴烧酒吗？" },
+            { author: "蓝电", color: "#888", text: "QQ是什么？"}
+        ]
+    },
+    {
+        id: "lo2",
+        title: "大家的鸟平时都吃什么啊？",
+        date: "2026-10-10",
+        author: "爱宠是病娇怎么办",
+        authorColor: "#b07f7f",
+        body: "我的引鸟是白鹇，体型太大了，食堂的米饭它根本不吃。我现在天天去草坪抓虫子喂它，感觉我也快变成鸟了。你们养猫头鹰或者蜂鸟的都在喂什么？",
+        replies: [
+            { author: "蓝电", color: "#888", text: "我是白腹蓝鹟，吸我魔力就行，不用喂食。" },
+            { author: "从你们的全世界路过", color: "#888", text: "居然舍得用魔力喂？！",replyTo:"蓝电" },
+            { author: "Dolbamin⭐花彩", color: "#b07f7f", text: "我是花彩雀莺，吃花蜜的，你去学校花坛偷点。" },
+	 { author: "夜鹭鸶苦", color: "#b07f7f", text: "我的夜鹭每天晚上跑出去抓鱼吃，我也不知道它吃了啥，反正它挺开心的 (✿◡‿◡)。" }
+        ]
+    },
+    {
+        id: "lo3",
+        title: "谁家的鸟又掉毛了？宿舍走廊全是羽毛！",
+        date: "2026-10-12",
+        author: "扫地阿姨（伪）",
+        authorColor: "#888",
+        body: "今天早上起来，宿舍门口一地的白羽毛。麻烦引发对象是鸟类的同学管好自己的鸟，不要让它到处乱飞。如果是北长尾山雀那种小鸟就算了，有的鸟掉毛真的太夸张了。",
+	 replies: [
+            { author: "我家有只啥鸟", color: "#888", text: "对不起对不起，是我家那只傻鸟昨天被老师的魔兽吓到了。。" },
+            { author: "手工爽", color: "#888", text: "掉毛建议收集起来做个靠垫，挺暖和的。" ,replyTo:"我家有只啥鸟"}
+        ]
+    },
+  {
+        id: "lo4",
+        title: "【求安抚】我的鸟不敢飞了",
+        date: "2026-10-12",
+        author: "翠翠",
+        authorColor: "#888",
+        body: "昨天上魔法实操课，有个同学的引发体是鹰，在操场上盘旋了一圈。结果我那只小翠鸟被吓得直接掉地上，现在躲在书包里死活不肯出来，我怎么哄都没用。",
+	 replies: [
+            { author: "辛巴", color: "#888", text: "生物的基因压制，没救了，等它自己忘了吧。" },
+            { author: "想转学到霍格沃茨", color: "#888", text: " 去借一只猫头鹰的魔力吓回去？" }
+        ]
+    }
+];
+
+// 观鸟区 · 已登记人员名单（右侧折叠表格）
+const birdRegistry = [
+  { studentId: "2024103010", className: "2403班", codeName: "夜露", netName: "夜鹭鸶苦", trigger: "夜鹭", ability: "潜行·控制" },
+  { studentId: "2024101001", className: "2401班", codeName: "玫瑰凤", netName: "Stella", trigger: "粉红凤头鹦鹉", ability: "音波·攻击" },
+  { studentId: "2025101003", className: "2501班", codeName: "汤圆", netName: "小圆", trigger: "北长尾山雀", ability: "雪绒·治愈" },
+  { studentId: "2026104011", className: "2601班", codeName: "花彩", netName: "Dolbamin⭐花彩", trigger: "花彩雀莺", ability: "光幻·控制" },
+  { studentId: "2025102033", className: "2502班", codeName: "蓝电", netName: "蓝电", trigger: "白腹蓝鹟", ability: "闪电·攻击" },
+  { studentId: "2024101008", className: "2401班", codeName: "欧八", netName: "欧巴赣南style", trigger: "紫翅椋鸟", ability: "窃取·控制" }
+];
+
+// 资料共享 · 文件共享
+const sharedFiles = [
+  { name: "魔药结构基础 · 保命笔记", type: "网页", size: "约 8 KB", note: "结构层次、魔晶、缺陷、相变四大块，考前速览。", file: "files/potion-structure-notes.html", preview: "files/potion-structure-notes.html" },
+  { name: "魔法课程总览思维导图", type: "网页", size: "约 9 KB", note: "四大板块 14 门课，含魔兽学完整层级。", file: "files/magic-course-map.html", preview: "files/magic-course-map.html" },
+  { name: "影实样本采集登记表", type: "Word", size: "约 2 KB", note: "可直接打印填写，取用样本前请先登记。", file: "files/yingnang-sample-form.docx", preview: "files/yingnang-sample-form.html" },
+  { name: "校园异常事件登记表", type: "Word", size: "约 2 KB", note: "发现异常后 24 小时内提交至档案室。", file: "files/anomaly-record.docx", preview: "files/anomaly-record.html" }
+];
+
+// 跳蚤市场
+const marketPosts = [
+    {
+        id: "mk1",
+        title: "【出】二手魔法书《基础魔药学》《魔药学基础》",
+        date: "2026-10-05",
+        author: "穷啊",
+        authorColor: "#a08a6c",
+        body: "考完试就用不上了，封面有轻微磨损，里面笔记很全。由于本人最近穷得吃不起饭，换食堂两顿一荤两素就行，帮我刷卡！",
+        replies: [
+            { author: "你不是会变红色吗", color: "#7fb07f", text: "新生吓哭了，这两本的区别是啥？" },
+            { author: "穷啊", color: "#a08a6c", text: "你就学吧，一学一个不吱声" ,replyTo:"你不是会变红色吗"}
+        ]
+    },
+    {
+        id: "mk2",
+        title: "【求购】有没有那种防静电的魔法护腕？",
+        date: "2026-10-07",
+        author: "我不想被电了",
+        authorColor: "#8a7fb0",
+        body: "隔壁宿舍有个引发对象是电鳗的大佬，每天晚上打游戏一激动就漏电，我宿舍的插座全烧了。求购个绝缘护腕，或者能防雷的结界贴纸也行。出价一顿夜宵。",
+        replies: [
+            { author: "蓝银草", color: "#6c8cbf", text: "电鳗？咱们学校还有这种狠人？" },
+	{ author: "抽象", color: "#6c8cbf", text: "推荐绝缘胶带，平价好用，还可全身防护" },
+	{ author: "小圆", color: "#6c8cbf", text: "我有自制的微光草防静电贴，可以贴在插座上！需要的话私我~ (❁´◡`❁)" }
+        ]
+    },
+    {
+        id: "mk3",
+        title: "【出】一堆没用的发光蘑菇",
+        date: "2026-10-09",
+        author: "灵感菇",
+        authorColor: "#c98a4b",
+        body: "晚上在废弃钟楼那边捡的，会发蓝光。虽然不知道有什么用，但晚上拿来当夜灯特别好看。给钱就卖，或者帮我扫一星期的地。",
+        replies: [
+            { author: "乌角鲨", color: "#7fb07f", text: "这玩意不会有毒吧？" },
+	 { author: "灵感菇", color: "#7fb07f", text: "放心，我摸过了，也就是手痒了三天。" ,replyTo:"乌角鲨"},
+  	{ author: "蓝电", color: "#7fb07f", text: "这是普通蘑菇。蓝光是我的魔力残留，手痒是因为你被电了。" }
+       ]
+    }
+];
+
+// ===== 隐藏帖子（只有搜索到特定关键词才会出现）=====
+const secretPosts = [
+  {
+    id: "s1",
+    board: "隐藏帖子",
+    keywords: ["米若", "镜子","Mirror"],
+    title: "Mirror",
+    date: "2026-09-11",
+    author: "未知",
+    authorColor: "#000000",
+    body:"米若是吃人妖怪的说法是假的，但真相远远比这可怕！米若（Mirror）根本没有自己的独立人格，她只是一面镜子成精，别人是什么样，她就反射什么样。她还有一个类似于孪生姐妹的Shadow，是影子精，Shadow把她关在了她所居住的镜宫中心。\n忒修斯学会发现她长生不死，把她的本体打碎了！然后在镜宫外建了学院，把镜宫藏在钟楼地下室里。\n我们现在戴在耳朵上的“校园卡”，其实是Mirror录制人格所需要的镜果！\n当我们戴着镜果使用魔法时，其实是在消耗我们的生命力录制人格。等到录制完成后，他们就会找借口回收校园卡，把镜果戴在一个镜子碎片身上，取代我们！",
+  },
+  {
+    id: "s2",
+    board: "隐藏帖子",
+    keywords: ["思行室"],
+    title: "思行室",
+    date: "2026.10.18",
+    author: "等待天明",
+    authorColor: "#000000",
+    body: "思行室根本不是心理辅导室。\n那里面放着一台巨大的阴影发生仪。教务处会用 Shadow 的影实力量，强行抽干学生的负面情绪。\n如果学生反抗，他们就会直接销毁原装镜果，强制换上装有“绝对服从”人格的备用镜果。",
+  },
+  {
+    id: "s3",
+    board: "隐藏帖子",
+    keywords: ["忒修斯学会","忒修斯"],
+    title: " 忒修斯学会和南极星学院",
+    date: "2026-10-29",
+    author: "密探",
+    authorColor: "#000000",
+    body: "忒修斯学会（生理派）：致力于人类长生与肉体改造的极端组织。\n南极星学院，命名来源即南极星是长寿星。他们利用镜果提取学生的青春与魔力，试图将Mirror可以无限更换灵魂、永远存活的完美容器。\n学会的目的只有一个：剥夺学生的一切，把南极星变成他们永生的培养皿。",
+    replies: [{author:"匿名",color:"#111",text:"那necho是什么？"},
+{author:"密探",color:"#000000",text:"精神派，虽然和我们没有关系，但据说他们也喜欢拿学生做实验，改造读心者什么的。"}
+]
+  },
+  {
+    id: "s4",
+    board: "隐藏帖子",
+    keywords: [ "影子","Shadow"],
+    title: "Shadow",
+    date: "2026-09-11",
+    author: "未知",
+    authorColor: "#000000",
+    body:`Shadow通过影实录制我们的负面情绪，并在佩戴影实的时候将其放大。
+
+Shadow因为失控而把Mirror关了起来，但她也是被忒修斯学会欺骗的，她根本不知道忒修斯学会在镜宫干了什么！
+
+现在Shadow处于下落不明的状态。`,
+  },
+];
+
+// ===== 资料共享 =====
+const studyPosts = [
+  {
+    id: "st1",
+    title: "不知道课程有哪些的同学看过来",
+    date: "2026-10-02",
+    author: "新生入学助手",
+    authorColor: "#7fa88a",
+    body: `我整理了课程总览，希望对新生有帮助，完整结构见文件共享里的附件思维导图。
+`,
+    replies: [
+      { author: "路过的猫", color: "#7fa88a", text: "其实看课表就知道了。。。", image: "images/timetable.jpg" },
+      { author: "谁能带我做实验", color: "#6c8cbf", text: "根本没有这种课表", replyTo: "路过的猫" },
+      { author: "路过的猫", color: "#b08c6c", text: "你只是怕了", replyTo: "谁能带我做实验" },
+      { author: "WTF", color: "#6c8cbf", text: "这谁不怕", replyTo: "路过的猫" }
+    ]
+  },
+  {
+    id: "st2",
+    title: "魔法符号与魔咒符文字母表",
+    date: "2026-10-06",
+    author: "晚安大小姐",
+    authorColor: "#8a7fb0",
+    image: "images/魔法符文字母表.png",
+    body: `我给魔法符号和魔咒符文写了对照表，见下图。
+`,
+    replies: [
+      { author: "/./", color: "#6c8cbf", text: "既然魔法符号和魔咒符文都能和英文字母对应，我们为什么不能直接用英文呢🤔" },
+      { author: "不想背书", color: "#8a7fb0", text: "谁知道啊", replyTo: "/./" }
+    ]
+  },
+  {
+    id: "st3",
+    title: "实验楼影实样本采集规范",
+    date: "2026-10-10",
+    author: "实验楼管理员",
+    authorColor: "#a08a6c",
+    body: `近期 2 号楼 3 层 16 号柜内的影实样本连续丢失，现重申采集规范：
+
+1. 取用前在值班室登记；
+2. 样本必须用锡纸包裹，禁止直接接触皮肤；
+3. 采集时间限定在凌晨 3:00—4:00；
+4. 如发现样本自行移动，请立即上报，不要追赶。
+
+——实验楼管理员`,
+    replies: [
+      { author: "好奇萌新OUO", color: "#6c9e9e", text: "影实是什么东西？" },
+      { author: "实验楼管理员", color: "#a08a6c", text: "解释起来有点复杂，学到附魔机理你就知道了" , replyTo: "好奇萌新OUO" },
+      { author: "不想上学", color: "#b07f7f", text: "样本会自己移动是什么鬼，这也太瘆人了。" }
+    ]
+  },
+  {
+    id: "st4",
+    title: "魔药结构基础保命笔记",
+    date: "2026-10-14",
+    author: "datenote",
+    authorColor: "#c98a4b",
+    body: `在文件共享里！吃透笔记，保你不挂！`,
+    replies: [
+      { author: "感恩的心", color: "#7fb07f", text: "活菩萨🙏" },
+      { author: "datenote", color: "#c98a4b", text: "不用谢！我知道找不到资料有多难受！" , replyTo: "感恩的心" },
+      { author: "感谢有你", color: "#888", text: "感谢夜露学姐提供了这样一个平台" }
+    ]
+  }
+];
+
+// ===== 胆小勿入 =====
+const horrorBoards = {
+  turtle: { label: "海龟汤", desc: "给出汤面，靠提问还原真相。应同学们要求，可以选择匿名发汤和提问。胆小者请白天游玩！" },
+  ghost: { label: "怪谈", desc: "校园里流传的那些事，信不信由你~~~" },
+  creepy: { label: "细思极恐", desc: "读完之后，再看一眼你身边的东西~~~" }
+};
+
+const horrorPosts = {
+  turtle: [
+    {
+      id: "ht1",
+      title: "爬楼",
+      date: "2026-10-03",
+      author: "Uranus",
+      authorColor: "#b08c6c",
+      body: `汤面：
+我是一个外地人，误打误撞到这里来了。
+这里的建筑高耸入云，这里的天空忽明忽暗。
+白天和黑夜切换得很频繁，而且总是下雪。
+我想着，等什么时候天气稳定了，就爬到楼顶看看，然后离开吧。
+某时，天空一直特别明亮。我迫不及待地爬到楼顶上。
+楼顶也没什么特别的嘛。我准备离开。
+——
+我死了。`,
+      replies: [
+        { author: "提问者A", color: "#6c8cbf", text: "怎么跟个微小说一样，略有文艺感？" },
+  	 { author: "提问者B", color: "#6c8cbf", text: "我觉得更像诗歌。" },
+        { author: "Uranus", color: "#b08c6c", text: "喂喂，别刚开始就跑题啊！" , replyTo: "提问者B" },
+        { author: "提问者B", color: "#7fb07f", text: "豪德（严肃脸），我是人吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "不是。" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#8a7fb0", text: "建筑是真的建筑吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "不是。" , replyTo: "提问者C" },
+	 { author: "提问者B", color: "#6c8cbf", text: "天空是真的天空吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "是。" , replyTo: "提问者B" },
+        { author: "提问者B", color: "#7fb07f", text: "雪是真的雪吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "不是。" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#8a7fb0", text: "......所以呢？好像没什么突破点" },
+ 	{ author: "提问者B", color: "#6c8cbf", text: "我爬楼有其他目的吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "不是。" , replyTo: "提问者B" },
+        { author: "提问者A", color: "#7fb07f", text: "我是摔死的吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "不是。" , replyTo: "提问者A" },
+        { author: "提问者C", color: "#8a7fb0", text: "我是意外死亡吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "是。" , replyTo: "提问者C" },
+        { author: "提问者B", color: "#7fb07f", text: "我的意外是他人或其他生物造成的吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "是。" , replyTo: "提问者B" },
+        { author: "提问者D", color: "#8a7fb0", text: "白天黑夜的切换，和我的死亡有关吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "是。" , replyTo: "提问者D" },
+        { author: "提问者B", color: "#7fb07f", text: "雪和我的死亡有关吗？" },
+        { author: "Uranus", color: "#b08c6c", text: "是也不是。" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#8a7fb0", text: "？这什么意思？好难啊！" },
+	 { author: "蓝电", color: "#6c8cbf", text: "我是蚂蚁。" },
+        { author: "Uranus", color: "#b08c6c", text: "？大招当平A用，你怎么上来就秒了？" , replyTo: "蓝电" },
+        { author: "提问者B", color: "#7fb07f", text: "？" },
+        { author: "提问者C", color: "#8a7fb0", text: "？怎么是王八汤" },
+	 { author: "提问者A", color: "#6c8cbf", text: "？" },
+	 { author: "提问者D", color: "#6c8cbf", text: "还是没懂，解释一下汤底呗" },
+        { author: "Uranus", color: "#b08c6c", text: "“这里”是一个人的鞋底，“建筑”指的是鞋底花纹。“天空忽明忽暗”是人在走路，“雪”是走路扬起的灰尘。“我”是一只蚂蚁，钻到了鞋底花纹深处。人的脚悬空以后天空一直很明亮，我爬到“楼顶”也就是鞋底和地面接触的地方。刚好人的脚落地，我就被碾死了。" , replyTo: "提问者D" },
+        { author: "提问者B", color: "#7fb07f", text: "啥玩意，能加个点踩功能吗@夜鹭鸶苦" },
+        { author: "夜鹭鸶苦", color: "#b08c6c", text: "不至于不至于，等到真有很不好的帖子再说吧~" , replyTo: "提问者B" },
+        { author: "Uranus", color: "#8a7fb0", text: "我枯了，我要为我的汤正名！不是王八汤！" },
+	 { author: "提问者D", color: "#6c8cbf", text: "其实挺有创意的，比我是蚊子好一点。" },
+        { author: "提问者A", color: "#b08c6c", text: "我觉得半斤八两。" , replyTo: "提问者D" },
+        { author: "Uranus", color: "#b08c6c", text: "你们想啊，假如我们就是那个蚂蚁呢?我们认知里的世界在真正的人类眼里只是巴掌大的地方，我们的宇宙是人类的原子，而我们的原子会不会也是小小的宇宙呢？" , replyTo: "提问者A" },
+        { author: "提问者A", color: "#8a7fb0", text: "你这个说法放到我是蚊子里也适用。" },
+        { author: "Uranus", color: "#b08c6c", text: "Nooooooooooooo" , replyTo: "提问者A" }
+      ]
+    },
+    {
+      id: "ht2",
+      title: "今日特供",
+      date: "2026-10-07",
+      author: "煮汤人",
+      authorColor: "#b08c6c",
+      body: `汤面：
+男人走进一家餐厅，点了一份“今日特供”
+服务员端上一个盖着盖子的汤碗，碗边放着一把精致的银勺。
+男人看了看那把银勺，没有喝汤，默默走出了餐厅。
+当天晚上，男人在家里用自己家的普通勺子吃了一口泡面，然后立刻把泡面倒了。
+第二天，他死了。`,
+      replies: [
+        { author: "提问者A", color: "#6c8cbf", text: "吃泡面为什么用勺子？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不用在意这些。" , replyTo: "提问者A" },
+        { author: "提问者B", color: "#7fb07f", text: "他是饿死的吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#888", text: "汤里有毒吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者C" },
+	 { author: "提问者A", color: "#6c8cbf", text: "两把勺子或泡面里有毒吗" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者A" },
+        { author: "提问者B", color: "#7fb07f", text: "他是自然死亡吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#888", text: "他是被杀的吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "是" , replyTo: "提问者C" },
+        { author: "提问者B", color: "#7fb07f", text: "是店里的人杀的他吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者B" },
+        { author: "提问者A", color: "#888", text: "是本格吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者A" },
+	 { author: "提问者A", color: "#6c8cbf", text: "他是被鬼杀的吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者A" },
+        { author: "提问者C", color: "#888", text: "他的死和银勺有关吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "是" , replyTo: "提问者C" },
+	 { author: "提问者C", color: "#6c8cbf", text: "银勺是有什么诅咒吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者C" },
+        { author: "提问者B", color: "#7fb07f", text: "他的主要死因是银勺吗" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#888", text: "他的主要死因是泡面吗" },
+        { author: "煮汤人", color: "#b08c6c", text: "是" , replyTo: "提问者C" },
+	 { author: "提问者A", color: "#6c8cbf", text: "他知道自己会死吗" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者A" },
+        { author: "提问者C", color: "#888", text: "泡面是有什么诅咒吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不是" , replyTo: "提问者C" },
+	 { author: "提问者A", color: "#6c8cbf", text: "今日特供重要吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "不重要。" , replyTo: "提问者A" },
+        { author: "提问者B", color: "#7fb07f", text: "普通勺子重要吗？" },
+        { author: "煮汤人", color: "#b08c6c", text: "重要。" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#888", text: "感觉能问的都问完了啊，要不揭晓汤底吧" },
+	 { author: "提问者A", color: "#6c8cbf", text: "同意" },
+        { author: "提问者B", color: "#7fb07f", text: "+1" },
+        { author: "煮汤人", color: "#b08c6c", text: "他曾经遇到过泡面神，泡面神是泡面界的河神，问他你掉的是这把银勺还是这把普通勺子，他选了普通勺子，泡面神认为他很诚实，奖励了他一桶泡面。他在店子里见到了熟悉的银勺，也不知道这勺子认真洗过没有，所以他没有喝汤，而是回去吃了泡面。但他觉得泡面不好吃所以倒掉了。泡面神很生气，OMG你吓到我啦你的品味配不上我啊，所以把他杀了" , replyTo: "提问者B" },
+        { author: "提问者C", color: "#888", text: "？" },
+	{ author: "提问者A", color: "#6c8cbf", text: "？" },
+        { author: "路人被创", color: "#7fb07f", text: "？" },
+        { author: "慕名而来", color: "#888", text: "？" },
+ 	{ author: "赤石英雄", color: "#6c8cbf", text: "上一个还有解释余地，这个是真的王八汤了吧" },
+        { author: "提问者B", color: "#7fb07f", text: "？？？@夜鹭鸶苦 学姐救一下" },
+        { author: "夜鹭鸶苦", color: "#b08c6c", text: "OMG你吓到我啦~" },
+        { author: "煮汤人", color: "#b08c6c", text: "学姐别ban我！" , replyTo: "夜鹭鸶苦" }
+      ]
+    }
+  ],
+  ghost: [
+    {
+      id: "gh1",
+      title: "【求助】学姐们，半夜照镜子真的会被“米若”复制吗？😭",
+      date: "2026-09-29",
+      author: "胆子肥嘟嘟、吗？",
+      authorColor: "#888",
+      body: `救命！我昨天刚入学，被分到了老宿舍楼。
+晚上熄灯后，我去洗手间洗漱，结果在镜子里的自己，她比我慢了半拍！！！
+我吓得没敢看，跑回床上蒙着被子发抖。
+今天早上问室友，室友说老宿舍楼以前有个叫“米若（Mirror）”的初代学姐，她不是人类，是一面镜子成精，最喜欢躲在镜子里吃人的人格。如果在半夜两点照镜子，她就会把你的脸剥下来，变成你的样子走出去。
+她还说，米若可以寄宿在我们的校园卡里！
+我该怎么办？？我现在连校园卡都不敢戴了！
+`,
+      replies: [
+        { author: "自由搏击", color: "#6c8cbf", text: "哈哈哈哈新生吧？这都是几百年前的老怪谈了。米若是初代魔法少女！我们戴的校园卡就是她赐予的，没有她我们连魔法都用不了。" },
+        { author: "胆小如鼠鼠", color: "#888", text: "我也听过！但我听说是米若被关在了“镜宫”里，现在的校园卡只是她的碎片。" },
+        { author: "以崇尚科学为荣", color: "#b07f7f", text: "楼上别乱说，什么碎片，那是学校的魔法科技。另外建议楼主去教务处报修，应该是老宿舍的魔力场紊乱了。" },
+	{ author: "小圆", color: "#888", text: "别怕别怕！买瓶我做的“微光草定神香”吧，只要帮刷一顿饭！我保证镜子里绝对只有你自己（大概吧）。" },
+	{ author: "夜鹭鸶苦", color: "#888", text: "(✿◡‿◡) 摸摸新生，别去洗手间啦，来野生论坛多水水帖就不怕了~ 镜子碎了就碎了，不要盯着碎镜子看哦。" }
+      ]
+    },
+    {
+      id: "gh2",
+      title: "大家有没有觉得，学校的校规越来越像在养蛊了？",
+      date: "2026-10-08",
+      author: "一番星",
+      authorColor: "#888",
+      body: `最近学校疯狂逼我们去当偶像，连周末都要去事务所接客。而且体检越来越频繁，动不动就抽血、测试魔力峰值。
+上次我路过校长室，听到里面的老师说：“这批毕业生的转化率不错，长生指标又提升了。”
+有人知道“忒修斯学会”是什么吗？我查了校史，发现南极星学院根本不是什么教育机构，是一个叫忒修斯学会名下的“下属实验单位”！`,
+      replies: [
+        { author: "叫我自习", color: "#7fb07f", text: "忒修斯学会，英文名为paradoxx，传说是从一个叫噤言paradoxx的组织分裂出来的，分裂出来的另一个叫噤言necho。" },
+        { author: "我雾了", color: "#888", text: "这啥啊？" ,replyTo:"叫我自习"},
+        { author: "你怎么复习到这了", color: "#a08a6c", text: "听说忒修斯学会研究从生理上改造人类，necho研究从精神上控制人类" ,replyTo:"我雾了"},
+        { author: "至尊无敌雷霆火神大暴龙", color: "#888", text: "这个老噤言我经常听我奶奶吓唬我，怎么还分裂了？编的吧" , replyTo: "叫我自习" },
+	{ author: "以崇尚科学为荣", color: "#a08a6c", text: "经典都市传说了，这要是真的我们都别活了。你还是去自习吧。" ,replyTo:"叫我自习"}
+      ]
+    }
+  ],
+  creepy: [
+    {
+      id: "cr1",
+      title: "有没有人觉得……从思行室出来的同学，像变了一个人？",
+      date: "2026-10-05",
+      author: "我是奶龙",
+      authorColor: "#888",
+      body: `今天在走廊碰到了玫瑰凤学姐，但她好怪啊。
+上周她还在直播间里大骂学校，扬言要揭露所有的黑幕。结果昨天被风纪委员抓去【思行室】关了一天，今天出来，居然面带微笑，甚至还跟蓝脚学姐（风纪）鞠躬问好？
+我问她：“你还好吗？”
+她看着我，笑得特别标准，像画上去的，说：“我很好呀，学校的心理辅导让我明白了，所有的负面情绪都是罪恶的。我们要感恩。”
+我后背冷汗都下来了。
+这根本不是她！还有前阵子退学的那个学姐，也是从思行室出来后，第二天就人间蒸发了。那个“思行室”到底在里面给我们洗什么脑啊？
+`,
+      replies: [
+        { author: "装在套子里的人", color: "#6c8cbf", text: "被吓到了，听说思行室里全都是闭路电视，会监视你的每一个表情。" },
+        { author: "我才是奶龙", color: "#888", text: "“思行室”......嘶，“私刑室”？" },
+        { author: "夜鹭鸶苦", color: "#b07f7f", text: "(๑•̀ㅂ•́)و✧ 哎呀，别吓新同学啦！不过玫瑰凤出来的时候，确实连发色都变暗淡了呢。好奇怪哦。" }
+      ]
+    },
+    {
+      id: "cr2",
+      title: "规律越多，规律越少",
+      date: "2026-10-12",
+      author: "戴少女耳环的珍珠",
+      authorColor: "#888",
+      body: `如题`,
+      replies: [
+        { author: "sunglasses", color: "#7fb07f", text: "吓哭了" },
+        { author: "多说无益", color: "#888", text: "还真是" },
+        { author: "我已明白一切", color: "#8a7fb0", text: "宇宙本就是杂乱无章的。" },
+ 	{ author: "。", color: "#8a7fb0", text: "帖子和评论在说啥，有没有好心人解释一下" },
+	 { author: "momo", color: "#8a7fb0", text: "感觉这句话有很多种解释，最浅层的就是学习时记的规律越多，会用的规律就越少；科研层次是发现的规律越多，会发现很多道理都是相通的，所以规律越少；世界观层面就是人类越是发现更多规律，就越是会发现宇宙没有规律。" ,replyTo:"。"},
+ 	{ author: "。", color: "#8a7fb0", text: "谢谢，通透了",replyTo:"momo" },
+ 	{ author: "戴少女耳环的珍珠", color: "#888", text: "其实我说的就是第一层，我也不知道评论在说啥，不过这也挺细思极恐的不是嘛www",replyTo:"momo" }
+]
+},
+ {
+      id: "cr3",
+      title: "如果周瑜姓张怎么办？",
+      date: "2026-10-12",
+      author: "miss迷思",
+      authorColor: "#888",
+      body: `“曲有误，张郎顾”什么的，听上去很恐怖啊！`,
+      replies: [
+        { author: "害怕软体动物", color: "#7fb07f", text: "我还以为是(:◎)≡的谐音呢，你这更恐怖" },
+        { author: "OMG", color: "#888", text: "@夜鹭鸶苦 学姐能不能把搞抽象的叉出去！" },
+        { author: "夜鹭鸶苦", color: "#8a7fb0", text: "哈哈哈挺好的，恐怖的里面混点抽象的就不害怕啦~" ,replyTo:"OMG"},
+ 	{ author: "？", color: "#8a7fb0", text: "可是我觉得这个更恐怖啊！" ,replyTo:"OMG"},
+	 { author: "老师你是蟑螂梦女吗", color: "#8a7fb0", text: "曲有误，蟑螂顾。蟑螂顾。蟑螂顾。蟑螂顾。蟑螂顾。蟑螂顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。曱甴顾。" },
+ 	{ author: "闪身步", color: "#8a7fb0", text: "不要搞这种文字恐怖谷啊啊啊",replyTo:"老师你是蟑螂梦女吗" }
+ ]
+},
+ {
+      id: "cr4",
+      title: "我不记得自己的名字了",
+      date: "2026-10-12",
+      author: "菜菜捞捞",
+      authorColor: "#888",
+      body: `突然想起来，我本来是有名字的。别人问我叫什么，我恍惚了一下，只能说出代号。
+你们还记得自己的名字吗？`,
+      replies: [
+        { author: "天街小雨", color: "#7fb07f", text: "这么一说还真是，我也不记得了" },
+        { author: "我是奶龙", color: "#888", text: "我也" },
+        { author: "！", color: "#8a7fb0", text: "+1"},
+ 	{ author: "IQ", color: "#8a7fb0", text: "真的诶"},
+	 { author: "闪身步", color: "#8a7fb0", text: "OMG到底有没有人还记得自己名字啊，我害怕" }
+ ]
+}
+  ]
+};
+ 
+// ===== NPC 好友（所有账号都会出现在好友列表里）=====
+const npcFriends = [
+  { name: "夜鹭鸶苦", sign: "论坛管理员 · 三年级", color: "#b78bd4" }
+];
+
+// 聊天开场白（{{name}} 会替换成当前账号昵称）
+const chatSeeds = {
+  "夜鹭鸶苦": [
+    { from: "npc", text: "你好呀，欢迎来到野生论坛！" },
+    { from: "npc", text: "祝愿你能每天开心\（^ 3 ^）/" }
+  ]
+ };
+
+// 刚通过好友申请时的开场对话（{{name}} 会替换成当前账号昵称）
+const friendGreetings = {
+  "夜鹭鸶苦": [
+    "oioi,是新同学吗？",
+    "恭喜你发现秘密基地！"
+  ],
+  "Stella": [
+    "你加我倒是挺快的。",
+    "看了论坛还有不明白的，可以问我，也可以多加些好友。"
+  ],
+  "小圆": [
+    "你好呀，{{name}}！我是汤圆，观鸟区登记的那个汤圆。"
+  ],
+  "蓝电": [
+    "有什么事吗？"
+  ],
+  "欧巴赣南style": [
+    "哈喽～我是欧八。",
+    "作为广受好评的情报贩子，有什么不知道的来问我就对了。"
+  ],
+  "循光": [
+    "是新生吗？",
+    "你好像不在我带的班里。"
+  ],
+  "玄武": [
+    "玄武。",
+    "找我干嘛？"
+  ],
+  "含羞": [
+    "我是含羞。",
+    "我不太会说话。要是回得慢，别生气(/.\)"
+  ],
+  "Dolbamin⭐花彩": [
+    "Hello！",
+    "如果看到光斑别奇怪，那是我。"
+  ]
+};
+
+// NPC 关键词回复：每个可加好友按自己的性格说话
+const npcReplyRules = {
+  "夜鹭鸶苦": [
+    {
+      keys: ["你好", "在吗", "在不在"],
+      text: "你好呀~"
+    }
+  ],
+  "Stella": [
+    { keys: ["镜宫", "行动", "计划", "行动组"], texts: ["镜宫的事别在私聊里说太细，人齐了我拉群。", "人还没到齐。到齐了再说。"] },
+    { keys: ["安全", "危险", "小心", "受伤"], texts: ["真遇到事就别硬撑，直接发消息给我。", "别一个人去。听见没有。"] },
+    { keys: ["漂亮", "好看", "封面", "学姐"], texts: ["……先把正事说完。", "那张图是夜鹭鸶苦硬要画的，别当真。"] },
+    { keys: ["考试", "复习", "课程", "课表"], texts: ["课表在资料共享区，自己去看。", "我也要复习，别拿这个来问我。"] },
+    { keys: ["谢谢", "谢了", "感谢"], texts: ["不必。", "客气什么。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["在。有事直接说。", "嗯，我在。"] }
+  ],
+  "小圆": [
+    { keys: ["吃", "饿", "饼干", "零食", "点心"], texts: ["我烤了饼干！下次见面分你两块。", "你饿了？我这儿还有一点，等我找找。"] },
+    { keys: ["香", "定神", "静电", "贴", "护腕"], texts: ["微光草做的小东西我这儿都有，拿一顿饭来换就行~", "防静电贴还有剩的，贴插座上就好了！"] },
+    { keys: ["怕", "害怕", "镜子", "镜宫"], texts: ["别怕别怕，镜子里绝对只有你自己……大概吧(❁´◡`❁)", "怕的话就抓着我的袖子，我陪你。"] },
+    { keys: ["伤", "治", "治疗", "痛"], texts: ["小伤口我来处理，严重的必须去找老师。", "你先别动，我看一下。"] },
+    { keys: ["谢谢", "谢啦"], texts: ["不客气啦，大家都是一起的！", "嘿嘿，这有什么。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["在的在的！(❁´◡`❁)", "我在～怎么啦？"] }
+  ],
+  "蓝电": [
+    { keys: ["手电", "灯", "亮", "照明"], texts: ["手电我附过魔力，能亮一整晚。", "灯的问题找我。"] },
+    { keys: ["电", "充电", "没电", "漏电"], texts: ["要充电可以，但你别碰我。", "离我远点，最近有点不稳。"] },
+    { keys: ["蘑菇", "蓝光", "发光"], texts: ["那是我的魔力残留。别捡来吃。", "普通蘑菇。跟你说了你也不信。"] },
+    { keys: ["考试", "实操", "网络", "控制"], texts: ["先把魔力压到最低再连，不然一定断网。", "网络控制那门，别用全力。"] },
+    { keys: ["怕", "危险"], texts: ["怕就站我后面。", "别乱跑就行。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["在。", "说。"] }
+  ],
+  "欧巴赣南style": [
+    { keys: ["情报", "消息", "知道", "打听"], texts: ["消息我有，但你得拿点东西来换。", "想听哪一路的？先说价。"] },
+    { keys: ["价格", "多少钱", "换", "交易"], texts: ["看你要什么。一顿饭起步，值钱的消息另算。", "我这儿不赊账。"] },
+    { keys: ["镜宫", "Mirror", "Shadow", "怪谈", "秘密"], texts: ["校园怪谈我这儿有一整套，最要紧的那页还没敢卖。", "那地方的事，问价之前先想清楚要不要知道。"] },
+    { keys: ["夜露", "夜鹭鸶苦", "学姐"], texts: ["……她的事，我劝你别打听太深。", "这条不收钱。也别再问。"] },
+    { keys: ["谢谢", "谢了"], texts: ["客气啥，下次照顾我生意就行。", "记我一次人情就行。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["哈喽～找我有事？", "在的在的，情报贩子上班中。"] }
+  ],
+  "循光": [
+    { keys: ["安全", "危险", "镜宫", "行动", "进去"], texts: ["你们谁都不许单独行动，有情况立刻告诉我。", "那种地方不是你们该去的。真要去，先跟我说。"] },
+    { keys: ["怕", "紧张", "慌"], texts: ["会怕很正常。先深呼吸，再找身边的人。", "怕就说出来，别自己扛着。"] },
+    { keys: ["课", "请假", "作业", "迟到"], texts: ["请假要提前说，作业在资料共享区能找到。", "先把课上完，别的事都往后放。"] },
+    { keys: ["夜露", "学姐"], texts: ["……她的课我还留着。别在群里提这事。", "她的事，学校已经处理了。"] },
+    { keys: ["谢谢", "辛苦"], texts: ["这是我应该做的。你们平安就好。", "不用谢我，记得早点休息。"] },
+    { keys: ["你好", "老师", "在吗", "在不在"], texts: ["你好，我是循光。有什么事？", "在的，你说。"] }
+  ],
+  "玄武": [
+    { keys: ["强", "厉害", "打架", "战斗", "实力"], texts: ["那当然，我可是玄武岩。", "这点小事，我一个人就够了。"] },
+    { keys: ["面子", "丢脸", "嘲笑"], texts: ["……你提这个干嘛。", "那次是意外，别到处说。"] },
+    { keys: ["考试", "实操", "网络", "断网"], texts: ["别提网络控制了，我上次又把宿舍网弄断了。", "这门课我是真的不行。别笑。"] },
+    { keys: ["体育", "体测", "跑步", "训练"], texts: ["体测找我，我带你练。", "明天早上操场，来不来？"] },
+    { keys: ["怕", "危险"], texts: ["怕什么，有我在。", "你别乱来，我来挡。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["玄武。有事？", "在，说。"] }
+  ],
+  "含羞": [
+    { keys: ["吃", "饭", "饿", "食堂"], texts: ["……吃了。你呢。", "食堂人太多，我一般在角落吃。"] },
+    { keys: ["说话", "聊天", "不好意思", "慢"], texts: ["我不太会讲话……你别嫌我回得慢。", "……我想一下再回你。"] },
+    { keys: ["碰", "摸", "害羞", "脸红"], texts: ["别、别碰……我不是那个意思。", "……你靠太近了。"] },
+    { keys: ["怕", "危险", "镜宫"], texts: ["……我也怕。可是大家都在，就没那么怕了。", "真出事的话，我可以挡在前面。"] },
+    { keys: ["打", "战斗", "保护"], texts: ["真要打的话……我可以挡在前面。", "我不太会攻击，但防御还行。"] },
+    { keys: ["谢谢", "谢"], texts: ["不用谢。", "……嗯。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["……在的。", "嗯，我在。"] }
+  ],
+  "Dolbamin⭐花彩": [
+    { keys: ["光", "光斑", "闪光", "亮"], texts: ["看到光斑别奇怪，那是我。w", "是我是我，闪一下而已～"] },
+    { keys: ["花", "花蜜", "吃", "饿"], texts: ["我去花坛偷花蜜，你要一起吗？", "学校花坛的蜜比外面甜。"] },
+    { keys: ["封面", "照片", "自拍", "看板"], texts: ["我想上首页看板！你帮我去跟学姐说嘛。", "我自拍都拍好了，就差学姐点头。"] },
+    { keys: ["镜宫", "行动", "危险"], texts: ["听起来好好玩！不过学姐说不能乱跑。", "学姐不让去的地方，我更想去了诶。"] },
+    { keys: ["谢谢", "谢"], texts: ["不客气～TAT", "不用谢，下次带我去花坛就好w"] },
+    { keys: ["你好", "hello", "在吗", "在不在"], texts: ["Hello！找我玩吗？", "在呀～"] }
+  ]
+};
+
+// 每个角色的兜底回复：没命中关键词时也按性格说话
+const npcFallbackReplies = {
+  "Stella": ["说重点。", "我在忙，晚点回你。", "这件事你去问循光老师。", "嗯。"],
+  "小圆": ["嗯嗯，我在听~", "这个我也不太清楚诶，要不我们一起问问学姐？", "你先别急，慢慢说。", "今天也要好好吃饭哦。"],
+  "蓝电": ["嗯。", "知道了。", "我在巡逻，等下回。", "这事问欧八，他消息比我多。"],
+  "欧巴赣南style": ["这个嘛……得加钱。", "你问的这块我不清楚，去问问蓝电。", "等我打听到再找你。", "别急，情报这东西要等。"],
+  "循光": ["注意安全，别逞强。", "我这边在备课，晚点回你。", "有情况一定要说，别自己扛着。", "早点休息，明天还有课。"],
+  "玄武": ["嗯，我在练。", "这事我不太懂，你问学姐。", "等我练完回你。", "别小看我。"],
+  "含羞": ["嗯。", "……我不知道该说什么。", "我在旁边听着。", "你小心一点。"],
+  "Dolbamin⭐花彩": ["诶嘿，我先去晒太阳啦。", "这个我不知道诶，去问学姐吧？", "等我飘回来再聊～", "你说话好有趣w"]
+};
+
+const genericNpcReplies = [
+  "我这边暂时没有更多消息，再在论坛翻翻？",
+  "可以找找隐藏帖子。",
+  "这事我也不清楚，你问问“夜鹭鸶苦”。",
+  "嗯……你先别急，我再帮你打听打听。",
+  "晚点回你，我先去上课了。"
+];
+
+// 夜露已经死了，其他同学一直瞒着玩家：给这个账号发消息只会收到没有信息的问候
+const deadAccountReplies = [
+  "你好呀~",
+  "loading......开玩笑啦！",
+  "在！",
+  "有事咩？"
+];
+  // ============ 状态 ============
+  let loggedIn = false;
+  let currentNav = "home";
+  let currentChatFriend = null;
+  let composeBoard = "public";
+  let pendingAvatar = "";
+
+  // ============ 本地存储（注册用户 / 登录记忆 / 本地发帖 / 聊天记录）============
+  const USERS_KEY = "njx_users_v1";
+  const SESSION_KEY = "njx_session_v1";
+  const LOCAL_POSTS_KEY = "njx_local_posts_v1";
+  const CHAT_KEY = "njx_chats_v1";
+  const SIGN_KEY = "njx_signatures_v1";
+  const LIKE_KEY = "njx_likes_v1";
+  const MENTION_KEY = "njx_mentions_v1";
+  const FRIEND_KEY = "njx_friends_v1";
+  const FRIEND_REQ_KEY = "njx_friend_reqs_v1";
+  const DIARY_KEY = "njx_diary_v1";
+
+  let registeredUsers = loadJSON(USERS_KEY, {});
+  let localPosts = loadJSON(LOCAL_POSTS_KEY, {});
+  let chatHistory = loadJSON(CHAT_KEY, {});
+  let customSignatures = loadJSON(SIGN_KEY, {});
+  let likeStore = loadJSON(LIKE_KEY, {});
+  let mentionStore = loadJSON(MENTION_KEY, {});
+  let friendStore = loadJSON(FRIEND_KEY, {});
+  let friendRequestStore = loadJSON(FRIEND_REQ_KEY, {});
+  let diaryStore = loadJSON(DIARY_KEY, {});
+
+  // ============ 开发测试账号（不参与注册与好友搜索）============
+  const BUILTIN_ACCOUNTS = {
+    yolo: {
+      studentId: "1",
+      codeName: "1",
+      nick: "yolo",
+      password: "1111",
+      avatar: "",
+      signature: "开发日志直接写在日记里，还是太方便了。",
+      createdAt: 0
+    }
+  };
+
+  // ============ 校内已登记人员：昵称 / 代号 / 学号都不允许被注册占用 ============
+  const NPC_RESERVED_ENTRIES = birdRegistry.map(r => ({
+    nick: r.netName,
+    codeName: r.codeName,
+    studentId: r.studentId
+  })).concat([
+    { nick: "循光", codeName: "灯塔", studentId: "2010104025" },
+    { nick: "玄武", codeName: "玄武", studentId: "2024303041" },
+    { nick: "含羞", codeName: "含羞", studentId: "2025201012" },
+    { nick: "我是奶龙", codeName: "我是奶龙", studentId: "" }
+  ]);
+  const NPC_RESERVED_NAMES = new Set();
+  const NPC_RESERVED_IDS = new Set();
+  NPC_RESERVED_ENTRIES.forEach(function (e) {
+    [e.nick, e.codeName].forEach(function (n) {
+      const v = String(n || "").trim().toLowerCase();
+      if (v) NPC_RESERVED_NAMES.add(v);
+    });
+    const sid = String(e.studentId || "").trim();
+    if (sid) NPC_RESERVED_IDS.add(sid);
+  });
+  function isReservedNpcName(value) {
+    return NPC_RESERVED_NAMES.has(String(value || "").trim().toLowerCase());
+  }
+
+  // 测试号专用的帖子与开发日志
+  const devAccountData = {
+    posts: [
+      {
+        id: "dev-test-1",
+        title: "【测试】帖子详情渲染自检",
+        date: "2024-11-18 15:40",
+        author: "yolo",
+        body: `这是一条测试帖，用来检查详情弹层的渲染效果。
+
+一、正文
+支持换行、段落间距，以及 @提及 高亮。
+
+二、回复
+可以测试回复、楼中楼与点赞。
+
+三、附件
+资料共享区的文件会用同一种弹层展示。`,
+        replies: [
+          { author: "yolo", color: "#7f9fb0", text: "内测的同学来抢沙发，帮我测试回复板块。" },
+          { author: "动感蟑螂与我共舞", color: "#b08c6c", text: "沙发"},
+	 { author: "内测用户122051840", color: "#b08c6c", text: "没抢到嘤", replyTo: "动感蟑螂与我共舞" },
+	 { author: "内测用户112458741", color: "#b08c6c", text: "1" }
+       ]
+      },
+      {
+        id: "dev-test-2",
+        title: "【测试】列表与折叠面板",
+        date: "2024-11-11",
+        author: "yolo",
+        body: `用来检查各类列表项的间距与对齐。
+
+· 帖子列表：标题、日期、回复数、点赞按钮
+· 已登记名单：表头与行高
+· 文件共享：在线浏览与下载按钮
+`,
+        replies: []
+      },
+      {
+        id: "dev-test-3",
+        title: "【测试】搜索与隐藏帖",
+        date: "2024-11-18",
+        author: "yolo",
+        body: `搜索关键词命中隐藏帖的测试位。`,
+        replies: [
+          { author: "yolo", color: "#7f9fb0", text: "已确认隐藏帖只在关键词命中时出现。" }
+        ]
+      }
+    ],
+    diary: [
+      {
+        date: "2024-11-05",
+        text: "开发日志 · yolo 上线\n\n申请了一个测试账号，用来存放测试帖和开发日志。"
+      },
+      {
+        date: "2024-11-10",
+        text: "横幅显示修复\n\n换成 16:9 的容器，背景改为 contain，圆角保留。\n图片终于能完整显示了。"
+      },
+      {
+        date: "2024-11-12",
+        text: "资料共享区资料上传成功，可以正常下载、在线观看。"
+      },
+      {
+        date: "2024-11-18",
+        text: "新增了一个观鸟区，但暂时无人登记，只能等正式上线再关注。"
+      },
+ {
+        date: "2024-11-20",
+        text: "论坛被发现了。学校让我给附中做一个论坛，只能暂时搁置，交差要紧。他们居然已经开始选取人类实验体了。"
+      },
+ {
+        date: "2024-11-21",
+        text: "附中论坛的日志也写在这里算了。"
+      },
+ {
+        date: "2024-11-21",
+        text: "直接复制我们论坛的代码，按要求改了页面配色，把校徽替换成附中的，横幅替换成“校园风采”图。居然不是实拍。"
+      },
+ {
+        date: "2024-11-22",
+        text: "按要求伪造一些帖子。"
+      },
+ {
+        date: "2024-11-23",
+        text: "按要求伪造一些帖子。"
+      },
+ {
+        date: "2024-11-24",
+        text: "按要求伪造一些帖子。"
+      },
+ {
+        date: "2024-11-25",
+        text: "按要求伪造一些帖子。"
+      },
+ {
+        date: "2024-11-26",
+        text: "按要求伪造一些帖子。"
+      },
+ {
+        date: "2024-11-27",
+        text: "为什么要伪造帖子，让人以为网站早已投入使用了呢？"
+      },
+{
+        date: "2024-11-28",
+        text: "幸亏代码已经足够完善，没有什么问题。可以继续修我们的网站了。"
+      },
+ {
+        date: "2024-12-20",
+        text: "好友聊天功能完成。"
+      },
+ {
+        date: "2025-01-01",
+        text: "选了个好日子正式上线。人一多就明显卡顿了，需要多分配点魔力在服务器上。"
+      },
+ {
+        date: "2025-05-20",
+        text: "有同学反映想内置玫瑰凤的直播，这将折煞我也，婉拒之。"
+      },
+ {
+        date: "2025-06-08",
+        text: "是不是应该做一个存放毕业账号的板块呢？"
+      },
+{
+        date: "2025-06-24",
+        text: "黑了枯叶堆的管理员端，偷偷改成了私人端。"
+      },
+{
+        date: "2025-07-26",
+        text: "战术面板调试完成，能够成功定位及调用魔力。"
+      },
+{
+        date: "2025-08-20",
+        text: "那些已经埋入枯叶堆的学生，需要有人认领才能解救出来。得写点代码将流程自动化，还得放出点线索。"
+      },
+{
+        date: "2025-09-01",
+        text: "放了点线索在附中论坛里。"
+      },
+{
+        date: "2025-10-18",
+        text: "看来没有被发现。太好了。"
+      },
+{
+        date: "2025-11-06",
+        text: "同学们想加的功能越来越多了。但是我没有太多魔力了。"
+      }
+]
+  };
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const val = JSON.parse(raw);
+      return (val && typeof val === "object") ? val : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  // 清理旧版本中两个内置账号残留的本机数据
+  const REMOVED_ACCOUNTS = ["caifendie", "wannengxiaoming"];
+  function purgeRemovedAccounts() {
+    let changed = false;
+    const purgeKeys = REMOVED_ACCOUNTS.slice();
+    // 旧内测版本允许把「夜露」等校内 NPC 的名字注册成账号，这里把这些占位账号清掉
+    Object.keys(registeredUsers).forEach(key => {
+      const u = registeredUsers[key] || {};
+      const hit = isReservedNpcName(u.nick) || isReservedNpcName(u.codeName) ||
+        NPC_RESERVED_IDS.has(String(u.studentId || "").trim());
+      if (!hit) return;
+      delete registeredUsers[key];
+      purgeKeys.push(key);
+      changed = true;
+    });
+    purgeKeys.forEach(key => {
+      [chatHistory, likeStore, mentionStore, customSignatures, friendStore, friendRequestStore].forEach(store => {
+        if (store && store[key]) { delete store[key]; changed = true; }
+      });
+      Object.keys(localPosts).forEach(board => {
+        const list = localPosts[board] || [];
+        const kept = list.filter(p => p.userKey !== key);
+        if (kept.length !== list.length) {
+          localPosts[board] = kept;
+          changed = true;
+        }
+      });
+    });
+    try {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (session && purgeKeys.includes(session.account)) {
+        localStorage.removeItem(SESSION_KEY);
+        changed = true;
+      }
+    } catch (e) {}
+    if (changed) {
+      saveJSON(USERS_KEY, registeredUsers);
+      saveJSON(CHAT_KEY, chatHistory);
+      saveJSON(LIKE_KEY, likeStore);
+      saveJSON(MENTION_KEY, mentionStore);
+      saveJSON(SIGN_KEY, customSignatures);
+      saveJSON(LOCAL_POSTS_KEY, localPosts);
+      saveJSON(FRIEND_KEY, friendStore);
+      saveJSON(FRIEND_REQ_KEY, friendRequestStore);
+    }
+  }
+  purgeRemovedAccounts();
+
+  // ============ 本地回复（只存在本机浏览器，不上传）============
+  const LOCAL_REPLY_KEY = "njx_local_replies_v1";
+  let localReplies = loadLocalReplies();
+
+  function loadLocalReplies() {
+    try {
+      const raw = localStorage.getItem(LOCAL_REPLY_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveLocalReplies() {
+    try { localStorage.setItem(LOCAL_REPLY_KEY, JSON.stringify(localReplies)); } catch (e) {}
+  }
+
+  // 一次性清理两个已删除账号留下的本机回复（回复只记录昵称，故只跑一次以免误删同名新用户）
+  const REPLY_PURGE_KEY = "njx_reply_purge_v1";
+  function purgeRemovedAccountReplies() {
+    try {
+      if (localStorage.getItem(REPLY_PURGE_KEY)) return;
+      const names = ["菜粉蝶", "万能小明", "菜粉虫"];
+      let changed = false;
+      Object.keys(localReplies).forEach(pid => {
+        const before = localReplies[pid] || [];
+        const kept = before.filter(r => !names.includes(String(r.author || "").trim()));
+        if (kept.length !== before.length) {
+          localReplies[pid] = kept;
+          changed = true;
+        }
+      });
+      if (changed) saveLocalReplies();
+      localStorage.setItem(REPLY_PURGE_KEY, "1");
+    } catch (e) {}
+  }
+  purgeRemovedAccountReplies();
+  // 帖子原有回复 + 本机回复
+  function getReplyList(post) {
+    if (!post) return [];
+    return (post.replies || []).concat(localReplies[post.id] || []);
+  }
+
+  const homePage = document.getElementById("homePage");
+  const forumPublic = document.getElementById("forumPublic");
+  const profilePage = document.getElementById("profilePage");
+  const loginModal = document.getElementById("loginModal");
+  const loginHint = document.getElementById("loginHint");
+  const forumAvatar = document.getElementById("forumAvatar");
+
+  // ============ 导航 ============
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.onclick = () => {
+      if (item.dataset.nav === "forum" && loggedIn) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        item.classList.add("active");
+        showPage("forum");
+        currentNav = "forum";
+        return;
+      }
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      item.classList.add("active");
+      currentNav = item.dataset.nav;
+      showPage(item.dataset.nav);
+    };
+  });
+
+  function showPage(name) {
+    homePage.style.display = "none";
+    forumPublic.style.display = "none";
+    profilePage.style.display = "none";
+    const lostPage = document.getElementById("lostPage");
+    const marketPage = document.getElementById("marketPage");
+    const studyPage = document.getElementById("studyPage");
+    const horrorPage = document.getElementById("horrorPage");
+    const searchPage = document.getElementById("searchPage");
+    if (lostPage) lostPage.style.display = "none";
+    if (marketPage) marketPage.style.display = "none";
+    if (studyPage) studyPage.style.display = "none";
+    if (horrorPage) horrorPage.style.display = "none";
+    if (searchPage) searchPage.style.display = "none";
+
+    if (name === "home") homePage.style.display = "block";
+    else if (name === "forum") forumPublic.style.display = "block";
+    else if (name === "profile") profilePage.style.display = "block";
+    else if (name === "lost" && lostPage) lostPage.style.display = "block";
+    else if (name === "market" && marketPage) marketPage.style.display = "block";
+    else if (name === "study" && studyPage) studyPage.style.display = "block";
+    else if (name === "horror" && horrorPage) horrorPage.style.display = "block";
+    else if (name === "search" && searchPage) searchPage.style.display = "block";
+}
+
+  // ============ 头像点击 ============
+  forumAvatar.onclick = () => {
+    if (!loggedIn) {
+      openLogin();
+    } else {
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      showPage("profile");
+      currentNav = "profile";
+    }
+  };
+
+  loginHint.onclick = () => {
+    if (!loggedIn) openLogin();
+  };
+document.getElementById("switchHint").onclick = () => {
+    openLogin();
+};
+
+  // ============ 登录 / 注册 ============
+  function openLogin() {
+    loginModal.classList.add("show");
+    document.getElementById("loginError").textContent = "";
+    document.getElementById("loginAccount").value = "";
+    document.getElementById("loginPassword").value = "";
+    setTimeout(() => document.getElementById("loginAccount").focus(), 100);
+  }
+
+  function closeLogin() {
+    loginModal.classList.remove("show");
+  }
+
+  document.getElementById("loginCancel").onclick = closeLogin;
+
+  document.getElementById("loginBtn").onclick = doLogin;
+  document.getElementById("loginPassword").addEventListener("keydown", e => {
+    if (e.key === "Enter") doLogin();
+  });
+  document.getElementById("loginAccount").addEventListener("keydown", e => {
+    if (e.key === "Enter") document.getElementById("loginPassword").focus();
+  });
+
+  function openRegister() {
+    loginModal.classList.remove("show");
+    document.getElementById("registerModal").classList.add("show");
+    document.getElementById("registerError").textContent = "";
+    document.getElementById("regStudentId").value = "";
+    document.getElementById("regCodeName").value = "";
+    document.getElementById("regNick").value = "";
+    document.getElementById("regPassword").value = "";
+    const file = document.getElementById("regAvatarFile");
+    if (file) file.value = "";
+    clearRegAvatar();
+    setTimeout(() => document.getElementById("regStudentId").focus(), 100);
+  }
+
+  function closeRegister() {
+    document.getElementById("registerModal").classList.remove("show");
+  }
+
+  document.getElementById("regAvatarFile").addEventListener("change", handleRegAvatarChange);
+  // 注册弹层不响应背景点击，避免填到一半误触关闭
+
+  // 头像压缩后存成 dataURL，避免 localStorage 体积过大
+  function handleRegAvatarChange(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const err = document.getElementById("registerError");
+    if (!file.type || !file.type.startsWith("image/")) {
+      err.textContent = "请选择图片文件。";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 160;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.max(size / img.width, size / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          pendingAvatar = canvas.toDataURL("image/jpeg", 0.82);
+          const preview = document.getElementById("regAvatarPreview");
+          preview.style.backgroundImage = `url("${pendingAvatar}")`;
+          preview.textContent = "";
+          err.textContent = "";
+        } catch (e2) {
+          err.textContent = "头像处理失败，请换一张图片。";
+        }
+      };
+      img.onerror = () => { err.textContent = "图片读取失败，请换一张。"; };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearRegAvatar() {
+    pendingAvatar = "";
+    const preview = document.getElementById("regAvatarPreview");
+    if (preview) {
+      preview.style.backgroundImage = "";
+      preview.textContent = "＋";
+    }
+    const file = document.getElementById("regAvatarFile");
+    if (file) file.value = "";
+  }
+
+  function registeredUser(key) {
+    if (BUILTIN_ACCOUNTS[key]) {
+      return Object.assign({ key: key, account: key }, BUILTIN_ACCOUNTS[key]);
+    }
+    const u = registeredUsers[key];
+    if (!u) return null;
+    return Object.assign({ key: key, account: key }, u);
+  }
+
+  function getActiveUserObj() {
+    const u = registeredUser(window.currentUser);
+    if (u && customSignatures[u.key] !== undefined) u.signature = customSignatures[u.key];
+    return u;
+  }
+
+  function resolveLoginUser(input) {
+    const key = String(input || "").trim();
+    if (!key) return null;
+    if (BUILTIN_ACCOUNTS[key]) return registeredUser(key);
+    const builtinKey = Object.keys(BUILTIN_ACCOUNTS).find(k => {
+      const u = BUILTIN_ACCOUNTS[k];
+      return String(u.studentId || "").trim() === key || String(u.codeName || "").trim() === key;
+    });
+    if (builtinKey) return registeredUser(builtinKey);
+    if (registeredUsers[key]) return registeredUser(key);
+    const found = Object.keys(registeredUsers).find(k => {
+      const u = registeredUsers[k];
+      return String(u.codeName || "").trim() === key;
+    });
+    return found ? registeredUser(found) : null;
+  }
+
+  function doLogin() {
+    const input = document.getElementById("loginAccount").value.trim();
+    const pwd = document.getElementById("loginPassword").value.trim();
+    const user = resolveLoginUser(input);
+    if (user && user.password === pwd) {
+      applyLoginState(user, { showProfile: true });
+    } else {
+      document.getElementById("loginError").textContent = "账号或密码错误。";
+    }
+  }
+
+  function registerUser() {
+    const sid = document.getElementById("regStudentId").value.trim();
+    const code = document.getElementById("regCodeName").value.trim();
+    const nick = document.getElementById("regNick").value.trim();
+    const pwd = document.getElementById("regPassword").value.trim();
+    const err = document.getElementById("registerError");
+    err.textContent = "";
+
+    if (!sid || !code || !nick || !pwd) {
+      err.textContent = "学号、代号、昵称和密码都要填写。";
+      return;
+    }
+    if (!/^[A-Za-z0-9_-]{3,20}$/.test(sid)) {
+      err.textContent = "学号需为 3-20 位字母、数字或下划线。";
+      return;
+    }
+    if (code.length < 2 || code.length > 20) {
+      err.textContent = "代号长度需在 2-20 个字符之间。";
+      return;
+    }
+    if (nick.length < 2 || nick.length > 20) {
+      err.textContent = "昵称长度需在 2-20 个字符之间。";
+      return;
+    }
+    if (pwd.length < 4) {
+      err.textContent = "密码至少 4 位。";
+      return;
+    }
+
+    const regList = Object.values(registeredUsers);
+    const builtinList = Object.values(BUILTIN_ACCOUNTS);
+    if (NPC_RESERVED_IDS.has(sid)) {
+      err.textContent = "这个学号是校内已登记人员的，不能用来注册。";
+      return;
+    }
+    if (isReservedNpcName(code)) {
+      err.textContent = "这个代号是校内已登记人员的，不能使用。";
+      return;
+    }
+    if (isReservedNpcName(nick)) {
+      err.textContent = "这个昵称是校内已登记人员的，不能使用。";
+      return;
+    }
+    if (regList.some(u => u.studentId === sid) || BUILTIN_ACCOUNTS[sid]) {
+      err.textContent = "这个学号已经注册过了。";
+      return;
+    }
+    if (regList.some(u => u.codeName === code) || builtinList.some(u => u.codeName === code || u.nick === code)) {
+      err.textContent = "这个代号已经有人用了。";
+      return;
+    }
+    if (regList.some(u => u.nick === nick) || builtinList.some(u => u.nick === nick)) {
+      err.textContent = "这个昵称已经有人用了。";
+      return;
+    }
+
+    const user = {
+      studentId: sid,
+      codeName: code,
+      nick: nick,
+      password: pwd,
+      avatar: pendingAvatar || "",
+      signature: "",
+      createdAt: Date.now()
+    };
+    registeredUsers[sid] = user;
+    saveJSON(USERS_KEY, registeredUsers);
+    applyLoginState(Object.assign({ key: sid, account: sid }, user), { showProfile: true });
+  }
+
+  function applyLoginState(user, opts) {
+    if (!user) return;
+    opts = opts || {};
+    loggedIn = true;
+    window.currentUser = user.key;
+    currentChatFriend = null;
+
+    loginModal.classList.remove("show");
+    document.getElementById("registerModal").classList.remove("show");
+    document.getElementById("loginError").textContent = "";
+
+    loginHint.style.display = "none";
+    const switchHint = document.getElementById("switchHint");
+    if (switchHint) switchHint.style.display = "block";
+    forumAvatar.classList.add("logged-in");
+
+    updateProfileUI(user);
+
+    if (!opts.auto) {
+      // 按要求记住账号密码，下次打开自动登录。注意：仅用于本地演示。
+      saveJSON(SESSION_KEY, { account: user.key, password: user.password });
+    }
+
+    if (typeof renderAll === "function") renderAll();
+    applyAvatars();
+
+    if (opts.showProfile) {
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      showPage("profile");
+      currentNav = "profile";
+    }
+  }
+
+  function updateProfileUI(user) {
+    const nick = user.nick || "同学";
+
+    const h2 = document.querySelector(".profile-info h2");
+    if (h2) h2.textContent = nick;
+
+    const profileAvatar = document.getElementById("profileBigAvatar");
+    if (profileAvatar) {
+      profileAvatar.dataset.avatarName = nick;
+      profileAvatar.style.backgroundImage = "";
+      profileAvatar.textContent = nick[0] || "？";
+    }
+
+    const customSign = (customSignatures[user.key] !== undefined) ? customSignatures[user.key] : "";
+    const signature = customSign || user.signature || "这个人很懒，还没有写签名。";
+    const sig = document.getElementById("profileSignature");
+    if (sig) sig.textContent = signature;
+    const sideSig = document.getElementById("sideSignature");
+    if (sideSig) sideSig.textContent = signature;
+
+    const meta = document.querySelector(".profile-info .meta");
+    if (meta) {
+      meta.innerHTML = `<span>学号:${escapeHtml(user.studentId || "")}</span><span>代号:${escapeHtml(user.codeName || "")}</span>`;
+    }
+
+    const sideInfo = document.getElementById("sideInfo");
+    if (sideInfo) {
+      sideInfo.innerHTML = `学号:${escapeHtml(user.studentId || "")}<br>代号:${escapeHtml(user.codeName || "")}`;
+    }
+
+    const gh = document.getElementById("guestHint");
+    if (gh) gh.style.display = "none";
+  }
+
+  // ============ 自定义签名 ============
+  function updateSignHint() {
+    const input = document.getElementById("signatureInput");
+    const hint = document.getElementById("signatureHint");
+    if (input && hint) hint.textContent = input.value.length + " / 80";
+  }
+
+  function openSignatureEditor() {
+    if (!loggedIn) {
+      openLogin();
+      const err = document.getElementById("loginError");
+      if (err) err.textContent = "登录后才能修改签名。";
+      return;
+    }
+    const u = getActiveUserObj();
+    const input = document.getElementById("signatureInput");
+    if (!input) return;
+    input.value = u ? (u.signature || "") : "";
+    updateSignHint();
+    document.getElementById("signatureEditor").classList.add("show");
+    setTimeout(() => input.focus(), 60);
+  }
+
+  function closeSignatureEditor() {
+    const box = document.getElementById("signatureEditor");
+    if (box) box.classList.remove("show");
+  }
+
+  function saveSignature() {
+    if (!loggedIn) {
+      closeSignatureEditor();
+      openLogin();
+      return;
+    }
+    const u = getActiveUserObj();
+    const input = document.getElementById("signatureInput");
+    if (!u || !input) return;
+    const text = input.value.trim().slice(0, 80);
+    customSignatures[u.key] = text;
+    saveJSON(SIGN_KEY, customSignatures);
+    if (registeredUsers[u.key]) {
+      registeredUsers[u.key].signature = text;
+      saveJSON(USERS_KEY, registeredUsers);
+    }
+    updateProfileUI(getActiveUserObj());
+    applyAvatars();
+    closeSignatureEditor();
+    showToast("签名已更新。");
+  }
+
+  function restoreSession() {
+    const session = loadJSON(SESSION_KEY, null);
+    if (!session || !session.account || !session.password) return;
+    const user = resolveLoginUser(session.account);
+    if (user && user.password === session.password) {
+      applyLoginState(user, { auto: true });
+    }
+  }
+
+  // ============ Tab 切换 ============
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+      if (tab.dataset.tab === "at") markMentionsRead();
+    };
+  });
+
+  // ============ 渲染 ============
+  let currentHorrorTab = "turtle";
+
+  const AVATAR_PALETTE = ["#c98a4b", "#6c8cbf", "#7fb07f", "#8a7fb0", "#b08c6c", "#b07f7f", "#6c9e9e", "#a08a6c", "#b78bd4", "#7f105f"];
+  // 昵称 / 代号 -> 头像图片（放在 images 目录）
+  const AVATAR_IMAGES = {
+    "夜鹭鸶苦": "images/夜露.png",
+    "夜露": "images/夜露.png",
+    "Stella": "images/玫瑰凤.png",
+    "玫瑰凤": "images/玫瑰凤.png",
+    "小圆": "images/汤圆.png",
+    "汤圆": "images/汤圆.png",
+    "Dolbamin⭐花彩": "images/花彩.png",
+    "花彩": "images/花彩.png",
+    "欧巴赣南style": "images/欧八.png",
+    "欧八": "images/欧八.png",
+    "我是奶龙": "images/我是奶龙.jpg"
+  };
+
+  // 蓝电的头像：把 images/蓝电.png 放进去即可自动生效，无需改代码
+  const AVATAR_PENDING = { "蓝电": "images/蓝电.png" };
+
+  // 昵称 -> 固定颜色 / 纯色默认头像
+  function hashName(name) {
+    let h = 0;
+    const s = String(name || "");
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
+    return h;
+  }
+
+  function userColor(name) {
+    return AVATAR_PALETTE[hashName(name) % AVATAR_PALETTE.length];
+  }
+
+  function solidAvatar(name) {
+    const color = userColor(name);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" fill="${color}"/></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function getAvatarForName(name) {
+    const n = String(name || "").trim();
+    if (AVATAR_IMAGES[n]) return AVATAR_IMAGES[n];
+    const reg = Object.values(registeredUsers).find(u => u.nick === n);
+    if (reg && reg.avatar) return reg.avatar;
+    return solidAvatar(n || "同学");
+  }
+
+  function getViewerName() {
+    const u = getActiveUserObj();
+    return u ? (u.nick || "同学") : "游客";
+  }
+
+  function getReplyAuthor() {
+    const u = getActiveUserObj();
+    if (!u) return { name: "游客", color: "#9a8f88" };
+    return {
+      name: u.nick || "同学",
+      color: userColor(u.nick)
+    };
+  }
+
+  // 当前账号在本机发出的帖子（分布在各个板块）
+  function getOwnLocalPosts() {
+    const out = [];
+    Object.keys(localPosts).forEach(board => {
+      (localPosts[board] || []).forEach(p => {
+        if (p.userKey === window.currentUser) out.push(p);
+      });
+    });
+    return out;
+  }
+
+  // 内置好友 + NPC 好友
+  function mergeFriends(baseFriends) {
+    const list = (baseFriends || []).slice();
+    npcFriends.forEach(npc => {
+      if (!list.some(f => f.name === npc.name)) list.push(npc);
+    });
+    return list;
+  }
+
+  // 已通过申请的好友（只记 key，展示信息从账号库里取）
+  function getAcceptedFriends() {
+    const acc = window.currentUser;
+    const keys = (acc && friendStore[acc]) ? friendStore[acc] : [];
+    const all = friendDirectoryList();
+    return keys.map(k => {
+      const e = all.find(x => x.key === k);
+      if (!e) return null;
+      return { name: e.name, sign: "代号 " + e.codeName + (e.sign ? " · " + e.sign : ""), color: e.color };
+    }).filter(Boolean);
+  }
+
+ function getCurrentData() {
+    const own = getOwnLocalPosts();
+    const u = getActiveUserObj();
+    const isDev = window.currentUser === "yolo";
+    return {
+      posts: isDev ? devAccountData.posts.concat(own) : own,
+      liked: [],
+      at: [],
+      diary: isDev ? (diaryStore[window.currentUser] || []).concat(devAccountData.diary) : (diaryStore[window.currentUser] || []),
+      friends: mergeFriends(getAcceptedFriends()),
+      name: u ? (u.nick || "同学") : "游客",
+      account: window.currentUser || "",
+      avatarName: u ? (u.nick || "同学") : "游客"
+    };
+}
+ function renderAll() {
+    renderPublic();
+    renderNotices();
+    renderLost();
+    renderMarket();
+    renderStudy();
+    renderBirdRegistry();
+    renderFileShare();
+    renderHorror();
+    renderPosts();
+    renderLiked();
+    renderAt();
+    renderDiary();
+    renderFriends();
+    applyAvatars();
+  }
+
+  function subPlayer(text) {
+    return String(text).replace(/玩家的名字/g, PLAYER_NAME);
+  }
+
+  // 已知账号的昵称 / 代号，用于解析 @ 提及
+  function knownMentionNames() {
+    const map = {};
+    Object.keys(registeredUsers).forEach(k => {
+      const u = registeredUsers[k];
+      if (u && u.nick) map[u.nick] = k;
+      if (u && u.codeName) map[u.codeName] = k;
+    });
+    return map;
+  }
+
+  // 把文本里的 @昵称 渲染成高亮标签
+  function highlightMentions(text) {
+    const map = knownMentionNames();
+    const names = Object.keys(map).sort((a, b) => b.length - a.length);
+    return String(text == null ? "" : text).replace(/@([A-Za-z0-9_\u4e00-\u9fa5]+)/g, (all, token) => {
+      const hit = names.find(n => token.indexOf(n) === 0);
+      if (hit) return '@<span class="mention">' + escapeHtml(hit) + '</span>' + token.slice(hit.length);
+      return '<span class="mention">@' + token + '</span>';
+    });
+  }
+
+  // 发帖 / 回复时把 @ 提及写入被提及账号的通知列表
+  function dispatchMentions(text, ctx) {
+    const map = knownMentionNames();
+    const names = Object.keys(map).sort((a, b) => b.length - a.length);
+    const matched = new Set();
+    const re = /@([A-Za-z0-9_\u4e00-\u9fa5]+)/g;
+    let m;
+    while ((m = re.exec(String(text || ""))) !== null) {
+      const hit = names.find(n => m[1].indexOf(n) === 0);
+      if (hit && map[hit]) matched.add(hit);
+    }
+    if (!matched.size) return;
+    const snippet = String(text || "").replace(/\s+/g, " ").slice(0, 90);
+    let changed = false;
+    matched.forEach(name => {
+      const key = map[name];
+      if (!key || key === window.currentUser) return;
+      if (!mentionStore[key]) mentionStore[key] = [];
+      const dup = mentionStore[key].some(x =>
+        x.postType === ctx.postType && x.postId === ctx.postId && x.text === snippet
+      );
+      if (dup) return;
+      mentionStore[key].unshift({
+        id: "mn_" + Date.now() + "_" + Math.floor(Math.random() * 900 + 100),
+        from: getViewerName(),
+        fromKey: window.currentUser,
+        postType: ctx.postType,
+        postId: ctx.postId,
+        title: ctx.title || "（无标题）",
+        text: snippet,
+        date: formatToday(),
+        time: Date.now(),
+        read: false
+      });
+      changed = true;
+    });
+    if (changed) saveJSON(MENTION_KEY, mentionStore);
+  }
+
+function renderBody(text) {
+    const safe = highlightMentions(escapeHtml(subPlayer(text)));
+    return safe.replace(
+        /\[img\](.*?)\[\/img\]/g,
+        '<img src="$1" style="max-width:100%;border-radius:6px;margin:8px 0;display:block;">'
+    );
+}
+  // 某板块的帖子 = 内置帖子 + 本机帖子
+  function boardItems(board, staticList) {
+    return (staticList || []).concat(localPosts[board] || []);
+  }
+
+  function renderPostItems(posts, board) {
+    if (!posts.length) return '<div class="post-empty">暂无帖子</div>';
+    return posts.map(p => {
+      const openType = p.local ? "local" : board;
+      const author = p.author || getViewerName();
+      return `
+        <div class="post-item" onclick="openPost('${openType}', '${escapeHtml(p.id)}')">
+          <div class="post-title">${escapeHtml(p.title || "（无标题）")}</div>
+          <div class="post-meta"><span>${escapeHtml(author)}</span><span>${escapeHtml(p.date || "")}</span><span>${getReplyList(p).length} 条回复</span>${likeButtonHTML(openType, p)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderPublic() {
+    const el = document.getElementById("publicPostList");
+    if (!el) return;
+    el.innerHTML = renderPostItems(boardItems("public", publicPosts), "public");
+  }
+
+  function renderLost() {
+    const el = document.getElementById("lostList");
+    if (!el) return;
+    el.innerHTML = renderPostItems(boardItems("lost", lostPosts), "lost");
+  }
+
+  function renderMarket() {
+    const el = document.getElementById("marketList");
+    if (!el) return;
+    el.innerHTML = renderPostItems(boardItems("market", marketPosts), "market");
+  }
+
+  // ===== 资料共享 =====
+  function renderStudy() {
+    const el = document.getElementById("studyList");
+    if (!el) return;
+    el.innerHTML = renderPostItems(boardItems("study", studyPosts), "study");
+  }
+
+  // ===== 右侧折叠抽屉 =====
+  function toggleDrawer(key, force) {
+    const el = document.getElementById(key + "Drawer");
+    if (!el) return;
+    const open = (typeof force === "boolean") ? force : !el.classList.contains("open");
+    el.classList.toggle("open", open);
+    const btn = el.querySelector(".drawer-toggle");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  // ===== 观鸟区 · 已登记人员名单 =====
+  function renderBirdRegistry() {
+    const wrap = document.getElementById("birdRegistryTableWrap");
+    if (!wrap) return;
+    const headers = ["学号", "班级", "代号", "网名", "引发对象", "异常能力"];
+    wrap.innerHTML = '<table class="registry-table">' +
+      '<thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead>' +
+      '<tbody>' + birdRegistry.map(r =>
+        '<tr>' +
+        '<td>' + escapeHtml(r.studentId) + '</td>' +
+        '<td>' + escapeHtml(r.className) + '</td>' +
+        '<td>' + escapeHtml(r.codeName) + '</td>' +
+        '<td>' + escapeHtml(r.netName) + '</td>' +
+        '<td>' + escapeHtml(r.trigger) + '</td>' +
+        '<td class="ability">' + escapeHtml(r.ability) + '</td>' +
+        '</tr>').join('') +
+      '</tbody></table>';
+    const count = document.getElementById("birdRegistryCount");
+    if (count) count.textContent = "共 " + birdRegistry.length + " 人";
+  }
+
+  // ===== 资料共享 · 文件共享 =====
+  function renderFileShare() {
+    const box = document.getElementById("fileShareList");
+    const count = document.getElementById("fileShareCount");
+    if (!box) return;
+    box.innerHTML = sharedFiles.map((f, i) =>
+      '<div class="file-item">' +
+      '<div class="file-badge">' + escapeHtml(f.type) + '</div>' +
+      '<div class="file-info">' +
+      '<div class="file-name">' + escapeHtml(f.name) + '</div>' +
+      '<div class="file-meta">' + escapeHtml(f.type) + ' · ' + escapeHtml(f.size) + '</div>' +
+      '<div class="file-note">' + escapeHtml(f.note) + '</div>' +
+      '</div>' +
+      '<div class="file-actions">' +
+      '<button class="file-viewbtn" type="button" onclick="openFileViewer(' + i + ')">在线浏览</button>' +
+      '<a class="file-download" href="' + escapeHtml(f.file) + '" download>下载</a>' +
+      '</div>' +
+      '</div>'
+    ).join('');
+    if (count) count.textContent = "共 " + sharedFiles.length + " 个文件";
+  }
+
+  // ===== 文件在线浏览 =====
+  function openFileViewer(index) {
+    const f = sharedFiles[index];
+    if (!f) return;
+    const ext = (f.file.split(".").pop() || "").toLowerCase();
+    document.getElementById("fileViewerTitle").textContent = f.name;
+    document.getElementById("fileViewerSub").textContent = f.type + " · " + f.size;
+    const frame = document.getElementById("fileViewerFrame");
+    frame.src = f.preview || f.file;
+    const dl = document.getElementById("fileViewerDownload");
+    dl.href = f.file;
+    dl.setAttribute("download", f.name + (ext ? "." + ext : ""));
+    document.getElementById("fileViewer").classList.add("show");
+  }
+
+  function closeFileViewer() {
+    const viewer = document.getElementById("fileViewer");
+    if (viewer) viewer.classList.remove("show");
+    const frame = document.getElementById("fileViewerFrame");
+    if (frame) frame.src = "about:blank";
+  }
+
+  document.getElementById("fileViewer").addEventListener("click", e => {
+    if (e.target.id === "fileViewer") closeFileViewer();
+  });
+
+  // ===== 图片放大 =====
+  function openImagePreview(src) {
+    const v = document.getElementById("imageViewer");
+    const img = document.getElementById("imageViewerImg");
+    if (!v || !img || !src) return;
+    img.src = src;
+    v.classList.add("show");
+  }
+
+  function closeImagePreview() {
+    const v = document.getElementById("imageViewer");
+    const img = document.getElementById("imageViewerImg");
+    if (v) v.classList.remove("show");
+    if (img) img.src = "";
+  }
+
+  document.getElementById("imageViewer").addEventListener("click", e => {
+    if (e.target.id === "imageViewer") closeImagePreview();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeImagePreview();
+  });
+
+  // ===== 胆小勿入（海龟汤 / 怪谈 / 细思极恐）=====
+  function renderHorror() {
+    const el = document.getElementById("horrorList");
+    if (!el) return;
+    const board = horrorBoards[currentHorrorTab] || horrorBoards.turtle;
+    const desc = document.getElementById("horrorDesc");
+    if (desc) desc.textContent = board.desc;
+    document.querySelectorAll(".sub-tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.sub === currentHorrorTab);
+    });
+    el.innerHTML = renderPostItems(
+      boardItems(currentHorrorTab, horrorPosts[currentHorrorTab]),
+      "horror"
+    );
+  }
+
+  function switchHorrorTab(tab) {
+    if (!horrorBoards[tab]) return;
+    currentHorrorTab = tab;
+    renderHorror();
+  }
+
+  // ===== 发帖 =====
+  const COMPOSE_LABELS = {
+    public: "茶水间",
+    lost: "观鸟区",
+    market: "跳蚤市场",
+    study: "资料共享",
+    turtle: "胆小勿入 · 海龟汤",
+    ghost: "胆小勿入 · 怪谈",
+    creepy: "胆小勿入 · 细思极恐"
+  };
+
+  function openComposer(board) {
+    if (!loggedIn) {
+      openLogin();
+      const err = document.getElementById("loginError");
+      if (err) err.textContent = "请先登录后再发帖。";
+      return;
+    }
+    composeBoard = board;
+    const nameEl = document.getElementById("composeBoardName");
+    if (nameEl) nameEl.textContent = COMPOSE_LABELS[board] || "帖子";
+    const err = document.getElementById("composeError");
+    if (err) err.textContent = "";
+    document.getElementById("composeTitle").value = "";
+    document.getElementById("composeBody").value = "";
+    document.getElementById("composeModal").classList.add("show");
+    setTimeout(() => document.getElementById("composeTitle").focus(), 100);
+  }
+
+  function openHorrorComposer() {
+    openComposer(currentHorrorTab);
+  }
+
+  function closeCompose() {
+    document.getElementById("composeModal").classList.remove("show");
+  }
+
+  document.getElementById("composeModal").addEventListener("click", e => {
+    if (e.target.id === "composeModal") closeCompose();
+  });
+
+  function makeLocalPostId() {
+    return "lp_" + Date.now() + "_" + Math.floor(Math.random() * 900 + 100);
+  }
+
+  function formatToday() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  function showToast(msg) {
+    const t = document.createElement("div");
+    t.textContent = msg;
+    t.style.cssText = "position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(30,30,30,.88);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:1200;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:opacity .3s;";
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = "0"; }, 1800);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  function saveCompose() {
+    if (!loggedIn) {
+      closeCompose();
+      openLogin();
+      return;
+    }
+    const title = document.getElementById("composeTitle").value.trim();
+    const body = document.getElementById("composeBody").value.trim();
+    const err = document.getElementById("composeError");
+    if (!title) { err.textContent = "请先写个标题。"; return; }
+    if (!body) { err.textContent = "正文不能为空。"; return; }
+
+    const author = getReplyAuthor();
+    const post = {
+      id: makeLocalPostId(),
+      title: title,
+      body: body,
+      author: author.name,
+      authorColor: author.color,
+      date: formatToday(),
+      replies: [],
+      local: true,
+      board: composeBoard,
+      userKey: window.currentUser
+    };
+    if (!localPosts[composeBoard]) localPosts[composeBoard] = [];
+    localPosts[composeBoard].push(post);
+    saveJSON(LOCAL_POSTS_KEY, localPosts);
+
+    dispatchMentions(title + " " + body, {
+      postType: "local",
+      postId: post.id,
+      title: title
+    });
+
+    closeCompose();
+    renderAll();
+    showToast("已发布到本机，刷新后仍然保留。");
+  }
+  function renderPosts() {
+    const el = document.getElementById("panel-posts");
+    const list = getCurrentData().posts;
+    if (!list.length) { el.innerHTML = '<div class="post-empty">暂无帖子</div>'; return; }
+    el.innerHTML = list.map(p => `
+      <div class="post-item" onclick="openPost('my', '${escapeHtml(p.id)}')">
+        <div class="post-title">${escapeHtml(p.title || "（无标题）")}</div>
+        <div class="post-meta"><span>${escapeHtml(p.date || "")}</span><span>${getReplyList(p).length} 条回复</span>${likeButtonHTML("my", p)}</div>
+      </div>
+    `).join("");
+}
+
+  // ============ 点赞 ============
+  // 给静态帖子补上固定的初始点赞数（学生论坛，量级不超过 500）
+  (function seedBaseLikes() {
+    const lists = [];
+    [publicPosts, lostPosts, marketPosts, studyPosts, secretPosts].forEach(l => { if (Array.isArray(l)) lists.push(l); });
+    Object.keys(horrorPosts || {}).forEach(k => lists.push(horrorPosts[k] || []));
+    lists.forEach(list => list.forEach(p => {
+      if (!p || typeof p.likes === "number") return;
+      const s = String(p.id || "") + String(p.title || "");
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 131 + s.charCodeAt(i)) % 100003;
+      p.likes = 4 + (h % 462);
+    }));
+  })();
+
+  function postKey(type, id) {
+    return String(type || "post") + ":" + String(id || "");
+  }
+
+  function likeBucket(create) {
+    const u = window.currentUser;
+    if (!u) return null;
+    if (!likeStore[u]) {
+      if (!create) return null;
+      likeStore[u] = {};
+    }
+    return likeStore[u];
+  }
+
+  function isLiked(type, id) {
+    const b = likeBucket(false);
+    return !!(b && b[postKey(type, id)]);
+  }
+
+  function likeCount(type, id) {
+    const k = postKey(type, id);
+    let n = 0;
+    Object.keys(likeStore).forEach(u => {
+      if (likeStore[u] && likeStore[u][k]) n++;
+    });
+    return n;
+  }
+
+  function likeButtonHTML(type, post, extraClass) {
+    if (!post) return "";
+    const on = isLiked(type, post.id);
+    const total = (post.likes || 0) + likeCount(type, post.id);
+    const cls = "like-btn" + (on ? " liked" : "") + (extraClass ? " " + extraClass : "");
+    return `<button class="${cls}" type="button" onclick="event.stopPropagation(); toggleLike('${escapeHtml(type)}','${escapeHtml(post.id)}')">${on ? "♥" : "♡"} ${on ? "已赞" : "赞"}${total ? ` <b>${total}</b>` : ""}</button>`;
+  }
+
+  function toggleLike(type, id) {
+    if (!loggedIn) {
+      openLogin();
+      const err = document.getElementById("loginError");
+      if (err) err.textContent = "登录后才能点赞。";
+      return;
+    }
+    const b = likeBucket(true);
+    if (!b) return;
+    const k = postKey(type, id);
+    const wasLiked = !!b[k];
+    if (wasLiked) delete b[k];
+    else b[k] = { type: type, id: id, time: Date.now() };
+    saveJSON(LIKE_KEY, likeStore);
+    renderAll();
+    updateModalLikeRow();
+    showToast(wasLiked ? "已取消点赞。" : "已点赞。");
+  }
+
+  function updateModalLikeRow() {
+    const row = document.getElementById("modalLikeRow");
+    if (!row) return;
+    if (!currentPost) { row.innerHTML = ""; return; }
+    row.innerHTML = likeButtonHTML(currentPostType || "post", currentPost, "like-lg");
+  }
+
+  // 内置「我点赞的」+ 本机点赞记录
+  function getLikedItems() {
+    const base = getCurrentData().liked || [];
+    const out = base.map(p => ({ post: p, openType: "liked" }));
+    const seen = {};
+    out.forEach(it => { seen[postKey(it.openType, it.post.id)] = true; });
+    const b = likeBucket(false) || {};
+    Object.keys(b).forEach(k => {
+      if (seen[k]) return;
+      const e = b[k];
+      const p = findPost(e.type, e.id);
+      if (!p) return;
+      seen[k] = true;
+      out.push({ post: p, openType: e.type });
+    });
+    return out;
+  }
+
+  function renderLiked() {
+    const el = document.getElementById("panel-liked");
+    const items = getLikedItems();
+    if (!items.length) { el.innerHTML = '<div class="post-empty">暂无点赞</div>'; return; }
+    el.innerHTML = items.map(it => `
+      <div class="post-item" onclick="openPost('${escapeHtml(it.openType)}', '${escapeHtml(it.post.id)}')">
+        <div class="post-title">${escapeHtml(it.post.title || "（无标题）")}</div>
+        <div class="post-meta"><span>${escapeHtml(it.post.author || "")}</span><span>${escapeHtml(it.post.date || "")}</span>${likeButtonHTML(it.openType, it.post)}</div>
+      </div>
+    `).join("");
+}
+
+  // 内置「@我的」+ 本机 @ 提及记录
+  function getMentionItems() {
+    const base = getCurrentData().at || [];
+    const out = base.map(p => ({ post: p, openType: "at", dynamic: false }));
+    const seen = {};
+    out.forEach(it => { seen[postKey(it.openType, it.post.id)] = true; });
+    const u = window.currentUser;
+    const list = (u && mentionStore[u]) ? mentionStore[u] : [];
+    list.forEach(rec => {
+      if (seen[postKey(rec.postType, rec.postId)]) return;
+      out.unshift({
+        post: { id: rec.id, title: rec.title, author: rec.from, date: rec.date, text: rec.text },
+        openType: rec.postType,
+        dynamic: true,
+        mentionId: rec.id
+      });
+    });
+    return out;
+  }
+
+  function openMention(mentionId) {
+    const u = window.currentUser;
+    const list = (u && mentionStore[u]) ? mentionStore[u] : [];
+    const rec = list.find(x => x.id === mentionId);
+    if (!rec) return;
+    rec.read = true;
+    saveJSON(MENTION_KEY, mentionStore);
+    updateAtBadge();
+    if (findPost(rec.postType, rec.postId)) openPost(rec.postType, rec.postId);
+    else showToast("这条提及对应的帖子已不在了。");
+  }
+
+  function markMentionsRead() {
+    const u = window.currentUser;
+    const list = (u && mentionStore[u]) ? mentionStore[u] : [];
+    let changed = false;
+    list.forEach(x => { if (!x.read) { x.read = true; changed = true; } });
+    if (changed) saveJSON(MENTION_KEY, mentionStore);
+    updateAtBadge();
+  }
+
+  function updateAtBadge() {
+    const tab = document.querySelector('.tab[data-tab="at"]');
+    if (!tab) return;
+    const u = window.currentUser;
+    const list = (u && mentionStore[u]) ? mentionStore[u] : [];
+    const unread = list.filter(x => !x.read).length;
+    tab.innerHTML = '@我的' + (unread
+      ? ` <span style="background:#d9534f;color:#fff;font-size:10px;padding:1px 5px;border-radius:9px;vertical-align:middle;">${unread}</span>`
+      : '');
+  }
+
+  function renderAt() {
+    updateAtBadge();
+    const el = document.getElementById("panel-at");
+    const items = getMentionItems();
+    if (!items.length) { el.innerHTML = '<div class="post-empty">暂无@</div>'; return; }
+    el.innerHTML = items.map(it => {
+      const open = it.dynamic
+        ? `openMention('${escapeHtml(it.mentionId)}')`
+        : `openPost('${escapeHtml(it.openType)}', '${escapeHtml(it.post.id)}')`;
+      const snippet = it.dynamic && it.post.text
+        ? `<div class="post-snippet">${highlightMentions(escapeHtml(it.post.text))}</div>`
+        : "";
+      return `
+        <div class="post-item" onclick="${open}">
+          <div class="post-title">${escapeHtml(it.post.title || "（无标题）")}</div>
+          ${snippet}
+          <div class="post-meta"><span>${escapeHtml(it.post.author || "")}</span><span>${escapeHtml(it.post.date || "")}</span></div>
+        </div>
+      `;
+    }).join("");
+}
+
+function renderDiary() {
+    const el = document.getElementById("panel-diary");
+    if (!el) return;
+    const list = getCurrentData().diary;
+    const items = list.map(d => `
+        <div class="diary-item">
+          <div class="date">${escapeHtml(d.date)}</div>
+          <div class="text">${escapeHtml(d.text)}</div>
+        </div>`);
+    el.innerHTML = `
+      <div class="diary-write-bar">
+        <div class="diary-notice" style="margin:0;">🔒 仅本人可见</div>
+        <button class="diary-write-btn" type="button" onclick="toggleDiaryEditor()">✎ 写日记</button>
+      </div>
+      <div class="diary-editor" id="diaryEditor" style="display:none;">
+        <textarea id="diaryInput" maxlength="500" placeholder="今天发生了什么……" oninput="updateDiaryCount()"></textarea>
+        <div class="diary-editor-foot">
+          <span>写下来只有你自己能看到。<span class="diary-save-hint" id="diaryHint"></span></span>
+          <span><span id="diaryCount">0 / 500</span>
+            <button class="diary-save-btn" type="button" onclick="saveDiary()">保存</button>
+          </span>
+        </div>
+      </div>
+      ${items.length ? items.slice(0, 2).join("") : '<div class="post-empty">还没有日记</div>'}
+      ${items.length > 2 ? `
+        <div class="diary-fold-btn" onclick="toggleDiaryFold()" style="cursor:pointer;color:#d4a76a;font-size:13px;padding:10px 0;user-select:none;">▾ 展开</div>
+        <div id="diary-rest" style="display:none;">
+          ${items.slice(2).join("")}
+        </div>
+      ` : ""}
+    `;
+}
+
+function todayStamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+
+function toggleDiaryEditor() {
+    const box = document.getElementById("diaryEditor");
+    if (!box) return;
+    const show = box.style.display === "none";
+    box.style.display = show ? "block" : "none";
+    if (show) {
+      const ta = document.getElementById("diaryInput");
+      if (ta) ta.focus();
+      updateDiaryCount();
+    }
+}
+
+function updateDiaryCount() {
+    const ta = document.getElementById("diaryInput");
+    const c = document.getElementById("diaryCount");
+    if (ta && c) c.textContent = ta.value.length + " / 500";
+}
+
+function saveDiary() {
+    if (!loggedIn || !window.currentUser) {
+      openLogin();
+      return;
+    }
+    const ta = document.getElementById("diaryInput");
+    if (!ta) return;
+    const text = ta.value.trim();
+    const hint = document.getElementById("diaryHint");
+    if (!text) {
+      if (hint) {
+        hint.textContent = "还没写内容";
+        setTimeout(() => { if (hint) hint.textContent = ""; }, 1800);
+      }
+      return;
+    }
+    const acc = window.currentUser;
+    if (!diaryStore[acc]) diaryStore[acc] = [];
+    diaryStore[acc].unshift({ date: todayStamp(), text: text });
+    saveJSON(DIARY_KEY, diaryStore);
+    renderDiary();
+    const box = document.getElementById("diaryEditor");
+    if (box) box.style.display = "none";
+}
+function renderNotices() {
+    const el = document.getElementById("noticeList");
+    const badge = document.getElementById("unreadBadge");
+    if (!el) return;
+    el.innerHTML = '<div style="font-size:13px;color:#bbb;padding:8px 0;">暂无消息</div>';
+    if (badge) badge.style.display = "none";
+}
+function toggleAllDiary(open) {
+    document.querySelectorAll('[id^="diary-text-"]').forEach(el => {
+        el.style.display = open ? "block" : "none";
+    });
+}
+function toggleDiaryFold(i) {
+    const body = document.getElementById("diary-body-" + i);
+    const btn = document.querySelector(`#diary-wrap-${i} .diary-fold-btn`);
+    if (!body) return;
+    const isOpen = (body.style.display === "block");
+    body.style.display = isOpen ? "none" : "block";
+    if (btn) btn.textContent = isOpen ? "▾ 展开" : "▴ 收起";
+}
+function toggleDiaryFold() {
+    const rest = document.getElementById("diary-rest");
+    const btn = document.querySelector(".diary-fold-btn");
+    if (!rest) return;
+    const isOpen = (rest.style.display === "block");
+    rest.style.display = isOpen ? "none" : "block";
+    if (btn) btn.textContent = isOpen ? "▾ 展开" : "▴ 收起";
+}
+  // ============ 好友聊天（左侧好友列表 + 右侧对话）============
+  let chatFriendCache = [];
+
+  // ===== 群聊：所有可加好友都加完后，玫瑰凤发起「镜宫行动组」=====
+  const GROUP_CHAT_NAME = "镜宫行动组";
+  let groupRevealPlayed = false;
+  let groupRevealRunning = false;
+  const GROUP_DONE_KEY = "njx_group_done";
+
+  // 只有自动播报的群聊对话全部播完才记为“对话完毕”；自己发消息触发的回复不算
+  function markGroupDone() {
+    try {
+      localStorage.setItem(GROUP_DONE_KEY, "1");
+      localStorage.setItem(GROUP_DONE_KEY + "_at", String(Date.now()));
+    } catch (e) {}
+  }
+  const GROUP_SEED = [
+    ["Stella", "人都到齐了吧？我把大家拉进来，是为了镜宫的事。"],
+    ["小圆", "到啦到啦！(❁´◡`❁)"],
+    ["Dolbamin⭐花彩", "到！"],
+    ["蓝电", "到了。"],
+    ["欧巴赣南style", "把我拉进来干啥？"],
+   ["Stella", "顺手就拉了，外面有情况你也可以通风报信啊。"],
+    ["循光", "同学们一定要注意安全！不要逞强，有情况就找老师。"],
+    ["玄武", "放心吧老师，我很强的！"],
+    ["含羞", "我也在。"],
+    ["小圆", "要不要带点吃的？我烤了饼干。"],
+    ["蓝电", "我带手电。"],
+    ["Stella", "{{name}} 拜托你来为我们策划即时战术。"]
+  ];
+
+  const GROUP_RULES = [
+    { keys: ["好", "好的", "OK", "行"], from: "Stella", text: "那我们就出发吧。" },
+    { keys: ["怕", "不敢", "危险", "紧张"], from: "含羞", text: "……我也怕。可是大家都在一起，就没那么怕了。" },
+    { keys: ["电", "灯", "亮", "手电"], from: "蓝电", text: "我给手电附了我的魔力，很亮。" },
+    { keys: ["吃", "饿",  "补给"], from: "小圆", text: "我带了饼干！" },
+    { keys: ["门", "入口", "进去", "怎么进"], from: "Stella", text: "难道你没找到战术面板吗？" }
+  ];
+
+  const GROUP_BANTER = [
+    ["小圆", "我把饼干分好了，一人两块！"],
+    ["循光", "一定一定要注意安全啊！"],
+    ["Stella", "进去以后跟着队伍走，都别掉队了。"]
+  ];
+
+  function groupReplyFor(text) {
+    const q = String(text || "");
+    const hit = GROUP_RULES.find(r => r.keys.some(k => q.includes(k)));
+    if (hit) return { name: hit.from, text: hit.text };
+    const b = GROUP_BANTER[Math.floor(Math.random() * GROUP_BANTER.length)];
+    return { name: b[0], text: b[1] };
+  }
+
+  // 所有可加好友（观鸟区名单 + 灯塔 / 玄武 / 含羞）都在列表里时解锁群聊
+  function groupUnlocked() {
+    if (!loggedIn || !window.currentUser) return false;
+    const friends = getAllFriends();
+    return friendDirectoryList()
+      .filter(e => e.approver)
+      .every(e => friends.some(f => f.name === e.name || f.name === e.codeName));
+  }
+
+  function ensureGroupSeed() {
+    if (!groupUnlocked()) return false;
+    const bucket = chatBucket(GROUP_CHAT_NAME, true);
+    if (bucket.length) return true;
+    const me = getViewerName();
+    const now = Date.now();
+    GROUP_SEED.forEach((s, i) => {
+      bucket.push({
+        from: "npc",
+        name: s[0],
+        text: String(s[1]).replace(/\{\{name\}\}/g, me),
+        time: now + i
+      });
+    });
+    saveJSON(CHAT_KEY, chatHistory);
+    showToast("Stella 邀请你加入了群聊「镜宫行动组」。");
+    return true;
+  }
+
+
+  function getAllFriends() {
+    return getCurrentData().friends || [];
+  }
+
+  function chatBucket(name, create) {
+    const acc = window.currentUser || "guest";
+    if (!chatHistory[acc]) {
+      if (!create) return null;
+      chatHistory[acc] = {};
+    }
+    if (!chatHistory[acc][name]) {
+      if (!create) return null;
+      chatHistory[acc][name] = [];
+    }
+    return chatHistory[acc][name];
+  }
+
+  // 第一次打开对话时写入 NPC 开场白
+  function ensureChatBucket(name) {
+    const bucket = chatBucket(name, true);
+    const seeds = chatSeeds[name];
+    if (bucket.length === 0 && seeds) {
+      const me = getViewerName();
+      seeds.forEach(s => {
+        bucket.push({
+          from: s.from,
+          text: String(s.text).replace(/\{\{name\}\}/g, me),
+          time: Date.now()
+        });
+      });
+      saveJSON(CHAT_KEY, chatHistory);
+    }
+    return bucket;
+  }
+
+  // 刚通过好友申请时，把专属开场白写进聊天记录
+  function seedFriendGreeting(name) {
+    const lines = friendGreetings[name];
+    if (!lines) return;
+    const bucket = chatBucket(name, true);
+    if (bucket.length) return;
+    const me = getViewerName();
+    const now = Date.now();
+    lines.forEach((t, i) => {
+      bucket.push({ from: "npc", text: String(t).replace(/\{\{name\}\}/g, me), time: now + i });
+    });
+    saveJSON(CHAT_KEY, chatHistory);
+  }
+
+  // ============ 好友搜索 / 申请添加 ============
+  let friendSearchKeyword = "";
+  let friendSearchList = [];
+
+  // 可搜索的账号库：观鸟区名单 + 灯塔 / 玄武 / 含羞 + 本机注册用户
+  function friendDirectoryList() {
+    const out = [];
+    birdRegistry.forEach(r => {
+      out.push({
+        key: "bird_" + r.studentId,
+        account: r.studentId,
+        name: r.netName,
+        codeName: r.codeName,
+        sign: "引发对象 " + r.trigger,
+        color: userColor(r.netName),
+        approver: true
+      });
+    });
+    [
+      { key: "extra_dengta", account: "2010104025", name: "循光", codeName: "灯塔", sign: "引发对象 灯塔水母", color: "#46e6a0" },
+      { key: "extra_xuanwu", account: "2024303041", name: "玄武", codeName: "玄武", sign: "引发对象 玄武岩", color: "#ffa63d" },
+      { key: "extra_hanxiu", account: "2025201012", name: "含羞", codeName: "含羞", sign: "引发对象 含羞草", color: "#b07f7f" }
+    ].forEach(e => out.push(Object.assign({ approver: true }, e)));
+    Object.keys(registeredUsers).forEach(k => {
+      if (k === window.currentUser) return;
+      const u = registeredUsers[k];
+      out.push({
+        key: "user_" + k,
+        account: u.studentId || k,
+        name: u.nick || "同学",
+        codeName: u.codeName || "",
+        sign: "注册用户",
+        color: userColor(u.nick || "同学"),
+        approver: false
+      });
+    });
+    return out;
+  }
+
+  function friendEntryStatus(e) {
+    if (getAllFriends().some(f => f.name === e.name || f.name === e.codeName)) return "friend";
+    const acc = window.currentUser;
+    const list = (acc && friendRequestStore[acc]) ? friendRequestStore[acc] : [];
+    if (list.some(r => r.targetKey === e.key)) return "pending";
+    return "none";
+  }
+
+  function searchFriends() {
+    const input = document.getElementById("friendSearchInput");
+    friendSearchKeyword = input ? input.value.trim() : "";
+    const q = friendSearchKeyword.toLowerCase();
+    if (!q) {
+      friendSearchList = [];
+      showToast("输入账号、学号、代号或网名再搜索。");
+      renderFriendSearchResults();
+      return;
+    }
+    friendSearchList = friendDirectoryList().filter(e =>
+      [e.account, e.name, e.codeName, e.sign].some(v => String(v || "").toLowerCase().indexOf(q) >= 0)
+    );
+    renderFriendSearchResults();
+  }
+
+  function renderFriendSearchResults() {
+    const box = document.getElementById("friendSearchResults");
+    if (!box) return;
+    if (!friendSearchKeyword) {
+      box.style.display = "none";
+      box.innerHTML = "";
+      return;
+    }
+    box.style.display = "block";
+    if (!friendSearchList.length) {
+      box.innerHTML = '<div class="friend-search-empty">没有找到匹配的账号。</div>';
+      return;
+    }
+    box.innerHTML = friendSearchList.map(e => {
+      const st = friendEntryStatus(e);
+      const label = st === "friend" ? "已是好友" : (st === "pending" ? "待通过" : "申请添加");
+      const btnCls = st === "none" ? "fr-btn" : "fr-btn done";
+      const action = st === "none" ? ` onclick="requestFriend('${escapeHtml(e.key)}')"` : " disabled";
+      const sub = [e.account, e.codeName ? "代号 " + e.codeName : "", e.sign].filter(Boolean).join(" · ");
+      return `
+        <div class="friend-result">
+          <div class="friend-avatar" data-avatar-name="${escapeHtml(e.name)}" style="background:${e.color || userColor(e.name)};">${escapeHtml((e.name || "？")[0])}</div>
+          <div class="fr-info">
+            <div class="fr-name">${escapeHtml(e.name)}</div>
+            <div class="fr-sub">${escapeHtml(sub)}</div>
+          </div>
+          <button class="${btnCls}" type="button"${action}>${label}</button>
+        </div>
+      `;
+    }).join("");
+    applyAvatars();
+  }
+
+  // 申请添加好友：只有观鸟区名单、灯塔、玄武、含羞会通过
+  function requestFriend(key) {
+    if (!loggedIn) { openLogin(); return; }
+    const me = window.currentUser;
+    const e = friendDirectoryList().find(x => x.key === key);
+    if (!e) return;
+    const st = friendEntryStatus(e);
+    if (st === "friend") { showToast("你们已经是好友了。"); return; }
+    if (st === "pending") { showToast("申请已经发过了，等对方通过吧。"); return; }
+
+    if (e.approver) {
+      if (!friendStore[me]) friendStore[me] = [];
+      if (!friendStore[me].includes(key)) friendStore[me].push(key);
+      saveJSON(FRIEND_KEY, friendStore);
+      seedFriendGreeting(e.name);
+      showToast(e.name + " 通过了你的好友申请，并给你发来一条消息。");
+    } else {
+      if (!friendRequestStore[me]) friendRequestStore[me] = [];
+      friendRequestStore[me].push({ targetKey: key, name: e.name, time: Date.now(), status: "pending" });
+      saveJSON(FRIEND_REQ_KEY, friendRequestStore);
+      showToast("申请已发送，" + e.name + " 还没有通过。");
+    }
+    renderFriends();
+  }
+
+  function renderFriends() {
+    const el = document.getElementById("panel-friends");
+    if (!el) return;
+    if (!loggedIn) {
+      el.innerHTML = '<div class="post-empty">登录后可以查看好友并聊天。</div>';
+      return;
+    }
+    chatFriendCache = getAllFriends();
+    if (groupUnlocked()) {
+      ensureGroupSeed();
+      chatFriendCache = [{ name: GROUP_CHAT_NAME, sign: (new Set(GROUP_SEED.map(s => s[0])).size + 1) + " 人 · 玫瑰凤发起", color: "#8a7fb0", isGroup: true }].concat(chatFriendCache);
+    }
+    if (currentChatFriend && !chatFriendCache.some(f => f.name === currentChatFriend)) {
+      currentChatFriend = null;
+    }
+
+    el.innerHTML = `
+      <div class="friend-search-row">
+        <input id="friendSearchInput" placeholder="搜索账号 / 学号 / 代号 / 网名" value="${escapeHtml(friendSearchKeyword)}"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();searchFriends();}">
+        <button type="button" onclick="searchFriends()">搜索</button>
+      </div>
+      <div class="friend-search-results" id="friendSearchResults" style="display:none;"></div>
+      <div class="chat-wrap">
+        <div class="chat-side">
+          <div class="chat-side-title">好友</div>
+          <div id="chatFriendList">
+            <div class="chat-friend chat-me" style="cursor:default;">
+              <div class="friend-avatar" data-avatar-name="${escapeHtml(getViewerName())}" style="background:${getReplyAuthor().color};">${escapeHtml(getViewerName()[0] || "我")}</div>
+              <div style="min-width:0;">
+                <div class="friend-name">我 · ${escapeHtml(getViewerName())}</div>
+                <div class="friend-sign">我自己的头像</div>
+              </div>
+            </div>
+            ${chatFriendCache.map((f, i) => `
+              <div class="chat-friend ${f.name === currentChatFriend ? "active" : ""}" onclick="openChatByIndex(${i})">
+                <div class="friend-avatar" data-avatar-name="${escapeHtml(f.name)}" style="background:${f.color || userColor(f.name)};">${escapeHtml((f.name || "？")[0])}</div>
+                <div style="min-width:0;">
+                  <div class="friend-name">${escapeHtml(f.name)}</div>
+                  <div class="friend-sign">${escapeHtml(f.sign || "")}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="chat-main" id="chatMain"></div>
+      </div>
+    `;
+    renderChatArea();
+    applyAvatars();
+    renderFriendSearchResults();
+  }
+
+  function openChatByIndex(i) {
+    const f = chatFriendCache[i];
+    if (!f) return;
+    openChat(f.name);
+  }
+
+  function openChat(name) {
+    if (!loggedIn) { openLogin(); return; }
+    currentChatFriend = name;
+    ensureChatBucket(name);
+    renderFriends();
+    setTimeout(scrollChatBottom, 30);
+  }
+
+  function renderChatArea() {
+    const main = document.getElementById("chatMain");
+    if (!main) return;
+    if (!currentChatFriend) {
+      main.innerHTML = '<div class="chat-empty">选择左侧好友开始聊天。</div>';
+      return;
+    }
+    const f = chatFriendCache.find(x => x.name === currentChatFriend);
+    const msgs = ensureChatBucket(currentChatFriend);
+    const shouldReveal = currentChatFriend === GROUP_CHAT_NAME
+      && msgs.length > 3
+      && !groupRevealPlayed;
+    const lock = shouldReveal ? " disabled" : "";
+    main.innerHTML = `
+      <div class="chat-header">
+        <div class="chat-name">${escapeHtml(currentChatFriend)}</div>
+        <div class="chat-sign">${escapeHtml(f ? (f.sign || "") : "")}</div>
+      </div>
+      <div class="chat-messages${shouldReveal ? " revealing" : ""}" id="chatMessages">
+        ${shouldReveal ? "" : (msgs.length ? msgs.map(m => chatMessageHTML(m)).join("") : '<div class="chat-empty">还没有聊天记录，先打个招呼吧。</div>')}
+      </div>
+      <div class="chat-input-row">
+        <input id="chatInput" placeholder="${shouldReveal ? "群里正在涌来一堆消息……" : "发消息……"}"${lock} onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+        <button type="button" onclick="sendChat()"${lock}>发送</button>
+      </div>
+    `;
+    if (shouldReveal) {
+      playGroupReveal(msgs);
+      return;
+    }
+    scrollChatBottom();
+  }
+
+  // 群聊首次打开：消息一条条弹出，而不是一次性铺满
+  function playGroupReveal(msgs) {
+    if (groupRevealRunning) return;
+    groupRevealRunning = true;
+    const target = currentChatFriend;
+    let i = 0;
+    function unlockInput() {
+      const input = document.getElementById("chatInput");
+      if (input) {
+        input.disabled = false;
+        input.placeholder = "发消息……";
+      }
+      const btn = document.querySelector(".chat-input-row button");
+      if (btn) btn.disabled = false;
+      const box = document.getElementById("chatMessages");
+      if (box) box.classList.remove("revealing");
+    }
+    function step() {
+      if (currentChatFriend !== target) { groupRevealRunning = false; return; }
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      if (i >= msgs.length) {
+        unlockInput();
+        scrollChatBottom();
+        groupRevealRunning = false;
+        groupRevealPlayed = true;
+        markGroupDone();
+        return;
+      }
+      box.insertAdjacentHTML("beforeend", chatMessageHTML(msgs[i]));
+      applyAvatars();
+      scrollChatBottom();
+      i++;
+      setTimeout(step, i < 3 ? 980 : 820);
+    }
+    setTimeout(step, 700);
+  }
+
+  function chatMessageHTML(m) {
+    const mine = m.from === "me";
+    const isGroup = currentChatFriend === GROUP_CHAT_NAME;
+    const authorName = mine ? getViewerName() : (m.name || currentChatFriend);
+    const showName = isGroup && !mine && m.name;
+    return `
+      <div class="chat-msg ${mine ? "mine" : "npc"}">
+        <div class="msg-avatar" data-avatar-name="${escapeHtml(authorName || "？")}">${escapeHtml((authorName || "？")[0])}</div>
+        <div class="msg-content">
+          ${showName ? `<div class="msg-author">${escapeHtml(m.name)}</div>` : ""}
+          <div class="msg-bubble">${escapeHtml(m.text)}</div>
+          <div class="msg-time">${formatChatTime(m.time)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function formatChatTime(ts) {
+    const d = new Date(ts || Date.now());
+    const p = n => String(n).padStart(2, "0");
+    return `${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function scrollChatBottom() {
+    const box = document.getElementById("chatMessages");
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  function pickLine(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function npcReplyFor(name, text) {
+    if (name === "夜鹭鸶苦" || name === "夜露") {
+      return pickLine(deadAccountReplies);
+    }
+    const rules = npcReplyRules[name] || [];
+    const q = String(text || "");
+    const hit = rules.find(r => (r.keys || []).some(k => q.includes(k)));
+    if (hit) return hit.texts ? pickLine(hit.texts) : hit.text;
+    return pickLine(npcFallbackReplies[name] || genericNpcReplies);
+  }
+
+  function sendChat() {
+    const input = document.getElementById("chatInput");
+    if (!input || !currentChatFriend) return;
+    const val = input.value.trim();
+    if (!val) return;
+    const bucket = ensureChatBucket(currentChatFriend);
+    bucket.push({ from: "me", text: val, time: Date.now() });
+    saveJSON(CHAT_KEY, chatHistory);
+    input.value = "";
+    renderChatArea();
+    applyAvatars();
+    scrollChatBottom();
+
+    const friend = currentChatFriend;
+    setTimeout(() => {
+      if (currentChatFriend !== friend) return;
+      const b = ensureChatBucket(friend);
+      let reply;
+      if (friend === GROUP_CHAT_NAME) {
+        const r = groupReplyFor(val);
+        reply = { from: "npc", name: r.name, text: r.text, time: Date.now() };
+      } else {
+        reply = { from: "npc", text: npcReplyFor(friend, val), time: Date.now() };
+      }
+      b.push(reply);
+      saveJSON(CHAT_KEY, chatHistory);
+      renderChatArea();
+      applyAvatars();
+      const lastMsg = document.querySelector("#chatMessages .chat-msg:last-child");
+      if (lastMsg) lastMsg.classList.add("pop");
+      scrollChatBottom();
+    }, 700);
+  }
+
+  // ============ 帖子详情 ============
+  let currentPost = null;
+  let currentPostType = "post";
+
+  function findPost(type, id) {
+    if (type === "public") return publicPosts.find(p => p.id === id);
+    if (type === "lost") return lostPosts.find(p => p.id === id);
+    if (type === "market") return marketPosts.find(p => p.id === id);
+    if (type === "study") return studyPosts.find(p => p.id === id);
+    if (type === "secret") return secretPosts.find(p => p.id === id);
+    if (type === "horror") {
+      for (const key of ["turtle", "ghost", "creepy"]) {
+        const hit = (horrorPosts[key] || []).find(p => p.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+    if (type === "local") {
+      for (const board of Object.keys(localPosts)) {
+        const hit = (localPosts[board] || []).find(p => p.id === id);
+        if (hit) return hit;
+      }
+      return null;
+    }
+    const data = getCurrentData();
+    if (type === "my") return data.posts.find(p => p.id === id);
+    if (type === "liked") return data.liked.find(p => p.id === id);
+    if (type === "at") return data.at.find(p => p.id === id);
+    return null;
+  }
+
+  function openPost(type, id) {
+    const post = findPost(type, id);
+    if (!post) return;
+    currentPostType = type || "post";
+    renderPostModal(post, currentPostType);
+  }
+
+  function renderPostModal(post, type) {
+    if (!post) return;
+    currentPost = post;
+    currentPostType = type || currentPostType || "post";
+
+    document.getElementById("modalTitle").textContent = post.title || "（无标题）";
+
+    const authorName = post.author || getViewerName();
+    const authorColor = post.authorColor || userColor(authorName);
+    const authorChar = authorName[0];
+
+    document.getElementById("modalFloor").innerHTML = `
+      <div class="floor">
+        <div class="floor-avatar" data-avatar-name="${escapeHtml(authorName)}" style="background:${authorColor};">${escapeHtml(authorChar)}</div>
+        <div class="floor-body">
+          <div class="floor-name">${escapeHtml(authorName)}</div>
+          <div class="floor-text">${renderBody(post.body || "")}</div>
+          ${post.image ? `<img class="reply-img post-img" src="${escapeHtml(post.image)}" alt="帖子附图" onclick="openImagePreview(this.src)">` : ""}
+        </div>
+      </div>
+    `;
+
+    updateModalLikeRow();
+    renderReplies(post);
+
+    clearReplyTarget();
+    document.getElementById("replyInput").value = "";
+    document.getElementById("postModal").classList.add("show");
+    applyAvatars();
+  }
+
+  function renderReplies(post) {
+    const repliesEl = document.getElementById("modalReplies");
+    if (!repliesEl || !post) return;
+    const list = getReplyList(post);
+    const opName = post.author || getViewerName();
+    document.getElementById("replyCount").textContent = `共 ${list.length} 条回复`;
+
+    if (!list.length) {
+      repliesEl.innerHTML = '<div style="font-size:13px;color:#bbb;padding:10px 0;">还没有回复，来抢个沙发吧～</div>';
+      return;
+    }
+
+    // 给每条回复一个稳定标识，供“回复”按钮引用
+    const entries = list.map((r, i) => ({ data: r, rid: r.rid || ("r" + i) }));
+
+    function replyHTML(e) {
+      const r = e.data;
+      const c = r.color || "#888";
+      const authorName = r.author || "？";
+      const localTag = r.local ? '<span class="local-tag">本机</span>' : "";
+      return `
+        <div class="reply-item">
+          <div class="reply-avatar" data-avatar-name="${escapeHtml(authorName)}" style="background:${c};">${escapeHtml(authorName[0])}</div>
+          <div class="reply-body">
+            <div class="reply-tag"><b>${escapeHtml(authorName)}</b> <span style="color:#aaa;font-weight:normal;">回复</span>${localTag}</div>
+            <div class="reply-line"><b>${escapeHtml(r.replyTo || opName)}</b>：${highlightMentions(escapeHtml(subPlayer(r.text)))}</div>
+            ${r.image ? `<img class="reply-img" src="${escapeHtml(r.image)}" alt="回复附图" onclick="openImagePreview(this.src)">` : ""}
+            <div class="reply-actions"><button class="reply-mini-btn" data-reply-rid="${escapeHtml(e.rid)}" data-reply-name="${escapeHtml(authorName)}">回复</button></div>
+          </div>
+        </div>
+      `;
+    }
+
+    repliesEl.innerHTML = entries.map(replyHTML).join("");
+
+    repliesEl.querySelectorAll("[data-reply-rid]").forEach(btn => {
+      btn.addEventListener("click", () => setReplyTarget(btn.dataset.replyRid, btn.dataset.replyName));
+    });
+  }
+
+  // ============ 楼中楼：回复某一条 ============
+  let replyTarget = null;
+  const REPLY_PLACEHOLDER = "写点什么……用 @昵称 可以提及对方";
+
+  function setReplyTarget(rid, name) {
+    replyTarget = { rid: rid, name: name || "这位同学" };
+    const hint = document.getElementById("replyTargetHint");
+    const input = document.getElementById("replyInput");
+    if (hint) {
+      hint.style.display = "flex";
+      hint.innerHTML = `<span>正在回复 <b>${escapeHtml(replyTarget.name)}</b></span><button type="button" onclick="clearReplyTarget()">取消</button>`;
+    }
+    if (input) {
+      input.placeholder = "回复 " + replyTarget.name + "：";
+      input.focus();
+    }
+  }
+
+  function clearReplyTarget() {
+    replyTarget = null;
+    const hint = document.getElementById("replyTargetHint");
+    if (hint) {
+      hint.style.display = "none";
+      hint.innerHTML = "";
+    }
+    const input = document.getElementById("replyInput");
+    if (input) input.placeholder = REPLY_PLACEHOLDER;
+  }
+
+  function closeModal() {
+    document.getElementById("postModal").classList.remove("show");
+    currentPost = null;
+    clearReplyTarget();
+  }
+
+  document.getElementById("postModal").addEventListener("click", e => {
+    if (e.target.id === "postModal") closeModal();
+  });
+
+  document.getElementById("replyInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendReply();
+    }
+  });
+
+  // ============ 发送回复（只写入 localStorage） ============
+  function sendReply() {
+    const input = document.getElementById("replyInput");
+    const val = input.value.trim();
+    if (!val || !currentPost) return;
+
+    const me = getReplyAuthor();
+    const target = replyTarget;
+    if (!localReplies[currentPost.id]) localReplies[currentPost.id] = [];
+    const entry = {
+      rid: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      author: me.name,
+      color: me.color,
+      text: val,
+      local: true,
+      time: Date.now()
+    };
+    if (target) {
+      entry.parent = target.rid;
+      entry.replyTo = target.name;
+    }
+    localReplies[currentPost.id].push(entry);
+    saveLocalReplies();
+
+    dispatchMentions(val, {
+      postType: currentPostType || "post",
+      postId: currentPost.id,
+      title: currentPost.title || "（无标题）"
+    });
+
+    input.value = "";
+    clearReplyTarget();
+    renderReplies(currentPost);
+    // 列表中的“X 条回复”同步刷新
+    if (typeof renderAll === "function") renderAll();
+    if (currentNav === "search") renderSearchResults(document.getElementById("searchInput").value);
+    input.focus();
+  }
+
+  // ============ 搜索 ============
+  let lastSearchResults = [];
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  // 把搜索词在文本中高亮（只处理第一次出现）
+  function markMatch(text, q) {
+    const safe = escapeHtml(text);
+    const needle = escapeHtml(q);
+    if (!needle) return safe;
+    const idx = safe.toLowerCase().indexOf(needle.toLowerCase());
+    if (idx < 0) return safe;
+    return safe.slice(0, idx) + "<mark>" + safe.slice(idx, idx + needle.length) + "</mark>" + safe.slice(idx + needle.length);
+  }
+
+  function makeSnippet(text, q) {
+    const plain = String(text || "")
+      .replace(/\[img\][\s\S]*?\[\/img\]/gi, "[图片]")
+      .replace(/\[[^\]]*\]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!plain) return "";
+    const max = 70;
+    let start = 0;
+    const i = plain.toLowerCase().indexOf(String(q || "").toLowerCase());
+    if (i > 20) start = i - 20;
+    const cut = plain.slice(start, start + max);
+    return (start > 0 ? "…" : "") + markMatch(cut, q) + (start + max < plain.length ? "…" : "");
+  }
+
+  // 当前可见的普通帖子（未登录时不含个人主页内容）
+  function collectSearchPosts() {
+    const out = [];
+    const push = (arr, type, board) => (arr || []).forEach(p => out.push({ post: p, type, board }));
+    push(publicPosts, "public", "茶水间");
+    push(lostPosts, "lost", "观鸟区");
+    push(marketPosts, "market", "跳蚤市场");
+    push(studyPosts, "study", "资料共享");
+    ["turtle", "ghost", "creepy"].forEach(key => {
+      push(horrorPosts[key], "horror", "胆小勿入 · " + (horrorBoards[key] ? horrorBoards[key].label : key));
+    });
+    Object.keys(localPosts).forEach(board => {
+      push(localPosts[board], "local", COMPOSE_LABELS[board] || "帖子");
+    });
+    if (window.currentUser) {
+      const data = getCurrentData();
+      push(data.posts, "my", "我的帖子");
+      push(data.liked, "liked", "我点赞的");
+      push(data.at, "at", "我的@");
+    }
+    return out;
+  }
+
+  // 隐藏帖：只有关键词命中才返回
+  function searchSecretPosts(qRaw) {
+    const q = String(qRaw || "").trim().toLowerCase();
+    if (!q) return [];
+    return secretPosts.filter(p => {
+      if (p.account && p.account !== window.currentUser) return false;
+      const kws = (p.keywords || []).map(k => String(k).trim().toLowerCase()).filter(Boolean);
+      return kws.some(k => q.includes(k) || (q.length >= 2 && k.includes(q)));
+    });
+  }
+
+  function renderSearchResults(raw) {
+    const summaryEl = document.getElementById("searchSummary");
+    const box = document.getElementById("searchResults");
+    if (!summaryEl || !box) return;
+
+    const q = String(raw || "").trim();
+    lastSearchResults = [];
+
+    if (!q) {
+      summaryEl.textContent = "输入关键词开始搜索";
+      box.innerHTML = '<div class="post-empty">🔍 输入关键词开始搜索</div>';
+      return;
+    }
+
+    const ql = q.toLowerCase();
+    const results = [];
+    const seen = new Set();
+
+    // 隐藏帖优先展示
+    searchSecretPosts(q).forEach(p => {
+      if (seen.has(p.id)) return;
+      seen.add(p.id);
+      results.push({ post: p,  type: "secret", board: p.board || "隐藏帖子" });
+    });
+
+    collectSearchPosts().forEach(item => {
+      const p = item.post;
+      if (!p || seen.has(p.id)) return;
+      const haystack = [p.title, p.body, p.author].filter(Boolean).join(" ").toLowerCase();
+      if (!haystack.includes(ql)) return;
+      seen.add(p.id);
+      results.push({ post: p, type: item.type, board: item.board });
+    });
+
+    lastSearchResults = results;
+    summaryEl.innerHTML = `关键词 “<b>${escapeHtml(q)}</b>” 共找到 ${results.length} 条结果`;
+
+    if (!results.length) {
+      box.innerHTML = '<div class="post-empty">没有找到相关帖子……换个关键词试试？</div>';
+      return;
+    }
+
+    box.innerHTML = results.map((r, i) => {
+      const p = r.post;
+      const title = p.title ? markMatch(p.title, q) : '<span style="color:var(--muted)">（待填写标题）</span>';
+      const snippet = p.body ? makeSnippet(p.body, q) : "";
+      const meta = [
+        p.author ? `<span>${escapeHtml(p.author)}</span>` : "",
+        p.date ? `<span>${escapeHtml(p.date)}</span>` : "",
+        `<span>${getReplyList(p).length} 条回复</span>`
+      ].filter(Boolean).join("");
+      return `
+        <div class="post-item" onclick="openSearchResult(${i})">
+          <div class="post-title"><span class="board-tag">${escapeHtml(r.board || "帖子")}</span>${title}</div>
+          ${snippet ? `<div class="post-snippet">${snippet}</div>` : ""}
+          <div class="post-meta">${meta}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openSearch() {
+    const input = document.getElementById("searchInput");
+    const q = input ? input.value.trim() : "";
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    currentNav = "search";
+    showPage("search");
+    renderSearchResults(q);
+  }
+
+  function openSearchResult(i) {
+    const item = lastSearchResults[i];
+    if (!item) return;
+    if (item.type) openPost(item.type, item.post.id);
+    else renderPostModal(item.post, "post");
+  }
+
+  // ============ 头像应用 ============
+  // 注册用户用上传头像；没上传就用纯色 SVG 占位图。
+  function applyAvatars() {
+    document.querySelectorAll("[data-avatar-name]").forEach(el => {
+      const name = el.dataset.avatarName;
+      if (!name) return;
+      const url = getAvatarForName(name);
+      el.style.backgroundImage = `url("${url}")`;
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+      el.textContent = "";
+    });
+
+    if (!forumAvatar) return;
+    const u = getActiveUserObj();
+    if (u) {
+      forumAvatar.classList.add("logged-in");
+      const url = getAvatarForName(u.nick || "同学");
+      forumAvatar.style.backgroundImage = `url("${url}")`;
+      forumAvatar.style.backgroundSize = "cover";
+      forumAvatar.style.backgroundPosition = "center";
+      forumAvatar.textContent = "";
+    } else {
+      forumAvatar.classList.remove("logged-in");
+      forumAvatar.style.backgroundImage = "";
+      forumAvatar.textContent = "游";
+    }
+  }
+  // ============ 搜索框事件 ============
+  (function bindSearch() {
+    const input = document.getElementById("searchInput");
+    const btn = document.getElementById("searchBtn");
+    if (btn) btn.onclick = openSearch;
+    if (!input) return;
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        openSearch();
+        input.blur();
+      } else if (e.key === "Escape") {
+        input.blur();
+      }
+    });
+    // 已经在搜索页时，边输入边刷新结果
+    let timer = null;
+    input.addEventListener("input", () => {
+      if (currentNav !== "search") return;
+      clearTimeout(timer);
+      timer = setTimeout(() => renderSearchResults(input.value), 200);
+    });
+  })();
+
+  // ============ 初始渲染 ============
+  renderAll();
+  restoreSession();
+  applyAvatars();
+
+  // 待补头像（如蓝电）：图片存在就自动接入
+  Object.keys(AVATAR_PENDING).forEach(name => {
+    const probe = new Image();
+    probe.onload = () => {
+      AVATAR_IMAGES[name] = AVATAR_PENDING[name];
+      applyAvatars();
+    };
+    probe.src = AVATAR_PENDING[name];
+  });
+</script>
+<script>
+(function () {
+  // 校徽：固定使用 badge.png
+  const badge = document.getElementById("schoolBadge");
+  if (badge) {
+    const probe = new Image();
+    probe.onload = () => {
+      badge.style.backgroundImage = 'url("images/badge.png")';
+      badge.style.backgroundSize = "cover";
+      badge.style.backgroundPosition = "center";
+      badge.classList.add("has-img");
+      const txt = document.getElementById("schoolBadgeText");
+      if (txt) txt.style.display = "none";
+    };
+    probe.src = "images/badge.png";
+  }
+
+  // 校园风采：固定使用 banner.png
+  const banner = document.getElementById("campusBanner");
+  if (banner) {
+    const probe = new Image();
+    probe.onload = () => {
+      banner.style.backgroundImage = 'url("images/banner.png")';
+      banner.classList.add("has-img");
+      banner.textContent = "";
+    };
+    probe.src = "images/banner.png";
+  }
+
+  // 各版块顶图：有图就显示，没图则保留占位提示
+  document.querySelectorAll(".board-banner[data-banner]").forEach(box => {
+    const src = box.dataset.banner;
+    const probe = new Image();
+    probe.onload = () => {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = box.dataset.bannerAlt || "";
+      box.appendChild(img);
+      box.classList.remove("is-empty");
+    };
+    probe.onerror = () => {
+      box.classList.add("is-empty");
+      if (box.dataset.bannerEmpty) box.textContent = box.dataset.bannerEmpty;
+    };
+    probe.src = src;
+  });
+
+  if (typeof applyAvatars === "function") applyAvatars();
+})();
+</script>
+<script>
+(function () {
+    // 检查 URL 后缀
+    const hash = location.hash.toLowerCase();
+    const path = location.pathname.toLowerCase();
+    
+    // 支持两种：加 #deadleaf 或加 /deadleaf（文件名后）
+    if (hash === "#deadleaf" || path.endsWith("/deadleaf")) {
+        window.location.href = "deadleaf.html";
+    }
+})();
+</script>
+<script>
+(function () {
+  const root = document.documentElement;
+  const toggle = document.getElementById("themeToggle");
+  const icon = document.getElementById("themeIcon");
+
+  function isNight() { return root.getAttribute("data-theme") === "night"; }
+
+  function syncTheme() {
+    const night = isNight();
+    icon.textContent = night ? "☾" : "☀";
+    icon.setAttribute("aria-label", night ? "切换到日间模式" : "切换到夜间模式");
+    toggle.title = night ? "切换到日间模式" : "切换到夜间模式";
+  }
+
+  toggle.addEventListener("click", () => {
+    const nextNight = !isNight();
+    root.setAttribute("data-theme", nextNight ? "night" : "day");
+    try { localStorage.setItem("theme", nextNight ? "night" : "day"); } catch (e) {}
+    syncTheme();
+  });
+
+  syncTheme();
+})();
+</script>
+<script>
+// 角落小人点击交互：轻微摇晃 + 随机问候气泡
+(function () {
+  const mascotDayGreetings = [
+    "你好呀～",
+    "嗨，今天过得怎么样？",
+    "今天也要开心呀。",
+    "吃饭了吗？",
+    "考试加油！",
+    "告诉你一个神秘数字：1111。",
+    "今天天气不错呢。",
+    "路过打个招呼～",
+    "有什么想聊的吗？",
+    "好久不见。",
+    "心情不好的话，就先歇一会儿。",
+    "祝你今天一切顺利！",
+    "记得喝水！"
+  ];
+  const mascotNightGreetings = [
+    "晚上好～",
+    "晚上好，还没睡吗？",
+    "夜深了，早点休息。",
+    "晚安，今天辛苦了。",
+    "别熬太晚啦。",
+    "夜里有点凉，注意保暖。",
+    "睡个好觉。",
+    "明天也要加油。",
+    "有什么心事吗？",
+    "这么晚还在论坛呀。"
+  ];
+  const wrap = document.getElementById("cornerMascot");
+  const bubble = document.getElementById("cornerBubble");
+  if (!wrap || !bubble) return;
+  let hideTimer = null;
+  let lastLine = "";
+
+  function speak(img) {
+    img.classList.remove("shake");
+    void img.offsetWidth;
+    img.classList.add("shake");
+    const night = document.documentElement.getAttribute("data-theme") === "night";
+    const pool = night ? mascotNightGreetings : mascotDayGreetings;
+    let i = Math.floor(Math.random() * pool.length);
+    if (pool[i] === lastLine) i = (i + 1) % pool.length;
+    lastLine = pool[i];
+    bubble.textContent = pool[i];
+    bubble.classList.add("show");
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => bubble.classList.remove("show"), 3200);
+  }
+
+  wrap.querySelectorAll(".corner-art").forEach(img => {
+    img.addEventListener("click", () => speak(img));
+    img.addEventListener("animationend", () => img.classList.remove("shake"));
+    img.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        speak(img);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
