@@ -2077,7 +2077,7 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
     </div>
     <div class="field">
       <label>代号</label>
-      <input id="regCodeName" placeholder="论坛上的代号，例如 夜露" autocomplete="off">
+      <input id="regCodeName" placeholder="例如 夜露" autocomplete="off">
     </div>
     <div class="field">
       <label>昵称</label>
@@ -2086,6 +2086,18 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
     <div class="field">
       <label>密码</label>
       <input id="regPassword" type="password" placeholder="至少 4 位">
+    </div>
+    <div class="field">
+      <label>引发对象</label>
+      <input id="regTrigger" placeholder="你的引发对象" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>异常能力</label>
+      <input id="regAbility" placeholder="你的异常能力" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>异常能力类型</label>
+      <input id="regAbilityType" placeholder="例如 攻击 / 控制 / 治愈" autocomplete="off">
     </div>
     <div class="avatar-picker">
       <div class="avatar-preview" id="regAvatarPreview">＋</div>
@@ -2786,82 +2798,81 @@ const npcReplyRules = {
     }
   ],
   "Stella": [
-    { keys: ["镜宫", "行动", "计划", "行动组"], texts: ["镜宫的事别在私聊里说太细，人齐了我拉群。", "人还没到齐。到齐了再说。"] },
-    { keys: ["安全", "危险", "小心", "受伤"], texts: ["真遇到事就别硬撑，直接发消息给我。", "别一个人去。听见没有。"] },
-    { keys: ["漂亮", "好看", "封面", "学姐"], texts: ["……先把正事说完。", "那张图是夜鹭鸶苦硬要画的，别当真。"] },
-    { keys: ["考试", "复习", "课程", "课表"], texts: ["课表在资料共享区，自己去看。", "我也要复习，别拿这个来问我。"] },
-    { keys: ["谢谢", "谢了", "感谢"], texts: ["不必。", "客气什么。"] },
+    { keys: ["镜宫", "行动", "计划", "行动组"], texts: ["人还没到齐。到齐了再说。"] },
+    { keys: ["安全", "危险", "小心", "受伤"], texts: ["等人集齐了再一起行动。"] },
+    { keys: ["漂亮", "好看", "封面", "学姐"], texts: ["……先说正事！", "那张图是夜露硬要画的。"] },
+   { keys: ["头像"], texts: ["头像？只是懒得找图片才用这张。"] },
+    { keys: ["考试", "复习", "课程", "课表"], texts: ["课表在资料共享区。"] },
+    { keys: ["谢谢", "谢了", "感谢"], texts: ["不必。", "客气什么？"] },
     { keys: ["你好", "在吗", "在不在"], texts: ["在。有事直接说。", "嗯，我在。"] }
   ],
   "小圆": [
-    { keys: ["吃", "饿", "饼干", "零食", "点心"], texts: ["我烤了饼干！下次见面分你两块。", "你饿了？我这儿还有一点，等我找找。"] },
-    { keys: ["香", "定神", "静电", "贴", "护腕"], texts: ["微光草做的小东西我这儿都有，拿一顿饭来换就行~", "防静电贴还有剩的，贴插座上就好了！"] },
-    { keys: ["怕", "害怕", "镜子", "镜宫"], texts: ["别怕别怕，镜子里绝对只有你自己……大概吧(❁´◡`❁)", "怕的话就抓着我的袖子，我陪你。"] },
-    { keys: ["伤", "治", "治疗", "痛"], texts: ["小伤口我来处理，严重的必须去找老师。", "你先别动，我看一下。"] },
-    { keys: ["谢谢", "谢啦"], texts: ["不客气啦，大家都是一起的！", "嘿嘿，这有什么。"] },
+    { keys: ["吃", "饿", "饼干", "零食", "点心"], texts: ["我有很多饼干！如果能见面我分你两块。"] },
+    { keys: ["香", "定神", "静电", "贴", "护腕"], texts: ["想要什么实用的小东西，我这儿都有~"] },
+    { keys: ["怕", "害怕", "镜子", "镜宫"], texts: ["别怕别怕，镜子里绝对只有你自己(❁´◡`❁)"] },
+    { keys: ["伤", "治", "治疗", "痛"], texts: ["小伤口我能处理，严重的必须去找老师！"] },
+    { keys: ["谢谢", "谢啦"], texts: ["不客气啦，大家都很棒呢！", "嘿嘿，这有什么。"] },
     { keys: ["你好", "在吗", "在不在"], texts: ["在的在的！(❁´◡`❁)", "我在～怎么啦？"] }
   ],
   "蓝电": [
-    { keys: ["手电", "灯", "亮", "照明"], texts: ["手电我附过魔力，能亮一整晚。", "灯的问题找我。"] },
-    { keys: ["电", "充电", "没电", "漏电"], texts: ["要充电可以，但你别碰我。", "离我远点，最近有点不稳。"] },
-    { keys: ["蘑菇", "蓝光", "发光"], texts: ["那是我的魔力残留。别捡来吃。", "普通蘑菇。跟你说了你也不信。"] },
-    { keys: ["考试", "实操", "网络", "控制"], texts: ["先把魔力压到最低再连，不然一定断网。", "网络控制那门，别用全力。"] },
-    { keys: ["怕", "危险"], texts: ["怕就站我后面。", "别乱跑就行。"] },
-    { keys: ["你好", "在吗", "在不在"], texts: ["在。", "说。"] }
+    { keys: ["手电", "灯", "亮", "照明"], texts: [ "我有挺多手电的。"] },
+    { keys: ["电", "充电", "没电"], texts: ["要充电可以，请支付魔力费用。......这是一个玩笑。"] },
+    { keys: ["蘑菇"], texts: ["确实只是普通蘑菇。"] },
+    { keys: ["发光", "蓝光", "光电", "电光"], texts: ["我的魔力能形成类似磁场的屏障，所以学校让我守着钟楼。"] },
+    { keys: ["钟楼"], texts: ["我知道钟楼怎么打开，可以偷偷放人。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["在。", "怎么了？"] }
   ],
   "欧巴赣南style": [
-    { keys: ["情报", "消息", "知道", "打听"], texts: ["消息我有，但你得拿点东西来换。", "想听哪一路的？先说价。"] },
-    { keys: ["价格", "多少钱", "换", "交易"], texts: ["看你要什么。一顿饭起步，值钱的消息另算。", "我这儿不赊账。"] },
-    { keys: ["镜宫", "Mirror", "Shadow", "怪谈", "秘密"], texts: ["校园怪谈我这儿有一整套，最要紧的那页还没敢卖。", "那地方的事，问价之前先想清楚要不要知道。"] },
-    { keys: ["夜露", "夜鹭鸶苦", "学姐"], texts: ["……她的事，我劝你别打听太深。", "这条不收钱。也别再问。"] },
-    { keys: ["谢谢", "谢了"], texts: ["客气啥，下次照顾我生意就行。", "记我一次人情就行。"] },
+    { keys: ["情报", "消息", "知道", "打听"], texts: ["一顿饭一条，我不知道的不收费。"] },
+    { keys: ["镜宫", "Mirror", "Shadow", "思行室", "忒修斯"], texts: ["这些啊，论坛里都有。"] },
+    { keys: ["夜露", "夜鹭鸶苦", "学姐"], texts: ["这条不收钱。你点几下右下角小人，可能有线索。"] },
+    { keys: ["谢谢", "谢了"], texts: ["客气啥，照顾我生意的都是老板。"] },
     { keys: ["你好", "在吗", "在不在"], texts: ["哈喽～找我有事？", "在的在的，情报贩子上班中。"] }
   ],
   "循光": [
     { keys: ["安全", "危险", "镜宫", "行动", "进去"], texts: ["你们谁都不许单独行动，有情况立刻告诉我。", "那种地方不是你们该去的。真要去，先跟我说。"] },
     { keys: ["怕", "紧张", "慌"], texts: ["会怕很正常。先深呼吸，再找身边的人。", "怕就说出来，别自己扛着。"] },
     { keys: ["课", "请假", "作业", "迟到"], texts: ["请假要提前说，作业在资料共享区能找到。", "先把课上完，别的事都往后放。"] },
-    { keys: ["夜露", "学姐"], texts: ["……她的课我还留着。别在群里提这事。", "她的事，学校已经处理了。"] },
-    { keys: ["谢谢", "辛苦"], texts: ["这是我应该做的。你们平安就好。", "不用谢我，记得早点休息。"] },
-    { keys: ["你好", "老师", "在吗", "在不在"], texts: ["你好，我是循光。有什么事？", "在的，你说。"] }
+    { keys: ["夜露", "学姐"], texts: ["她的事，学校已经处理了。"] },
+    { keys: ["谢谢", "辛苦"], texts: ["这是我应该做的。你们平安就好。", "不用谢，记得早点休息。"] },
+    { keys: ["你好", "老师", "在吗", "在不在"], texts: ["你好同学，有什么事？", "在的，你说。"] }
   ],
   "玄武": [
-    { keys: ["强", "厉害", "打架", "战斗", "实力"], texts: ["那当然，我可是玄武岩。", "这点小事，我一个人就够了。"] },
-    { keys: ["面子", "丢脸", "嘲笑"], texts: ["……你提这个干嘛。", "那次是意外，别到处说。"] },
-    { keys: ["考试", "实操", "网络", "断网"], texts: ["别提网络控制了，我上次又把宿舍网弄断了。", "这门课我是真的不行。别笑。"] },
-    { keys: ["体育", "体测", "跑步", "训练"], texts: ["体测找我，我带你练。", "明天早上操场，来不来？"] },
-    { keys: ["怕", "危险"], texts: ["怕什么，有我在。", "你别乱来，我来挡。"] },
-    { keys: ["你好", "在吗", "在不在"], texts: ["玄武。有事？", "在，说。"] }
+    { keys: ["强", "厉害", "打架", "战斗", "实力"], texts: ["那当然，我可是玄武！", "这点小事，我一个人就够了。"] },
+    { keys: ["面子", "丢脸", "嘲笑"], texts: ["……你提这个干嘛！"] },
+    { keys: ["考试", "实操", "网络", "断网"], texts: ["别提了，我上次又把宿舍网弄断了。", "这门课我是真的不行。别笑了。"] },
+    { keys: ["体育", "体测", "跑步", "训练"], texts: ["体测找我，我带你练。"] },
+    { keys: ["怕", "危险"], texts: ["怕什么，有我在这呢。"] },
+    { keys: ["你好", "在吗", "在不在"], texts: ["有什么事？", "在啊。"] }
   ],
   "含羞": [
-    { keys: ["吃", "饭", "饿", "食堂"], texts: ["……吃了。你呢。", "食堂人太多，我一般在角落吃。"] },
-    { keys: ["说话", "聊天", "不好意思", "慢"], texts: ["我不太会讲话……你别嫌我回得慢。", "……我想一下再回你。"] },
-    { keys: ["碰", "摸", "害羞", "脸红"], texts: ["别、别碰……我不是那个意思。", "……你靠太近了。"] },
+    { keys: ["吃", "饭", "饿", "食堂"], texts: [ "食堂人太多，我一般在角落吃。"] },
+    { keys: ["说话", "聊天", "不好意思", "慢"], texts: ["我不太会讲话……你别嫌我回得慢。", "……我想一下。"] },
+    { keys: ["碰", "摸", "害羞", "脸红"], texts: ["那是魔力影响……我本来不是这种性格的。"] },
     { keys: ["怕", "危险", "镜宫"], texts: ["……我也怕。可是大家都在，就没那么怕了。", "真出事的话，我可以挡在前面。"] },
     { keys: ["打", "战斗", "保护"], texts: ["真要打的话……我可以挡在前面。", "我不太会攻击，但防御还行。"] },
     { keys: ["谢谢", "谢"], texts: ["不用谢。", "……嗯。"] },
     { keys: ["你好", "在吗", "在不在"], texts: ["……在的。", "嗯，我在。"] }
   ],
   "Dolbamin⭐花彩": [
-    { keys: ["光", "光斑", "闪光", "亮"], texts: ["看到光斑别奇怪，那是我。w", "是我是我，闪一下而已～"] },
-    { keys: ["花", "花蜜", "吃", "饿"], texts: ["我去花坛偷花蜜，你要一起吗？", "学校花坛的蜜比外面甜。"] },
-    { keys: ["封面", "照片", "自拍", "看板"], texts: ["我想上首页看板！你帮我去跟学姐说嘛。", "我自拍都拍好了，就差学姐点头。"] },
-    { keys: ["镜宫", "行动", "危险"], texts: ["听起来好好玩！不过学姐说不能乱跑。", "学姐不让去的地方，我更想去了诶。"] },
-    { keys: ["谢谢", "谢"], texts: ["不客气～TAT", "不用谢，下次带我去花坛就好w"] },
+    { keys: ["光", "光斑", "闪光", "亮"], texts: ["看到光斑别奇怪，那是我w", "是我是我，闪一下而已～"] },
+    { keys: ["花", "花蜜", "吃", "饿"], texts: ["我去花坛给我的小鸟偷花蜜，你要一起吗？"] },
+    { keys: ["镜宫", "行动", "危险"], texts: ["听起来好好玩！不过玫瑰凤学姐说不能乱跑。", "学姐不让去的地方，我更想去了诶。"] },
+    { keys: ["谢谢", "谢"], texts: ["不客气～OWO", "不用谢，下次带我去花坛就好w"] },
     { keys: ["你好", "hello", "在吗", "在不在"], texts: ["Hello！找我玩吗？", "在呀～"] }
   ]
 };
 
 // 每个角色的兜底回复：没命中关键词时也按性格说话
 const npcFallbackReplies = {
-  "Stella": ["说重点。", "我在忙，晚点回你。", "这件事你去问循光老师。", "嗯。"],
+  "Stella": [ "我在忙，晚点回你。", "这件事你去问别人吧。"],
   "小圆": ["嗯嗯，我在听~", "这个我也不太清楚诶，要不我们一起问问学姐？", "你先别急，慢慢说。", "今天也要好好吃饭哦。"],
-  "蓝电": ["嗯。", "知道了。", "我在巡逻，等下回。", "这事问欧八，他消息比我多。"],
-  "欧巴赣南style": ["这个嘛……得加钱。", "你问的这块我不清楚，去问问蓝电。", "等我打听到再找你。", "别急，情报这东西要等。"],
-  "循光": ["注意安全，别逞强。", "我这边在备课，晚点回你。", "有情况一定要说，别自己扛着。", "早点休息，明天还有课。"],
-  "玄武": ["嗯，我在练。", "这事我不太懂，你问学姐。", "等我练完回你。", "别小看我。"],
-  "含羞": ["嗯。", "……我不知道该说什么。", "我在旁边听着。", "你小心一点。"],
-  "Dolbamin⭐花彩": ["诶嘿，我先去晒太阳啦。", "这个我不知道诶，去问学姐吧？", "等我飘回来再聊～", "你说话好有趣w"]
+  "蓝电": ["嗯。","我在守钟楼，等下回。", "你去问欧八吧。"],
+  "欧巴赣南style": ["这个嘛……我还真不知道。", "你问的这块我不清楚，去问问别人吧。", "等我打听到再找你。", "别急，情报这东西得慢慢等。"],
+  "循光": ["老师在备课，你找同学去吧。","早点休息，明天还有课。"],
+  "玄武": ["这事我不太懂，你问学姐。", "等我练完回你。"],
+  "含羞": [ "……我不知道该说什么。", "......我听着。", "你要小心一点呀。"],
+  "Dolbamin⭐花彩": ["诶嘿，我先去晒太阳啦。", "这个我不知道诶，去问学姐吧？", "等我闪回来再聊～", "你说话好有趣w"]
 };
 
 const genericNpcReplies = [
@@ -2944,6 +2955,26 @@ const deadAccountReplies = [
   });
   function isReservedNpcName(value) {
     return NPC_RESERVED_NAMES.has(String(value || "").trim().toLowerCase());
+  }
+
+  // 注册时核对档案：引发对象 / 异常能力 / 异常能力类型
+  const ARCHIVE_ANSWERS = {
+    trigger: ["镜子", "镜", "mirror"],
+    ability: ["复制"],
+    abilityType: ["控制", "控制系"]
+  };
+  function normalizeArchiveInput(value) {
+    return String(value || "").replace(/[\s　·、，,。./]/g, "").toLowerCase();
+  }
+  function archiveAnswerMatched(field, value) {
+    const v = normalizeArchiveInput(value);
+    return (ARCHIVE_ANSWERS[field] || []).some(a => normalizeArchiveInput(a) === v);
+  }
+  // 存进档案时统一写成标准答案，避免存进 “镜 子” 这种带空格的写法
+  function archiveCanonical(field, value) {
+    const v = normalizeArchiveInput(value);
+    const hit = (ARCHIVE_ANSWERS[field] || []).find(a => normalizeArchiveInput(a) === v);
+    return hit || String(value || "").trim();
   }
 
   // 测试号专用的帖子与开发日志
@@ -3298,6 +3329,9 @@ document.getElementById("switchHint").onclick = () => {
     document.getElementById("regCodeName").value = "";
     document.getElementById("regNick").value = "";
     document.getElementById("regPassword").value = "";
+    document.getElementById("regTrigger").value = "";
+    document.getElementById("regAbility").value = "";
+    document.getElementById("regAbilityType").value = "";
     const file = document.getElementById("regAvatarFile");
     if (file) file.value = "";
     clearRegAvatar();
@@ -3408,11 +3442,18 @@ document.getElementById("switchHint").onclick = () => {
     const code = document.getElementById("regCodeName").value.trim();
     const nick = document.getElementById("regNick").value.trim();
     const pwd = document.getElementById("regPassword").value.trim();
+    const trigger = document.getElementById("regTrigger").value.trim();
+    const ability = document.getElementById("regAbility").value.trim();
+    const abilityType = document.getElementById("regAbilityType").value.trim();
     const err = document.getElementById("registerError");
     err.textContent = "";
 
     if (!sid || !code || !nick || !pwd) {
       err.textContent = "学号、代号、昵称和密码都要填写。";
+      return;
+    }
+    if (!trigger || !ability || !abilityType) {
+      err.textContent = "引发对象、异常能力和异常能力类型都要填写。";
       return;
     }
     if (!/^[A-Za-z0-9_-]{3,20}$/.test(sid)) {
@@ -3429,6 +3470,18 @@ document.getElementById("switchHint").onclick = () => {
     }
     if (pwd.length < 4) {
       err.textContent = "密码至少 4 位。";
+      return;
+    }
+    if (!archiveAnswerMatched("trigger", trigger)) {
+      err.textContent = "引发对象与档案不符。";
+      return;
+    }
+    if (!archiveAnswerMatched("ability", ability)) {
+      err.textContent = "异常能力与档案不符。";
+      return;
+    }
+    if (!archiveAnswerMatched("abilityType", abilityType)) {
+      err.textContent = "异常能力类型与档案不符。";
       return;
     }
 
@@ -3464,6 +3517,9 @@ document.getElementById("switchHint").onclick = () => {
       codeName: code,
       nick: nick,
       password: pwd,
+      trigger: archiveCanonical("trigger", trigger),
+      ability: archiveCanonical("ability", ability),
+      abilityType: archiveCanonical("abilityType", abilityType),
       avatar: pendingAvatar || "",
       signature: "",
       createdAt: Date.now()
@@ -3528,12 +3584,24 @@ document.getElementById("switchHint").onclick = () => {
 
     const meta = document.querySelector(".profile-info .meta");
     if (meta) {
-      meta.innerHTML = `<span>学号:${escapeHtml(user.studentId || "")}</span><span>代号:${escapeHtml(user.codeName || "")}</span>`;
+      let extra = "";
+      if (user.trigger) extra += `<span>引发对象:${escapeHtml(user.trigger)}</span>`;
+      if (user.ability) {
+        const at = user.abilityType ? "·" + escapeHtml(user.abilityType) : "";
+        extra += `<span>异常能力:${escapeHtml(user.ability)}${at}</span>`;
+      }
+      meta.innerHTML = `<span>学号:${escapeHtml(user.studentId || "")}</span><span>代号:${escapeHtml(user.codeName || "")}</span>` + extra;
     }
 
     const sideInfo = document.getElementById("sideInfo");
     if (sideInfo) {
-      sideInfo.innerHTML = `学号:${escapeHtml(user.studentId || "")}<br>代号:${escapeHtml(user.codeName || "")}`;
+      let html = `学号:${escapeHtml(user.studentId || "")}<br>代号:${escapeHtml(user.codeName || "")}`;
+      if (user.trigger) html += `<br>引发对象:${escapeHtml(user.trigger)}`;
+      if (user.ability) {
+        const at = user.abilityType ? "·" + escapeHtml(user.abilityType) : "";
+        html += `<br>异常能力:${escapeHtml(user.ability)}${at}`;
+      }
+      sideInfo.innerHTML = html;
     }
 
     const gh = document.getElementById("guestHint");

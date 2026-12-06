@@ -914,6 +914,7 @@
   .ban-symbol {
     width: 52px;
     height: 52px;
+    flex-shrink: 0;
     display: grid;
     place-items: center;
     margin-bottom: 13px;
@@ -1649,8 +1650,9 @@
   }
   .scan-result .row { display: flex; gap: 8px; }
   .scan-result .row > span {
-    width: 42px;
+    width: 62px;
     flex-shrink: 0;
+    white-space: nowrap;
     color: #5da68f;
   }
   .scan-result .row b {
@@ -1749,6 +1751,14 @@
     #studentName { font-size: 13px; }
     .scan-query-btn { padding: 0 10px; font-size: 10px; }
     .scan-result { font-size: 11px; }
+    .ban-screen { padding: 14px 16px; gap: 3px; }
+    .ban-symbol { width: 38px; height: 38px; margin-bottom: 9px; }
+    .ban-symbol span { font-size: 20px; }
+    .ban-code { margin-bottom: 6px; font-size: 7.5px; letter-spacing: 1.4px; }
+    .ban-title { font-size: 14px; letter-spacing: 1.2px; line-height: 1.55; }
+    .ban-line { width: 78%; margin: 9px 0 2px; }
+    .ban-sub { margin-top: 7px; font-size: 8.5px; letter-spacing: 1px; }
+    .ban-stamp { display: none; }
   }
   @media (max-height: 700px) and (min-width: 981px) {
     .watch { justify-content: flex-start; }
@@ -2418,7 +2428,9 @@
         name: safeName,
         studentId: "2026102001",
         codeName: "Mirror",
-        magic: "复制"
+        magic: "复制",
+        triggerObject: "镜子",
+        ability: "复制 · 控制"
       }));
     } catch (error) {
       /* 本地文件环境下忽略存储异常 */
@@ -2435,7 +2447,8 @@
     addResultRow("姓名", safeName, false);
     addResultRow("学号", "2026102001", false);
     addResultRow("代号", "“Mirror”", true);
-    addResultRow("魔法", "复制", true);
+    addResultRow("引发对象", "镜子", true);
+    addResultRow("异常能力", "复制 · 控制", true);
 
     const note = document.createElement("div");
     note.className = "ok-note";
