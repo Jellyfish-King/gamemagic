@@ -799,6 +799,22 @@ html[data-theme="night"] .corner-art.night-only { display: block; }
 .post-meta { color: var(--muted); flex-wrap: wrap; }
 .post-empty { color: var(--muted); }
 
+/* ---------- 帖子排序 ---------- */
+.post-sort {
+  display: flex; align-items: center; gap: 8px;
+  padding: 2px 4px 10px; flex-wrap: wrap;
+}
+.post-sort-label { font-size: 12px; color: var(--muted); }
+.sort-btn {
+  border: 1.5px solid var(--line-strong); background: var(--soft);
+  color: var(--text-2); font-family: inherit; font-size: 12px;
+  padding: 4px 12px; border-radius: 999px; cursor: pointer;
+}
+.sort-btn.active {
+  border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
 /* ---------- 个人主页 ---------- */
 .profile-header {
   background: var(--card);
@@ -970,6 +986,24 @@ input::placeholder { color: var(--muted); }
   border-radius: 12px;
 }
 .modal-close:hover { background: var(--hover); color: var(--text); }
+
+/* ---------- 玫瑰凤等你回答 ---------- */
+.chat-quest-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-top: 2px dashed var(--line);
+  background: var(--card); font-size: 12px; color: var(--muted);
+}
+.chat-quest-row span { margin-right: auto; }
+.chat-quest-row button {
+  padding: 7px 16px; border-radius: 12px; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  border: 2px solid var(--line-strong); background: var(--soft); color: var(--text-2);
+}
+.chat-quest-row .quest-yes {
+  border-color: transparent; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.chat-quest-row button:active { transform: scale(.98); }
 
 .login-box {
   background: var(--card);
@@ -2196,7 +2230,7 @@ let currentUser = null;
     {
       id: "g2",
       title: "【求助】魔法实操课要不及格了怎么办？",
-      date: "2026-09-22",
+      date: "2026-07-14",
       author: "玄武",
       authorColor: "#7fb07f",
       body: "救大命，下周就要考魔法实操的网络控制了。我每次用终端连局域网，都会把宿舍的网搞断。室友已经想暗杀我了。有没有大腿教教我怎么控制魔力波动啊？请喝奶茶！",
@@ -2246,7 +2280,7 @@ let currentUser = null;
  {
       id: "g6",
       title: "毕业后何去何从",
-      date: "2025-08-23",
+      date: "2026-05-23",
       author: "cristy",
       authorColor: "#b99f7f",
       body: "我好焦虑啊，看着这么多前辈在校时就已经签好公司当偶像/网红，我长得也不好看，魔法仪态和魔法造型课的成绩也不好，留校就职的指标我也抢不到，又没有对口的专业，难道我辛辛苦苦学这么多东西一无是处吗？当初为什么要来这里，我都忘记了。",
@@ -2271,7 +2305,7 @@ const lostPosts = [
     {
         id: "lo1",
         title: "找不到学姐可QQ联系",
-        date: "2026-10-08",
+        date: "2026-09-05",
         author: "夜鹭鸶苦",
         authorColor: "#888",
         body: "QID：MaHosiao9，如果还加不上的话，可以给我发邮箱。（要叫我学姐让我知道你是谁哦）",
@@ -2283,7 +2317,7 @@ const lostPosts = [
     {
         id: "lo2",
         title: "大家的鸟平时都吃什么啊？",
-        date: "2026-10-10",
+        date: "2026-09-26",
         author: "爱宠是病娇怎么办",
         authorColor: "#b07f7f",
         body: "我的引鸟是白鹇，体型太大了，食堂的米饭它根本不吃。我现在天天去草坪抓虫子喂它，感觉我也快变成鸟了。你们养猫头鹰或者蜂鸟的都在喂什么？",
@@ -2297,7 +2331,7 @@ const lostPosts = [
     {
         id: "lo3",
         title: "谁家的鸟又掉毛了？宿舍走廊全是羽毛！",
-        date: "2026-10-12",
+        date: "2026-10-02",
         author: "扫地阿姨（伪）",
         authorColor: "#888",
         body: "今天早上起来，宿舍门口一地的白羽毛。麻烦引发对象是鸟类的同学管好自己的鸟，不要让它到处乱飞。如果是北长尾山雀那种小鸟就算了，有的鸟掉毛真的太夸张了。",
@@ -2309,7 +2343,7 @@ const lostPosts = [
   {
         id: "lo4",
         title: "【求安抚】我的鸟不敢飞了",
-        date: "2026-10-12",
+        date: "2026-10-06",
         author: "翠翠",
         authorColor: "#888",
         body: "昨天上魔法实操课，有个同学的引发体是鹰，在操场上盘旋了一圈。结果我那只小翠鸟被吓得直接掉地上，现在躲在书包里死活不肯出来，我怎么哄都没用。",
@@ -2397,10 +2431,10 @@ const secretPosts = [
     board: "隐藏帖子",
     keywords: ["思行室"],
     title: "思行室",
-    date: "2026.10.18",
+    date: "2026-10-18",
     author: "等待天明",
     authorColor: "#000000",
-    body: "思行室根本不是心理辅导室。\n那里面放着一台巨大的阴影发生仪。教务处会用 Shadow 的影实力量，强行抽干学生的负面情绪。\n如果学生反抗，他们就会直接销毁原装镜果，强制换上装有“绝对服从”人格的备用镜果。",
+    body: "思行室根本不是心理辅导室。\n那里面放着一台巨大的阴影发生仪。教务处会用 Shadow 的影实力量，强行抽干学生的负面情绪。\n如果学生反抗，他们就会直接销毁原装镜果，强制换上装有“绝对服从”人格的备用镜果。"
   },
   {
     id: "s3",
@@ -2689,7 +2723,7 @@ const horrorPosts = {
     {
       id: "cr2",
       title: "规律越多，规律越少",
-      date: "2026-10-12",
+      date: "2026-10-09",
       author: "戴少女耳环的珍珠",
       authorColor: "#888",
       body: `如题`,
@@ -2706,7 +2740,7 @@ const horrorPosts = {
  {
       id: "cr3",
       title: "如果周瑜姓张怎么办？",
-      date: "2026-10-12",
+      date: "2026-10-11",
       author: "miss迷思",
       authorColor: "#888",
       body: `“曲有误，张郎顾”什么的，听上去很恐怖啊！`,
@@ -2722,7 +2756,7 @@ const horrorPosts = {
  {
       id: "cr4",
       title: "我不记得自己的名字了",
-      date: "2026-10-12",
+      date: "2026-10-13",
       author: "菜菜捞捞",
       authorColor: "#888",
       body: `突然想起来，我本来是有名字的。别人问我叫什么，我恍惚了一下，只能说出代号。
@@ -2908,6 +2942,7 @@ const deadAccountReplies = [
   const FRIEND_KEY = "njx_friends_v1";
   const FRIEND_REQ_KEY = "njx_friend_reqs_v1";
   const DIARY_KEY = "njx_diary_v1";
+  const NOTICE_KEY = "njx_notices_v1";
 
   let registeredUsers = loadJSON(USERS_KEY, {});
   let localPosts = loadJSON(LOCAL_POSTS_KEY, {});
@@ -2918,6 +2953,7 @@ const deadAccountReplies = [
   let friendStore = loadJSON(FRIEND_KEY, {});
   let friendRequestStore = loadJSON(FRIEND_REQ_KEY, {});
   let diaryStore = loadJSON(DIARY_KEY, {});
+  let noticeStore = loadJSON(NOTICE_KEY, {});
 
   // ============ 开发测试账号（不参与注册与好友搜索）============
   const BUILTIN_ACCOUNTS = {
@@ -2983,7 +3019,7 @@ const deadAccountReplies = [
       {
         id: "dev-test-1",
         title: "【测试】帖子详情渲染自检",
-        date: "2024-11-18 15:40",
+        date: "2025-11-18 15:40",
         author: "yolo",
         body: `这是一条测试帖，用来检查详情弹层的渲染效果。
 
@@ -3005,7 +3041,7 @@ const deadAccountReplies = [
       {
         id: "dev-test-2",
         title: "【测试】列表与折叠面板",
-        date: "2024-11-11",
+        date: "2025-11-11",
         author: "yolo",
         body: `用来检查各类列表项的间距与对齐。
 
@@ -3018,7 +3054,7 @@ const deadAccountReplies = [
       {
         id: "dev-test-3",
         title: "【测试】搜索与隐藏帖",
-        date: "2024-11-18",
+        date: "2025-11-18",
         author: "yolo",
         body: `搜索关键词命中隐藏帖的测试位。`,
         replies: [
@@ -3028,99 +3064,99 @@ const deadAccountReplies = [
     ],
     diary: [
       {
-        date: "2024-11-05",
+        date: "2025-11-05",
         text: "开发日志 · yolo 上线\n\n申请了一个测试账号，用来存放测试帖和开发日志。"
       },
       {
-        date: "2024-11-10",
+        date: "2025-11-10",
         text: "横幅显示修复\n\n换成 16:9 的容器，背景改为 contain，圆角保留。\n图片终于能完整显示了。"
       },
       {
-        date: "2024-11-12",
+        date: "2025-11-12",
         text: "资料共享区资料上传成功，可以正常下载、在线观看。"
       },
       {
-        date: "2024-11-18",
+        date: "2025-11-18",
         text: "新增了一个观鸟区，但暂时无人登记，只能等正式上线再关注。"
       },
  {
-        date: "2024-11-20",
+        date: "2025-11-20",
         text: "论坛被发现了。学校让我给附中做一个论坛，只能暂时搁置，交差要紧。他们居然已经开始选取人类实验体了。"
       },
  {
-        date: "2024-11-21",
+        date: "2025-11-21",
         text: "附中论坛的日志也写在这里算了。"
       },
  {
-        date: "2024-11-21",
+        date: "2025-11-21",
         text: "直接复制我们论坛的代码，按要求改了页面配色，把校徽替换成附中的，横幅替换成“校园风采”图。居然不是实拍。"
       },
  {
-        date: "2024-11-22",
+        date: "2025-11-22",
         text: "按要求伪造一些帖子。"
       },
  {
-        date: "2024-11-23",
+        date: "2025-11-23",
         text: "按要求伪造一些帖子。"
       },
  {
-        date: "2024-11-24",
+        date: "2025-11-24",
         text: "按要求伪造一些帖子。"
       },
  {
-        date: "2024-11-25",
+        date: "2025-11-25",
         text: "按要求伪造一些帖子。"
       },
  {
-        date: "2024-11-26",
+        date: "2025-11-26",
         text: "按要求伪造一些帖子。"
       },
  {
-        date: "2024-11-27",
+        date: "2025-11-27",
         text: "为什么要伪造帖子，让人以为网站早已投入使用了呢？"
       },
 {
-        date: "2024-11-28",
+        date: "2025-11-28",
         text: "幸亏代码已经足够完善，没有什么问题。可以继续修我们的网站了。"
       },
  {
-        date: "2024-12-20",
+        date: "2025-12-20",
         text: "好友聊天功能完成。"
       },
  {
-        date: "2025-01-01",
+        date: "2026-01-01",
         text: "选了个好日子正式上线。人一多就明显卡顿了，需要多分配点魔力在服务器上。"
       },
  {
-        date: "2025-05-20",
+        date: "2026-05-20",
         text: "有同学反映想内置玫瑰凤的直播，这将折煞我也，婉拒之。"
       },
  {
-        date: "2025-06-08",
+        date: "2026-06-08",
         text: "是不是应该做一个存放毕业账号的板块呢？"
       },
 {
-        date: "2025-06-24",
+        date: "2026-06-24",
         text: "黑了枯叶堆的管理员端，偷偷改成了私人端。"
       },
 {
-        date: "2025-07-26",
+        date: "2026-07-26",
         text: "战术面板调试完成，能够成功定位及调用魔力。"
       },
 {
-        date: "2025-08-20",
+        date: "2026-08-20",
         text: "那些已经埋入枯叶堆的学生，需要有人认领才能解救出来。得写点代码将流程自动化，还得放出点线索。"
       },
 {
-        date: "2025-09-01",
+        date: "2026-09-01",
         text: "放了点线索在附中论坛里。"
       },
 {
-        date: "2025-10-18",
+        date: "2026-10-18",
         text: "看来没有被发现。太好了。"
       },
 {
-        date: "2025-11-06",
+        date: "2026-11-06",
         text: "同学们想加的功能越来越多了。但是我没有太多魔力了。"
       }
 ]
@@ -3554,6 +3590,7 @@ document.getElementById("switchHint").onclick = () => {
 
     if (typeof renderAll === "function") renderAll();
     applyAvatars();
+    scheduleQuest();
 
     if (opts.showProfile) {
       document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -3708,8 +3745,79 @@ document.getElementById("switchHint").onclick = () => {
     return h;
   }
 
+  // 一个账号一个固定颜色；已经有头像图片的账号不在这里配（各自头像本身就能区分）
+  const AVATAR_COLORS = {
+    "循光": "#d4a24c",
+    "灯塔": "#d4a24c",
+    "玄武": "#7d6a5a",
+    "含羞": "#8fae8b"
+  };
+
   function userColor(name) {
-    return AVATAR_PALETTE[hashName(name) % AVATAR_PALETTE.length];
+    const n = String(name || "").trim() || "同学";
+    if (AVATAR_COLORS[n]) return AVATAR_COLORS[n];
+    buildNameColorTable();
+    if (NAME_COLOR_CACHE[n]) return NAME_COLOR_CACHE[n];
+    NAME_COLOR_CACHE[n] = freshNameColor(Object.keys(NAME_COLOR_CACHE).length);
+    return NAME_COLOR_CACHE[n];
+  }
+
+  // 颜色按名字排序后依次分配，保证不同名字不会撞色
+  const NAME_COLOR_CACHE = {};
+  const USED_NAME_COLORS = new Set();
+  let nameColorTableReady = false;
+
+  function generatedNameColor(i) {
+    const hue = Math.round((i * 137.508) % 360);
+    const sat = [46, 38, 54][i % 3];
+    const light = [58, 48, 66][Math.floor(i / 3) % 3];
+    return "hsl(" + hue + ", " + sat + "%, " + light + "%)";
+  }
+
+  function freshNameColor(i) {
+    for (let k = 0; k < 400; k++) {
+      const c = generatedNameColor(i + k * 37);
+      if (!USED_NAME_COLORS.has(c)) {
+        USED_NAME_COLORS.add(c);
+        return c;
+      }
+    }
+    const c = generatedNameColor(i);
+    USED_NAME_COLORS.add(c);
+    return c;
+  }
+
+  function buildNameColorTable() {
+    if (nameColorTableReady) return;
+    nameColorTableReady = true;
+    Object.values(AVATAR_COLORS).forEach(c => USED_NAME_COLORS.add(c));
+
+    const names = new Set();
+    const add = n => {
+      const s = String(n || "").trim();
+      if (s) names.add(s);
+    };
+    const scan = list => (list || []).forEach(p => {
+      if (!p) return;
+      add(p.author);
+      (p.replies || []).forEach(r => add(r.author));
+    });
+    [publicPosts, lostPosts, marketPosts, studyPosts, secretPosts].forEach(scan);
+    Object.keys(horrorPosts || {}).forEach(k => scan(horrorPosts[k]));
+    (devAccountData.posts || []).forEach(p => {
+      add(p.author);
+      (p.replies || []).forEach(r => add(r.author));
+    });
+    npcFriends.forEach(f => add(f.name));
+    birdRegistry.forEach(b => { add(b.netName); add(b.codeName); });
+    Object.keys(AVATAR_IMAGES).forEach(add);
+    Object.keys(chatSeeds || {}).forEach(add);
+    Object.keys(friendGreetings || {}).forEach(add);
+
+    Array.from(names)
+      .filter(n => !AVATAR_COLORS[n])
+      .sort((a, b) => a.localeCompare(b, "zh"))
+      .forEach((n, i) => { NAME_COLOR_CACHE[n] = freshNameColor(i); });
   }
 
   function solidAvatar(name) {
@@ -3881,9 +3989,58 @@ function renderBody(text) {
     return (staticList || []).concat(localPosts[board] || []);
   }
 
+  // ============ 帖子排序（按时间 / 按热度，夜露的帖子永久置顶）============
+  const POST_SORT_KEY = "njx_post_sort_v1";
+  let postSortMode = localStorage.getItem(POST_SORT_KEY) === "hot" ? "hot" : "time";
+
+  function parsePostDate(d) {
+    const s = String(d || "").trim();
+    if (!s || s === "刚刚") return Date.now();
+    const m = s.match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]).getTime();
+    return 0;
+  }
+
+  function isPinnedPost(p) {
+    const a = String((p && p.author) || "").trim();
+    return a === "夜露" || a === "夜鹭鸶苦";
+  }
+
+  function postHeat(p, board) {
+    return (Number(p.likes) || 0) + likeCount(p.local ? "local" : board, p.id);
+  }
+
+  function sortPostsForBoard(posts, board) {
+    return posts.slice().sort((a, b) => {
+      const pa = isPinnedPost(a) ? 0 : 1;
+      const pb = isPinnedPost(b) ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      if (postSortMode === "hot") {
+        const diff = postHeat(b, board) - postHeat(a, board);
+        if (diff) return diff;
+      }
+      return parsePostDate(b.date) - parsePostDate(a.date);
+    });
+  }
+
+  function setPostSort(mode) {
+    postSortMode = mode === "hot" ? "hot" : "time";
+    try { localStorage.setItem(POST_SORT_KEY, postSortMode); } catch (e) {}
+    renderAll();
+  }
+
+  function sortBarHTML() {
+    return `<div class="post-sort">
+      <span class="post-sort-label">排序</span>
+      <button type="button" class="sort-btn${postSortMode === "time" ? " active" : ""}" onclick="setPostSort('time')">按时间</button>
+      <button type="button" class="sort-btn${postSortMode === "hot" ? " active" : ""}" onclick="setPostSort('hot')">按热度</button>
+    </div>`;
+  }
+
   function renderPostItems(posts, board) {
-    if (!posts.length) return '<div class="post-empty">暂无帖子</div>';
-    return posts.map(p => {
+    const bar = sortBarHTML();
+    if (!posts.length) return bar + '<div class="post-empty">暂无帖子</div>';
+    return bar + sortPostsForBoard(posts, board).map(p => {
       const openType = p.local ? "local" : board;
       const author = p.author || getViewerName();
       return `
@@ -4418,12 +4575,87 @@ function saveDiary() {
     const box = document.getElementById("diaryEditor");
     if (box) box.style.display = "none";
 }
+function pushNotice(text, chatWith) {
+    const acc = window.currentUser;
+    if (!acc) return;
+    if (!noticeStore[acc]) noticeStore[acc] = [];
+    noticeStore[acc].unshift({
+        id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: String(text || ""),
+        chatWith: chatWith || "",
+        time: todayStamp(),
+        read: false
+    });
+    if (noticeStore[acc].length > 30) noticeStore[acc].length = 30;
+    saveJSON(NOTICE_KEY, noticeStore);
+    renderNotices();
+}
+
 function renderNotices() {
     const el = document.getElementById("noticeList");
     const badge = document.getElementById("unreadBadge");
     if (!el) return;
-    el.innerHTML = '<div style="font-size:13px;color:#bbb;padding:8px 0;">暂无消息</div>';
-    if (badge) badge.style.display = "none";
+    const acc = window.currentUser;
+    const list = (acc && noticeStore[acc]) ? noticeStore[acc] : [];
+    if (!list.length) {
+        el.innerHTML = '<div style="font-size:13px;color:#bbb;padding:8px 0;">暂无消息</div>';
+        if (badge) badge.style.display = "none";
+        return;
+    }
+    const unread = list.filter(n => !n.read).length;
+    if (badge) {
+        badge.textContent = String(unread);
+        badge.style.display = unread ? "inline-block" : "none";
+    }
+    el.innerHTML = list.slice(0, 12).map(n => `
+        <div class="notice-item ${n.read ? "" : "unread"}" onclick="openNotice('${n.id}')">
+          <div class="notice-from">${escapeHtml(n.time || "")}${n.chatWith ? " · 点开聊天" : ""}</div>
+          <div>${escapeHtml(n.text)}</div>
+        </div>`).join("");
+}
+
+function openNotice(id) {
+    const acc = window.currentUser;
+    const list = (acc && noticeStore[acc]) ? noticeStore[acc] : [];
+    const n = list.find(x => x.id === id);
+    if (!n) return;
+    if (!n.read) {
+        n.read = true;
+        saveJSON(NOTICE_KEY, noticeStore);
+        renderNotices();
+    }
+    if (n.chatWith) openFriendsChat(n.chatWith);
+}
+
+// 打开某人的聊天时，把来自这个人的通知标记为已读
+function markNoticesReadFor(name) {
+    const acc = window.currentUser;
+    const list = (acc && noticeStore[acc]) ? noticeStore[acc] : [];
+    let changed = false;
+    list.forEach(n => {
+        if (!n.read && n.chatWith === name) { n.read = true; changed = true; }
+    });
+    if (changed) {
+        saveJSON(NOTICE_KEY, noticeStore);
+        renderNotices();
+    }
+}
+
+// 从通知直接跳到对应好友的聊天
+function openFriendsChat(name) {
+    if (!loggedIn) return;
+    document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    const tab = document.querySelector('.tab[data-tab="friends"]');
+    if (tab) tab.classList.add("active");
+    const panel = document.getElementById("panel-friends");
+    if (panel) panel.classList.add("active");
+    showPage("profile");
+    currentNav = "profile";
+    currentChatFriend = name;
+    renderFriends();
+    setTimeout(scrollChatBottom, 60);
 }
 function toggleAllDiary(open) {
     document.querySelectorAll('[id^="diary-text-"]').forEach(el => {
@@ -4689,6 +4921,7 @@ function toggleDiaryFold() {
       saveJSON(FRIEND_KEY, friendStore);
       seedFriendGreeting(e.name);
       showToast(e.name + " 通过了你的好友申请，并给你发来一条消息。");
+      pushNotice(e.name + " 通过了你的好友申请，并给你发来一条消息。", e.name);
     } else {
       if (!friendRequestStore[me]) friendRequestStore[me] = [];
       friendRequestStore[me].push({ targetKey: key, name: e.name, time: Date.now(), status: "pending" });
@@ -4759,6 +4992,7 @@ function toggleDiaryFold() {
 
   function openChat(name) {
     if (!loggedIn) { openLogin(); return; }
+    markNoticesReadFor(name);
     currentChatFriend = name;
     ensureChatBucket(name);
     renderFriends();
@@ -4778,6 +5012,7 @@ function toggleDiaryFold() {
       && msgs.length > 3
       && !groupRevealPlayed;
     const lock = shouldReveal ? " disabled" : "";
+    const questPending = currentChatFriend === QUEST_NPC && questState() === "asked";
     main.innerHTML = `
       <div class="chat-header">
         <div class="chat-name">${escapeHtml(currentChatFriend)}</div>
@@ -4786,10 +5021,18 @@ function toggleDiaryFold() {
       <div class="chat-messages${shouldReveal ? " revealing" : ""}" id="chatMessages">
         ${shouldReveal ? "" : (msgs.length ? msgs.map(m => chatMessageHTML(m)).join("") : '<div class="chat-empty">还没有聊天记录，先打个招呼吧。</div>')}
       </div>
-      <div class="chat-input-row">
-        <input id="chatInput" placeholder="${shouldReveal ? "群里正在涌来一堆消息……" : "发消息……"}"${lock} onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
-        <button type="button" onclick="sendChat()"${lock}>发送</button>
-      </div>
+      ${questPending ? `
+        <div class="chat-quest-row">
+          <span>Stella 在等你的回答</span>
+          <button type="button" class="quest-yes" onclick="answerQuest('yes')">好的</button>
+          <button type="button" class="quest-no" onclick="answerQuest('no')">不好</button>
+        </div>
+      ` : `
+        <div class="chat-input-row">
+          <input id="chatInput" placeholder="${shouldReveal ? "群里正在涌来一堆消息……" : "发消息……"}"${lock} onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+          <button type="button" onclick="sendChat()"${lock}>发送</button>
+        </div>
+      `}
     `;
     if (shouldReveal) {
       playGroupReveal(msgs);
@@ -5107,6 +5350,100 @@ function toggleDiaryFold() {
     input.focus();
   }
 
+  // ============ 玫瑰凤的邀请：搜齐隐藏帖后，她主动来消息 ============
+  const SECRET_FOUND_KEY = "njx_secrets_found_v1";
+  const QUEST_STATE_KEY = "njx_quest_v1";
+  const QUEST_NPC = "Stella";
+  const QUEST_NPC_KEY = "bird_2024101001";
+  const QUEST_ASK_LINES = [
+    "你找到隐藏帖子了吗？",
+    "其实，我们有一个行动。",
+    "请帮我找到合适的队友，组成一个小队，一起去镜宫解救Mirror吧。"
+  ];
+  let questTimer = null;
+
+  function loadJsonStore(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { return {}; }
+  }
+  function saveJsonStore(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+  function questState() {
+    return window.currentUser ? (loadJsonStore(QUEST_STATE_KEY)[window.currentUser] || "") : "";
+  }
+
+  function markSecretFound(ids) {
+    if (!window.currentUser || !ids || !ids.length) return;
+    const all = loadJsonStore(SECRET_FOUND_KEY);
+    const cur = all[window.currentUser] || [];
+    let changed = false;
+    ids.forEach(id => {
+      if (cur.indexOf(id) === -1) { cur.push(id); changed = true; }
+    });
+    if (!changed) return;
+    all[window.currentUser] = cur;
+    saveJsonStore(SECRET_FOUND_KEY, all);
+    scheduleQuest();
+  }
+
+  function scheduleQuest() {
+    if (!window.currentUser || questTimer) return;
+    const found = loadJsonStore(SECRET_FOUND_KEY)[window.currentUser] || [];
+    if (!secretPosts.every(p => found.indexOf(p.id) > -1)) return;
+    if (questState()) return;
+    questTimer = setTimeout(() => {
+      questTimer = null;
+      deliverQuest();
+    }, 4000);
+  }
+
+  // 玫瑰凤主动加你好友，并把话发进「我的好友」的聊天里
+  function deliverQuest() {
+    const acc = window.currentUser;
+    if (!acc || questState()) return;
+    const state = loadJsonStore(QUEST_STATE_KEY);
+    state[acc] = "asked";
+    saveJsonStore(QUEST_STATE_KEY, state);
+
+    if (!friendStore[acc]) friendStore[acc] = [];
+    const isNewFriend = friendStore[acc].indexOf(QUEST_NPC_KEY) === -1;
+    if (isNewFriend) {
+      friendStore[acc].push(QUEST_NPC_KEY);
+      saveJSON(FRIEND_KEY, friendStore);
+      seedFriendGreeting(QUEST_NPC);
+    }
+    const bucket = chatBucket(QUEST_NPC, true);
+    const now = Date.now();
+    QUEST_ASK_LINES.forEach((text, i) => bucket.push({ from: "npc", text: text, time: now + i }));
+    saveJSON(CHAT_KEY, chatHistory);
+
+    renderFriends();
+    const tip = isNewFriend ? "Stella 加你为好友，并给你发来一条消息。" : "Stella 给你发来一条消息。";
+    pushNotice(tip, QUEST_NPC);
+    showToast(tip);
+  }
+
+  function answerQuest(choice) {
+    const acc = window.currentUser;
+    if (!acc || questState() !== "asked") return;
+    const state = loadJsonStore(QUEST_STATE_KEY);
+    state[acc] = choice === "yes" ? "accepted" : "declined";
+    saveJsonStore(QUEST_STATE_KEY, state);
+
+    const bucket = chatBucket(QUEST_NPC, true);
+    bucket.push({ from: "me", text: choice === "yes" ? "好的" : "不好", time: Date.now() });
+    saveJSON(CHAT_KEY, chatHistory);
+    if (currentChatFriend === QUEST_NPC) { renderChatArea(); applyAvatars(); scrollChatBottom(); }
+
+    setTimeout(() => {
+      const b = chatBucket(QUEST_NPC, true);
+      b.push({ from: "npc", text: choice === "yes" ? "行，你先去找吧。" : "随你，我可不是求你。", time: Date.now() });
+      if (choice !== "yes") b.push({ from: "me", text: "……好吧", time: Date.now() + 1 });
+      saveJSON(CHAT_KEY, chatHistory);
+      if (currentChatFriend === QUEST_NPC) { renderChatArea(); applyAvatars(); scrollChatBottom(); }
+    }, 800);
+  }
+
   // ============ 搜索 ============
   let lastSearchResults = [];
 
@@ -5210,6 +5547,7 @@ function toggleDiaryFold() {
     });
 
     lastSearchResults = results;
+    markSecretFound(results.filter(r => r.type === "secret").map(r => r.post.id));
     summaryEl.innerHTML = `关键词 “<b>${escapeHtml(q)}</b>” 共找到 ${results.length} 条结果`;
 
     if (!results.length) {
@@ -5409,18 +5747,20 @@ function toggleDiaryFold() {
 <script>
 // 角落小人点击交互：轻微摇晃 + 随机问候气泡
 (function () {
-  const mascotDayGreetings = [
+  const mascotDayHints = [
+    "晚上也要见面哦~",
+    "提灯探影，灯到影灭。",
+    "有些东西，在影子下才能看清！"
+  ];
+  const mascotDayNormal = [
     "你好呀～",
     "嗨，今天过得怎么样？",
     "今天也要开心呀。",
     "吃饭了吗？",
-    "考试加油！",
     "告诉你一个神秘数字：1111。",
-    "今天天气不错呢。",
     "路过打个招呼～",
     "有什么想聊的吗？",
     "好久不见。",
-    "心情不好的话，就先歇一会儿。",
     "祝你今天一切顺利！",
     "记得喝水！"
   ];
@@ -5433,7 +5773,7 @@ function toggleDiaryFold() {
     "夜里有点凉，注意保暖。",
     "睡个好觉。",
     "明天也要加油。",
-    "有什么心事吗？",
+    "黑夜是影子的故乡，不用害怕黑夜。",
     "这么晚还在论坛呀。"
   ];
   const wrap = document.getElementById("cornerMascot");
@@ -5442,16 +5782,46 @@ function toggleDiaryFold() {
   let hideTimer = null;
   let lastLine = "";
 
+  // 抽签袋：一轮内不重复，抽完才重新洗牌
+  const hintQueue = [];
+  const normalQueue = [];
+  const nightQueue = [];
+
+  function refillQueue(queue, pool) {
+    const arr = pool.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    arr.forEach(line => queue.push(line));
+  }
+
+  function takeLine(queue, pool) {
+    if (!queue.length) refillQueue(queue, pool);
+    let line = queue.pop();
+    if (line === lastLine && queue.length) {
+      const alt = queue.pop();
+      queue.unshift(line);
+      line = alt;
+    }
+    return line;
+  }
+
   function speak(img) {
     img.classList.remove("shake");
     void img.offsetWidth;
     img.classList.add("shake");
     const night = document.documentElement.getAttribute("data-theme") === "night";
-    const pool = night ? mascotNightGreetings : mascotDayGreetings;
-    let i = Math.floor(Math.random() * pool.length);
-    if (pool[i] === lastLine) i = (i + 1) % pool.length;
-    lastLine = pool[i];
-    bubble.textContent = pool[i];
+    let line;
+    if (night) {
+      line = takeLine(nightQueue, mascotNightGreetings);
+    } else if (Math.random() < 0.45) {
+      line = takeLine(hintQueue, mascotDayHints);
+    } else {
+      line = takeLine(normalQueue, mascotDayNormal);
+    }
+    lastLine = line;
+    bubble.textContent = line;
     bubble.classList.add("show");
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => bubble.classList.remove("show"), 3200);
