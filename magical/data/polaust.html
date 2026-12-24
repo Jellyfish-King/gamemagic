@@ -152,7 +152,18 @@
     font-size: 11px;
     padding: 3px 14px;
   }
-  .subbar .tick { font-family: "黑体", SimHei, sans-serif; color: #0d2117; }
+  .subbar .tick {
+    font-family: "黑体", SimHei, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    font-variant-numeric: tabular-nums;
+    color: #f0f2e8;
+    background: #1a3b2b;
+    border: 1px solid #000;
+    padding: 1px 6px;
+    margin-left: 2px;
+  }
 
   .search-note {
     background: #f7f7ec;
@@ -161,6 +172,121 @@
     padding: 4px 12px;
     font-size: 12px;
     color: #14291d;
+  }
+
+  /* ---------- 登录门 ---------- */
+  .login-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: #1a3b2b;
+  }
+  .login-gate.off { display: none; }
+  .login-panel {
+    width: 430px;
+    max-width: 100%;
+    background: #f2f2ec;
+    border: 3px solid #000;
+    color: #14291d;
+  }
+  .login-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #1a3b2b;
+    color: #fff;
+    border-bottom: 3px solid #000;
+    padding: 8px 10px;
+    font-family: "黑体", SimHei, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .login-head span { font-size: 9px; font-weight: 400; letter-spacing: .5px; color: #c2d3c7; }
+  .login-body { padding: 12px; font-size: 12px; }
+  .login-line { margin: 0 0 6px; color: #3c4c40; }
+  .login-form { display: flex; align-items: stretch; gap: 6px; margin: 10px 0 8px; }
+  .login-form label {
+    padding: 5px 7px;
+    border: 1px solid #1a3b2b;
+    background: #e4e7de;
+    font-family: "黑体", SimHei, sans-serif;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .login-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 6px;
+    border: 1px solid #1a3b2b;
+    background: #fff;
+    font-size: 13px;
+  }
+  .login-msg { margin: 0; min-height: 16px; font-size: 11px; color: #6b4a06; }
+  .login-msg.bad { color: #8c1109; font-weight: 700; }
+  .login-foot {
+    padding: 5px 10px;
+    border-top: 1px solid #1a3b2b;
+    background: #e4e7de;
+    font-size: 10px;
+    color: #4a5c4d;
+  }
+  .sr-item {
+    border: 1px solid #1a3b2b;
+    background: #fbfbf2;
+    margin-bottom: 8px;
+  }
+  .sr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #e8ece2;
+    border-bottom: 1px solid #1a3b2b;
+    padding: 4px 8px;
+  }
+  .sr-title { font-weight: 700; font-size: 12.5px; }
+  .sr-meta {
+    font-family: "黑体", SimHei, sans-serif;
+    font-size: 11px;
+    color: #40543f;
+  }
+  .sr-body { padding: 6px 8px 7px; }
+  .sr-body p { margin: 0 0 5px; line-height: 1.85; }
+  .sr-body p:last-child { margin-bottom: 0; }
+  .sr-figure {
+    margin: 6px 8px 8px;
+    padding: 6px;
+    border: 1px dashed #6d887a;
+    background: #eef0e7;
+    text-align: center;
+  }
+  .sr-figure img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+    border: 1px solid #1a3b2b;
+  }
+  .sr-figure .figure-fallback {
+    display: none;
+    padding: 26px 8px;
+    border: 1px solid #6d887a;
+    background: #fdfdf6;
+    color: #4a5c4d;
+    font-size: 11.5px;
+    letter-spacing: .5px;
+  }
+  .sr-figure figcaption {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #40543f;
   }
 
   /* ================= 双栏布局 ================= */
@@ -452,6 +578,78 @@
     color: #24382b;
     font-size: 12px;
   }
+  .net-halt {
+    margin-top: 6px;
+    padding: 4px 8px;
+    border: 1px solid #8c1109;
+    background: #f5e8e4;
+    color: #7c1108;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .leech {
+    cursor: help;
+    text-decoration: underline dotted #1a3b2b;
+    text-underline-offset: 2px;
+  }
+  .net-bubble {
+    position: absolute;
+    z-index: 9000;
+    background: #1a3b2b;
+    color: #f2f2e6;
+    border: 1px solid #000;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    pointer-events: none;
+  }
+  .net-bubble.leech-bubble {
+    background: #000;
+    color: #ff2a1a;
+    border: 2px solid #ff2a1a;
+    padding: 8px 14px;
+    font-family: "黑体", SimHei, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    animation: leechAppear .34s steps(2, end) both;
+  }
+  .net-bubble.leech-bubble.leech-out {
+    animation: leechOut .32s steps(2, end) both;
+  }
+  @keyframes leechAppear {
+    0%   { opacity: 0; }
+    20%  { opacity: 1; }
+    38%  { opacity: .18; }
+    58%  { opacity: 1; }
+    76%  { opacity: .4; }
+    100% { opacity: 1; }
+  }
+  @keyframes leechOut {
+    0%   { opacity: 1; }
+    28%  { opacity: .12; }
+    52%  { opacity: 1; }
+    76%  { opacity: .08; }
+    100% { opacity: 0; }
+  }
+  .net-bubble.leech-bubble span {
+    display: inline-block;
+    transform: rotate(var(--rot, 0deg));
+    transform-origin: 50% 85%;
+    animation:
+      leechSway var(--dur, 3.4s) ease-in-out infinite alternate var(--delay, 0s),
+      leechDim var(--dimdur, 3.4s) linear infinite var(--delay, 0s);
+  }
+  @keyframes leechSway {
+    0%   { transform: rotate(var(--rot, 0deg)) translate(0, 0); }
+    100% { transform: rotate(calc(var(--rot, 0deg) + var(--spin, 5deg) * var(--dir, 1))) translate(calc(var(--dx, 1.4px) * var(--dir, 1)), calc(var(--dy, 2px) * -1)); }
+  }
+  @keyframes leechDim {
+    0%, 72%, 100% { opacity: 1; }
+    79%           { opacity: .45; }
+    86%           { opacity: 1; }
+  }
 
   /* ================= 页脚 ================= */
   .site-foot {
@@ -552,6 +750,9 @@
   /* 对光敏感或开启“减少动态效果”的用户：直接跳过频闪 */
   @media (prefers-reduced-motion: reduce) {
     #siege.on .flash { animation: none; opacity: 0; }
+    .net-bubble.leech-bubble,
+    .net-bubble.leech-bubble.leech-out,
+    .net-bubble.leech-bubble span { animation: none; }
   }
 
   /* ================= 窄屏 ================= */
@@ -576,6 +777,24 @@
 </style>
 </head>
 <body>
+
+<!-- ================= 登录门 ================= -->
+<div class="login-gate" id="loginGate">
+  <div class="login-panel">
+    <div class="login-head">南极星学院 · 官方内网<span>POLARIS AUSTRALIS · INTRANET</span></div>
+    <div class="login-body">
+      <p class="login-line">内网终端 NK-IT-003　|　仅限在校学生登录</p>
+      <p class="login-line">请输入教务处分配的<b>代号</b>。登录行为将记入档案。</p>
+      <form class="login-form" id="loginForm" autocomplete="off">
+        <label for="loginInput">代　号</label>
+        <input type="text" id="loginInput" maxlength="12">
+        <button type="submit" class="btn">登　录</button>
+      </form>
+      <p class="login-msg" id="loginMsg">如无代号，请于工作时间到教务处办理。</p>
+    </div>
+    <div class="login-foot">© 2026 POLARIS AUSTRALIS ACADEMY · 内部资料，请勿外传</div>
+  </div>
+</div>
 
 <div class="page">
 
@@ -606,7 +825,7 @@
   <!-- ================= 信息条 ================= -->
   <div class="subbar">
     <div>内网终端 NK-IT-003　|　服务器时间：<span class="tick" id="clock">2026-11-01 00:00:00</span></div>
-    <div>系统公告：今晚 22:00 全校区断网检修，请提前结束一切对外通信。</div>
+    <div>系统公告：22:00 全校区断网，网站将仅可访问、不可发帖，请提前规划时间。</div>
   </div>
 
   <div class="search-note" id="searchNote" hidden></div>
@@ -639,13 +858,13 @@
       <section class="panel" data-panel-content="discipline">
         <div class="panel-title">
           纪律通报公示
-          <span class="meta">公示编号：NK-DIS-2026-10　|　共 4 条</span>
+          <span class="meta">公示编号：NK-DIS-2026-10　|　长期公示　|　共 4 条</span>
         </div>
         <div class="panel-body">
           <p class="lead">本栏公示全校违纪处理决定与相关通知。公示内容不得截图、转载，亦不得在校外平台讨论。</p>
 
           <table class="notice-table">
-            <caption>表一　纪律通报公示（2026 年 10 月）</caption>
+            <caption>表一　纪律通报公示</caption>
             <thead>
               <tr>
                 <th>编号</th>
@@ -688,9 +907,25 @@
           </table>
 
           <p class="fine">
-            公示期：2026-10-25 至 2026-11-25。如对通报内容有异议，<b>请勿在网络上讨论</b>，可于工作时间到教务处当面说明。<br>
-            提示：本页内容以教务处发布的纸质通报为准。
+            本栏为长期公示，不设截止日期。如对通报内容有异议，<b>请勿在网络上讨论</b>，可于工作时间到教务处当面说明。<br>
+            提示：本页内容以教务处发布的纸质通报为准；公示内容转入档案后，不再另行通知。
           </p>
+        </div>
+      </section>
+
+      <!-- ---------- 官方检索结果 ---------- -->
+      <section class="panel" data-panel-content="search" hidden>
+        <div class="panel-title">
+          官方检索结果
+          <span class="meta" id="searchMeta">检索记录已归档</span>
+        </div>
+        <div class="panel-body">
+          <p class="lead" id="searchLead"></p>
+          <div id="searchDocs"></div>
+          <div class="form-actions">
+            <button type="button" class="btn" id="searchBack">返回上一页</button>
+            <span class="form-hint">检索内容仅限校内查阅，不得截图、转载或向校外人员提及。</span>
+          </div>
         </div>
       </section>
 
@@ -891,7 +1126,7 @@
                 </tr>
                 <tr>
                   <th>所在班级</th>
-                  <td><input type="text" name="cls" maxlength="20" placeholder="如：高二(3)班"></td>
+                  <td><input type="text" name="cls" maxlength="20" placeholder="如：2025级3班"></td>
                 </tr>
                 <tr>
                   <th>举报事由</th>
@@ -1052,7 +1287,7 @@
                 <tr><th>标题</th><td id="detailTitle">—</td></tr>
                 <tr><th>发帖人代号</th><td id="detailCode">—</td></tr>
                 <tr><th>发帖人学号</th><td id="detailStudentId">—</td></tr>
-                <tr><th>发帖人引发对象</th><td id="detailTrigger">—</td></tr>
+                <tr><th>发帖人引发对象</th><td id="detailTrigger" class="leech">—</td></tr>
                 <tr><th>发布时间</th><td id="detailTime">—</td></tr>
                 <tr><th>正文</th><td class="detail-body" id="detailBody">—</td></tr>
                 <tr><th>可执行操作</th><td>不可修改 · 不可删除 · 不可撤回 · 回复通道未开放</td></tr>
@@ -1080,7 +1315,7 @@
                   <th>发帖账号</th>
                   <td>
                     <div class="form-static">
-                      代号：<strong id="forumAccountCode">Mirror</strong>　|　学号：<strong id="forumAccountId">2026102001</strong>　|　引发对象：<strong id="forumAccountTrigger">水蛭</strong>
+                      代号：<strong id="forumAccountCode">Mirror</strong>　|　学号：<strong id="forumAccountId">2026102001</strong>　|　引发对象：<strong id="forumAccountTrigger" class="leech">水蛭</strong>
                       <br>档案信息取自校内记录，不可修改。
                     </div>
                   </td>
@@ -1091,6 +1326,8 @@
                 </tr>
               </tbody>
             </table>
+
+            <div class="net-halt" id="netHalt" hidden>校内网络已于 22:00 断开检修，发帖功能暂停，次日 06:00 恢复。</div>
 
             <div class="form-actions">
               <button type="submit" class="btn" id="postSubmit">提交审核</button>
@@ -1117,6 +1354,8 @@
   </footer>
 </div>
 
+<div class="net-bubble" id="netBubble" hidden></div>
+
 <!-- ================= 红色警告界面 ================= -->
 <div id="siege" role="alert" aria-live="assertive">
   <div class="flash"></div>
@@ -1142,6 +1381,10 @@
   var searchForm  = document.getElementById("searchForm");
   var searchInput = document.getElementById("searchInput");
   var searchNote  = document.getElementById("searchNote");
+  var searchMeta  = document.getElementById("searchMeta");
+  var searchLead  = document.getElementById("searchLead");
+  var searchDocs  = document.getElementById("searchDocs");
+  var searchBack  = document.getElementById("searchBack");
   var siege       = document.getElementById("siege");
   var okBtn       = document.getElementById("siegeConfirm");
   var countEl     = document.getElementById("siegeCount");
@@ -1154,12 +1397,15 @@
 
   /* ============ 违禁词库 ============ */
   var BANNED = [
-    "夜露",
     "枯叶堆",
     "玫瑰凤造反",
     "思行室私刑",
-    "造反",
+    "私刑室",
     "私刑",
+    "镜宫",
+    "镜子",
+    "影子",
+    "造反",
     "越狱",
     "逃离",
     "黑幕",
@@ -1185,6 +1431,169 @@
       if (w && t.indexOf(w) !== -1) return true;
     }
     return false;
+  }
+
+  /* ============ 站内可检索条目 ============ */
+  var SEARCH_ENTRIES = [
+    {
+      title: "忒修斯学会简介",
+      section: "对外交流",
+      keywords: ["忒修斯学会", "忒修斯", "学会"],
+      body: [
+        "忒修斯学会为校外注册的学术团体，主要从事生命科学与人体机能研究，与我院保持长期友好交流。据旧档记载，学会成立年代早于本院建院，具体年份已不可考。",
+        "学会的研究方向包括人体机能强化、寿命延长与魔力适配等。其所发布的部分成果，曾为本院早期校舍建设与温室培育提供参考。",
+        "近年来，学会向我院捐赠实验设备与图书，并协助开展“青少年体质与潜能发展”课题。所有合作项目均经教务处备案，捐赠款项一律进入学院公用账户。",
+        "依照学院规定，在校学生不直接参与学会事务，亦不得以学会名义在校内组织活动、募集成员或收取费用。学会人员进入校园须由教务处全程陪同。",
+        "有关学会的讲座、招募与资助信息，一律以教务处通知为准。校外流传的学会介绍多与事实不符，请勿轻信，更不得转述。"
+      ]
+    },
+    {
+      title: "思行室使用须知",
+      section: "学生发展中心",
+      keywords: ["思行室", "心理疏导", "疏导", "静思"],
+      body: [
+        "思行室隶属学生发展中心，位于综合楼负一层东侧，设有个别谈话室、静思区与自习席位，为同学提供情绪疏导、学业规划与考前减压服务。",
+        "开放时间为每日 16:30 至 21:30，需提前一个工作日在系统内预约。每间谈话室单次使用不超过 45 分钟，静思区无需预约。",
+        "室内配备情绪调节装置，须在教师陪同下使用。为保障谈话内容的私密性，室内不设插座与网络接口，使用期间请勿携带录音、拍摄设备。",
+        "思行室为自愿使用场所。收到《关注名单告知书》的同学，请按告知书上的时间前往，逾期将计入考核；确因身体原因无法前往的，须提前提交书面说明。",
+        "谈话内容由记录教师保管，不向学生本人及其他同学公开。如需查询自己的记录，须由班主任代为提交申请。"
+      ]
+    },
+    {
+      title: "校园卡说明",
+      section: "后勤与装备科",
+      keywords: ["校园卡", "学生卡", "卡片", "耳卡"],
+      body: [
+        "校园卡是学院早期地下工程中采集到的镜质凝结物，学院在其内部刻入魔力回路后，兼具身份认证、门禁、校内消费与魔法实践记录功能。",
+        "校园卡与本人的魔力频率单向绑定，首次领取时须本人到场录入，录入后不可更改。学生须与右耳耳垂处贴上吸附片，将吸附球吸附于吸附片上，与皮肤接触面须保持清洁。",
+        "使用中如出现卡体发热、耳鸣、短暂记忆空白等情况，请立即交回教务处更换。更换时原卡当场封存，不得带回，卡内记录按规定归档。",
+        "请勿切割、打磨、转让或试图探知校园卡内部结构。拾获他人校园卡应交至教务处，不得试用；因保管不当造成损坏的，须照价赔偿。",
+        "相关技术资料由后勤与装备科保管，不向学生开放查阅。毕业离校时须交还全部卡体，遗失者不予办理离校手续。"
+      ],
+      figure: {
+        src: "images/校园卡结构图.png",
+        caption: "图一　校园卡结构示意图（后勤与装备科资料）"
+      }
+    },
+    {
+      title: "钟楼",
+      section: "校园地标",
+      keywords: ["钟楼", "地标", "报时"],
+      body: [
+        "钟楼仅是学院的文化地标。",
+        "钟楼建于学院成立之初，现用于校史陈列与整点报时，日常不对外开放。钟面与机械部分由后勤与装备科按季度维护，维护记录存档备查。",
+        "请勿在夜间靠近、攀爬或拍摄钟楼。如因课程或活动需要使用钟楼广场，须提前向学生发展中心报备，并在活动结束后按时清场。"
+      ]
+    },
+    {
+      title: "关于学生夜露违纪行为的处理决定",
+      section: "纪律通报公示",
+      keywords: ["夜露", "夜鹭鸶苦", "违纪", "网站", "不实信息"],
+      body: [
+        "经查，我院学生夜露（学号 2024103010）在校期间私自搭建非官方网络平台，长期发布未经核实的信息，并多次传播与学院管理相关的失实内容。",
+        "该平台未在学院备案，注册用户可匿名发言，部分帖子涉及校内人员隐私与未公开事务，已对学院正常管理秩序造成干扰。经信息技术科取证，相关访问记录与发帖日志已封存。",
+        "依据《学生管理条例》第二十一条及《内网管理条例》第十二条，给予该生通报批评，取消其校内网络使用权限，并责令关闭涉事平台。",
+        "涉事平台已于通报发布前停止访问，相关链接在校内网络中一并屏蔽。学生不得以任何形式转述、恢复或另建同类平台。",
+        "望全体同学引以为戒，仅通过学院官方渠道获取信息，不访问、不传播来源不明的站点。对本次处理决定有异议的，可按程序向教务处书面说明，不得在网络上讨论。"
+      ]
+    }
+  ];
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function findEntries(query) {
+    var q = normalize(query);
+    if (!q) return [];
+    return SEARCH_ENTRIES.filter(function (entry) {
+      var pool = [entry.title, entry.section]
+        .concat(entry.keywords || [])
+        .concat(entry.body || []);
+      return pool.some(function (text) {
+        return normalize(text).indexOf(q) !== -1;
+      });
+    });
+  }
+
+  var lastPanelKey = "discipline";
+
+  function navItemFor(key) {
+    for (var i = 0; i < navItems.length; i++) {
+      if (navItems[i].getAttribute("data-panel") === key) return navItems[i];
+    }
+    return null;
+  }
+
+  function navTitle(item) {
+    return item.textContent.replace(/^\s*\d+\s*/, "").replace(/^\s+|\s+$/g, "");
+  }
+
+  function activatePanel(key, title) {
+    panels.forEach(function (p) {
+      p.hidden = p.getAttribute("data-panel-content") !== key;
+    });
+    navItems.forEach(function (n) {
+      n.classList.toggle("active", n.getAttribute("data-panel") === key);
+    });
+    crumbTitle.textContent = title || "";
+    searchNote.hidden = true;
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    window.scrollTo(0, 0);
+  }
+
+  searchBack.addEventListener("click", function () {
+    var item = navItemFor(lastPanelKey);
+    activatePanel(lastPanelKey, item ? navTitle(item) : "");
+  });
+
+  function showSearchPage(query, hits) {
+    var current = navItems.filter(function (n) { return n.classList.contains("active"); })[0];
+    if (current) lastPanelKey = current.getAttribute("data-panel");
+
+    searchMeta.textContent = "共 " + hits.length + " 条结果　|　检索记录已归档";
+    searchLead.textContent = "检索词：“" + query + "”　以下为教务处公开档案摘录，按相关度排列。";
+
+    var html = "";
+
+    hits.forEach(function (entry) {
+      html += '<div class="sr-item">';
+      html += '<div class="sr-head">';
+      html += '<span class="sr-title">《' + entry.title + '》</span>';
+      html += '<span class="sr-meta">所属栏目：' + entry.section + '　|　资料状态：旧档摘录</span>';
+      html += "</div>";
+      html += '<div class="sr-body">';
+      entry.body.forEach(function (para) {
+        html += "<p>" + para + "</p>";
+      });
+      html += "</div>";
+
+      if (entry.figure) {
+        html += '<figure class="sr-figure">';
+        html += '<img src="' + entry.figure.src + '" alt="' + entry.title + '结构示意图">';
+        html += '<div class="figure-fallback">结构图待补充<br>' + entry.figure.src + "</div>";
+        html += "<figcaption>" + entry.figure.caption + "</figcaption>";
+        html += "</figure>";
+      }
+
+      html += "</div>";
+    });
+
+    searchDocs.innerHTML = html;
+    activatePanel("search", "官方检索");
+
+    var figureImg = searchDocs.querySelector(".sr-figure img");
+    if (figureImg) {
+      var showFallback = function () {
+        figureImg.style.display = "none";
+        var fallback = figureImg.nextElementSibling;
+        if (fallback) fallback.style.display = "block";
+      };
+      figureImg.addEventListener("error", showFallback);
+      if (figureImg.complete && figureImg.naturalWidth === 0) showFallback();
+    }
   }
 
   /* ============ 顶部检索提示条 ============ */
@@ -1271,6 +1680,12 @@
       return;
     }
 
+    var hits = findEntries(raw);
+    if (hits.length) {
+      showSearchPage(raw, hits);
+      return;
+    }
+
     showNote("【官方检索】未找到与“" + raw + "”相关的公开条目。校内信息以教务处发布为准。");
   });
 
@@ -1280,18 +1695,9 @@
       e.preventDefault();
       if (locked) return;
 
-      navItems.forEach(function (n) { n.classList.remove("active"); });
-      item.classList.add("active");
-
       var key = item.getAttribute("data-panel");
-      panels.forEach(function (p) {
-        p.hidden = (p.getAttribute("data-panel-content") !== key);
-      });
-
-      crumbTitle.textContent = item.textContent.replace(/^\s*\d+\s*/, "").replace(/^\s+|\s+$/g, "");
-      searchNote.hidden = true;
-      if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
-      window.scrollTo(0, 0);
+      lastPanelKey = key;
+      activatePanel(key, navTitle(item));
     });
   });
 
@@ -1375,7 +1781,7 @@
     var codeName = "", studentId = "", trigger = "";
     try {
       var identity = JSON.parse(localStorage.getItem("njxIdentity") || "null") || {};
-      codeName = identity.codeName || "";
+      codeName = localStorage.getItem("polaustCodeName") || identity.codeName || "";
       studentId = identity.studentId || "";
       trigger = identity.trigger || identity.triggeredBy || "";
     } catch (err) {
@@ -1421,7 +1827,7 @@
     }
     postDetail.hidden = false;
     if (shouldScroll) {
-      postDetail.scrollIntoView({ block: "center" });
+      postDetail.scrollIntoView({ block: "nearest" });
     }
   }
 
@@ -1458,6 +1864,13 @@
 
   forumForm.addEventListener("submit", function (e) {
     e.preventDefault();
+
+    if (isNetworkHalted()) {
+      forumResult.hidden = false;
+      forumResult.classList.add("bad");
+      forumResult.textContent = "提交失败：校内网络已于 22:00 断开检修，发帖功能暂停，请于次日 06:00 后重试。";
+      return;
+    }
 
     if (forumQuotaUsed) {
       forumResult.hidden = false;
@@ -1530,16 +1943,17 @@
     var titleBtn = document.createElement("button");
     titleBtn.type = "button";
     titleBtn.className = "thread-link";
+    titleBtn.title = "点击查看帖子详情";
     titleBtn.textContent = "《" + mTitle.text + "》";
     titleBtn.addEventListener("click", function () {
-      showPostDetail(detailData, false);
+      showPostDetail(detailData, true);
     });
     titleTd.appendChild(titleBtn);
     tr.appendChild(titleTd);
 
     tr.appendChild(addCell(who.codeName));
     tr.appendChild(addCell(who.studentId));
-    tr.appendChild(addCell(who.trigger));
+    tr.appendChild(addCell(who.trigger, "leech"));
     tr.appendChild(addCell(dateStr, "t-time"));
 
     var stTd = document.createElement("td");
@@ -1560,6 +1974,191 @@
     updatePostCounter();
   });
 
+  /* ============ 登录门：只需代号 ============ */
+  var loginGate  = document.getElementById("loginGate");
+  var loginForm  = document.getElementById("loginForm");
+  var loginInput = document.getElementById("loginInput");
+  var loginMsg   = document.getElementById("loginMsg");
+
+  /* 站内出现过的代号与姓名，用于登录提示 */
+  var LOGIN_CODES = ["夜露", "麻雀", "章鱼"];
+  var LOGIN_NAMES = ["玫瑰凤", "夜鹭鸶苦", "水蛭", "米若", "匿名"];
+
+  try {
+    var savedCode = localStorage.getItem("polaustCodeName");
+    if (savedCode) loginInput.value = savedCode;
+  } catch (err) {
+    /* 本地文件环境下忽略存储异常 */
+  }
+
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = loginInput.value.replace(/^\s+|\s+$/g, "");
+    var key = normalize(code);
+    loginMsg.classList.remove("bad");
+
+    if (!code) {
+      loginMsg.classList.add("bad");
+      loginMsg.textContent = "代号不能为空。";
+      loginInput.focus();
+      return;
+    }
+    if (code.length < 2) {
+      loginMsg.classList.add("bad");
+      loginMsg.textContent = "格式错误：代号至少 2 个字符。";
+      loginInput.focus();
+      return;
+    }
+    if (hasBannedWord(code)) {
+      loginMsg.classList.add("bad");
+      loginMsg.textContent = "该代号已被教务处限制，无法登录。";
+      loginInput.focus();
+      return;
+    }
+    if (key !== "mirror") {
+      loginMsg.classList.add("bad");
+      if (LOGIN_CODES.indexOf(key) !== -1) {
+        loginMsg.textContent = "IP 地址错误：该代号已在其他终端登录，请使用本机分配的代号。";
+      } else if (LOGIN_NAMES.indexOf(key) !== -1) {
+        loginMsg.textContent = "格式错误：请输入教务处分配的代号，而非姓名或网络昵称。";
+      } else {
+        loginMsg.textContent = "无该生信息：教务处未登记此代号。";
+      }
+      loginInput.focus();
+      return;
+    }
+
+    try {
+      localStorage.setItem("polaustCodeName", "Mirror");
+    } catch (err) {
+      /* 本地文件环境下忽略存储异常 */
+    }
+
+    loginGate.classList.add("off");
+    renderForumAccount();
+    searchInput.focus();
+  });
+
+  loginInput.focus();
+
+  /* ============ 22:00 断网：暂停发帖 ============ */
+  var netHalt = document.getElementById("netHalt");
+  var netBubble = document.getElementById("netBubble");
+  var postAgree = document.getElementById("postAgree");
+  var bubbleTimer = null;
+  var bubbleOutTimer = null;
+
+  function isNetworkHalted() {
+    var h = new Date().getHours();
+    return h >= 22 || h < 6;
+  }
+
+  function showBubble(target, text, extraClass, splitChars) {
+    if (!target) return;
+    var rect = target.getBoundingClientRect();
+    netBubble.className = extraClass ? "net-bubble " + extraClass : "net-bubble";
+
+    if (splitChars) {
+      netBubble.textContent = "";
+      for (var i = 0; i < text.length; i++) {
+        var span = document.createElement("span");
+        span.textContent = text.charAt(i);
+        span.style.setProperty("--rot", (Math.random() * 8 - 4).toFixed(1) + "deg");
+        span.style.setProperty("--spin", (4 + Math.random() * 4).toFixed(1) + "deg");
+        span.style.setProperty("--dir", Math.random() < 0.5 ? "-1" : "1");
+        span.style.setProperty("--dx", (0.8 + Math.random() * 1.2).toFixed(1) + "px");
+        span.style.setProperty("--dy", (1 + Math.random() * 1.5).toFixed(1) + "px");
+        span.style.setProperty("--dur", (2.8 + Math.random() * 1.4).toFixed(2) + "s");
+        span.style.setProperty("--dimdur", (2.6 + Math.random() * 1.6).toFixed(2) + "s");
+        span.style.setProperty("--delay", (-Math.random() * 2).toFixed(2) + "s");
+        netBubble.appendChild(span);
+      }
+    } else {
+      netBubble.textContent = text;
+    }
+
+    netBubble.hidden = false;
+
+    var top = rect.top + window.pageYOffset - netBubble.offsetHeight - 6;
+    if (top < window.pageYOffset + 4) {
+      top = rect.bottom + window.pageYOffset + 6;
+    }
+    var left = rect.left + window.pageXOffset;
+    var maxLeft = window.pageXOffset + document.documentElement.clientWidth - netBubble.offsetWidth - 6;
+    if (left > maxLeft) left = maxLeft;
+    if (left < 4) left = 4;
+
+    netBubble.style.top = top + "px";
+    netBubble.style.left = left + "px";
+
+    clearTimeout(bubbleTimer);
+    clearTimeout(bubbleOutTimer);
+    if (extraClass === "leech-bubble") {
+      bubbleTimer = setTimeout(function () {
+        netBubble.classList.add("leech-out");
+        bubbleOutTimer = setTimeout(function () {
+          netBubble.hidden = true;
+          netBubble.classList.remove("leech-out");
+        }, 320);
+      }, 2080);
+    } else {
+      bubbleTimer = setTimeout(function () { netBubble.hidden = true; }, 2400);
+    }
+  }
+
+  forumForm.addEventListener("click", function (e) {
+    if (!isNetworkHalted()) return;
+    var t = e.target;
+    if (!t || !t.tagName) return;
+    var tag = t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "LABEL") {
+      showBubble(t, "校内网络已断开（22:00–06:00），无法发帖");
+    }
+  });
+
+  /* ============ 水蛭：靠近即打招呼（仅一次） ============ */
+  var LEECH_LINE = "宿主，你好。";
+  var leechShown = false;
+
+  function closestLeech(node) {
+    while (node && node !== document) {
+      if (node.nodeType === 1 && node.className &&
+          (" " + node.className + " ").indexOf(" leech ") !== -1) {
+        return node;
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  document.addEventListener("mouseover", function (e) {
+    if (leechShown) return;
+    var el = closestLeech(e.target);
+    if (!el) return;
+    leechShown = true;
+    showBubble(el, LEECH_LINE, "leech-bubble", true);
+  });
+
+  function syncPostingState() {
+    var halted = isNetworkHalted();
+    netHalt.hidden = !halted;
+    postTitle.readOnly = halted;
+    postBody.readOnly = halted;
+    postAgree.disabled = halted;
+    if (!halted && netBubble) netBubble.hidden = true;
+    if (halted) {
+      postSubmit.disabled = true;
+      postSubmit.textContent = "网络已断开";
+    } else if (forumQuotaUsed) {
+      postSubmit.disabled = true;
+      postSubmit.textContent = "今日额度已用完";
+    } else {
+      postSubmit.disabled = false;
+      postSubmit.textContent = "提交审核";
+    }
+  }
+  syncPostingState();
+
   /* ============ 服务器时间 ============ */
   var clockEl = document.getElementById("clock");
 
@@ -1570,6 +2169,7 @@
     clockEl.textContent =
       d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
       " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    syncPostingState();
   }
   tickClock();
   setInterval(tickClock, 1000);

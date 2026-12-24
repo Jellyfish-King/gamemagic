@@ -1125,6 +1125,12 @@
   }
   .mg-modal-stats b { color: #ffd7e8; font-weight: normal; }
 
+  /* 全结局感谢 / 安利 */
+  .mg-modal.thanks h2 { color: #ffd27a; text-shadow: 0 0 16px #b06a1f; }
+  .mg-modal.thanks .mg-modal-tag { color: #b08a5a; }
+  .mg-modal.thanks .mg-modal-en { color: #6b5236; }
+  .mg-modal a.btn { display: inline-block; text-align: center; text-decoration: none; }
+
   @media (max-width: 560px) {
     .mg-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mg-hud { gap: 6px 14px; }
@@ -2911,6 +2917,7 @@
       mgMountAll();
       mgShowStart();
       mgRefreshStartLock();
+      mgMaybeShowThanks();
     });
 
     if (res.bad && !review) {
@@ -2924,6 +2931,47 @@
 
   function mgCloseModal() {
     if (MG.modal) { MG.modal.remove(); MG.modal = null; }
+  }
+
+  // ---------- 四条结局全部收集后：感谢与安利 ----------
+  const MG_THANKS_KEY = "dltactic_thanks_v1";
+
+  function mgAllEndingsDone() {
+    const data = mgLoadCollection();
+    return MG_ENDING_ORDER.every(k => !!data[k]);
+  }
+
+  function mgMaybeShowThanks() {
+    if (!mgAllEndingsDone()) return;
+    try { if (localStorage.getItem(MG_THANKS_KEY) === "1") return; } catch (e) {}
+    setTimeout(() => {
+      if (!MG.refs) return;
+      try { localStorage.setItem(MG_THANKS_KEY, "1"); } catch (e) {}
+      mgShowThanks();
+    }, 600);
+  }
+
+  function mgShowThanks() {
+    mgCloseModal();
+    const modal = document.createElement("div");
+    modal.className = "mg-modal thanks";
+    modal.innerHTML = `
+      <div class="mg-modal-panel">
+        <div class="mg-modal-tag">// FROM THE AUTHOR //</div>
+        <h2>感谢游玩！</h2>
+        <div class="mg-modal-en">THANKS FOR STAYING</div>
+        <div class="mg-modal-desc">
+          <p>求求安利呀~</p>
+          <p>作品会根据建议持续优化，可关注小红书栖鹰（头像是玫瑰凤）获取更新动态！</p>
+          <p>欢迎随时回论坛逛逛~</p>
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <a class="btn" href="njx-luntan.html" target="_blank" rel="noopener">回校园论坛逛逛 →</a>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    MG.modal = modal;
+    modal.addEventListener("click", e => { if (e.target === modal) mgCloseModal(); });
   }
 
   // ---------- 结局收集（本地存档，可回看） ----------

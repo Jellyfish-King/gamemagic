@@ -462,6 +462,48 @@
     color: #999;
     margin-bottom: 3px;
 }
+/* 消息气泡（可爱风） */
+.njx-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 36px;
+    transform: translateX(-50%);
+    max-width: 78vw;
+    padding: 11px 20px 11px 38px;
+    background: linear-gradient(180deg, #fffafd 0%, #ffeef6 100%);
+    border: 2px solid #ffd3e6;
+    border-radius: 18px;
+    color: #a8557d;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.55;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(255, 159, 189, .38), inset 0 1px 0 #fff;
+    z-index: 1200;
+    animation: njxToastIn .34s cubic-bezier(.34, 1.56, .64, 1);
+    transition: opacity .32s ease, transform .32s ease;
+}
+.njx-toast::before {
+    content: "♡";
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-52%);
+    font-size: 16px;
+    color: #ff9fbd;
+}
+html[data-theme="night"] .njx-toast {
+    background: linear-gradient(180deg, #35263a 0%, #2b1f30 100%);
+    border-color: #6d4d63;
+    color: #ffd6e6;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-theme="night"] .njx-toast::before { color: #ff9fbd; }
+@keyframes njxToastIn {
+    0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(.9); }
+    60% { opacity: 1; transform: translateX(-50%) translateY(-2px) scale(1.02); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
 /* ==========================================================
    可爱主题 · 日间 / 夜间
    ========================================================== */
@@ -533,6 +575,7 @@ html[data-theme="night"] {
 
 body {
   font-family: "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  overflow-x: hidden;
   background-color: var(--bg);
   background-image:
     radial-gradient(circle at 8% 10%, var(--bg-blob) 0, transparent 34%),
@@ -1182,6 +1225,177 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
 .chat-header .friend-avatar { width: 36px; height: 36px; }
 .chat-name { font-size: 14px; font-weight: 700; color: var(--text); }
 .chat-sign { font-size: 11px; color: var(--muted); margin-top: 1px; }
+/* 借用好友魔法的按钮 */
+.chat-spells { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+.chat-spell-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #7a5aa8;
+  background: linear-gradient(135deg, #f3ecff, #ffe9f4);
+  border: 1.5px solid #dcc8f5;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(169, 155, 245, .28);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.chat-spell-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(169, 155, 245, .4); }
+.chat-spell-btn:active { transform: scale(.95); }
+html[data-theme="night"] .chat-spell-btn {
+  color: #e8d9ff;
+  background: linear-gradient(135deg, #3b2c4f, #4a2c40);
+  border-color: #6d5a86;
+}
+/* 光幻特效 */
+#spellFx { position: fixed; inset: 0; pointer-events: none; z-index: 1500; overflow: hidden; }
+.spell-aurora {
+  position: absolute;
+  inset: -35%;
+  opacity: 0;
+  filter: blur(58px) saturate(1.25);
+  animation: spellAurora 3s ease-in-out forwards;
+}
+.spell-aurora.a1 {
+  background: conic-gradient(from 20deg, #ff9fd0, #ffd39f, #fff59a, #a8f0c6, #9fd8ff, #c9a8ff, #ff9fd0);
+}
+.spell-aurora.a2 {
+  background: conic-gradient(from 200deg, #c9a8ff, #ffb3e6, #a8f0c6, #9fd8ff, #fff59a, #ffd39f, #c9a8ff);
+  animation-delay: .25s;
+}
+.spell-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: spellOrbFloat 2.4s ease-out forwards;
+}
+@keyframes spellOrbFloat {
+  0% { opacity: 0; transform: translateY(24px) scale(.35); }
+  22% { opacity: .95; }
+  100% { opacity: 0; transform: translateY(-170px) scale(1.6); }
+}
+@keyframes spellAurora {
+  0% { opacity: 0; transform: scale(.9) rotate(0deg); }
+  25% { opacity: .5; }
+  70% { opacity: .32; transform: scale(1.08) rotate(28deg); }
+  100% { opacity: 0; transform: scale(1.16) rotate(52deg); }
+}
+/* 音波：同心圆环 */
+.spell-ring {
+  position: absolute; left: 50%; bottom: 16%;
+  width: 46px; height: 46px; margin-left: -23px;
+  border: 2.5px solid rgba(255, 91, 143, .85);
+  border-radius: 50%;
+  animation: spellRing 1.8s ease-out forwards;
+}
+@keyframes spellRing {
+  0% { opacity: .95; transform: scale(.25); }
+  100% { opacity: 0; transform: scale(9); }
+}
+/* 雪绒 / 治愈 */
+.spell-snow {
+  position: absolute; top: -24px; border-radius: 50%;
+  background: #fff; opacity: 0;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .9);
+  animation: spellFall linear forwards;
+}
+.spell-warm {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 78%, rgba(255, 238, 205, .55), transparent 66%);
+  opacity: 0;
+  animation: spellFade 2.6s ease-out forwards;
+}
+@keyframes spellFall {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12% { opacity: .95; }
+  100% { opacity: 0; transform: translate(26px, 106vh); }
+}
+@keyframes spellFade {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* 闪电 */
+.spell-flash {
+  position: absolute; inset: 0; background: #eaf8ff; opacity: 0;
+  animation: spellFlash .72s ease-out forwards;
+}
+@keyframes spellFlash {
+  0% { opacity: 0; }
+  10% { opacity: .55; }
+  26% { opacity: .06; }
+  38% { opacity: .42; }
+  100% { opacity: 0; }
+}
+.spell-dim {
+  position: absolute; inset: 0; background: rgba(10, 14, 24, .24);
+  opacity: 0;
+  animation: spellFade 1.1s ease-out forwards;
+}
+.spell-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spell-arc path {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+  animation: spellArcFade 1s ease-out forwards;
+}
+.spell-arc .arc-aura {
+  stroke: #6fd8ff; stroke-width: 5.5; opacity: .22;
+  filter: drop-shadow(0 0 13px #4fc9ff);
+}
+.spell-arc .arc-core {
+  stroke: #f2fdff; stroke-width: 1.6;
+  filter: drop-shadow(0 0 6px #9fe8ff);
+}
+.spell-arc .arc-branch {
+  stroke: #eafcff; stroke-width: 1; opacity: .8;
+  filter: drop-shadow(0 0 4px #9fe8ff);
+}
+@keyframes spellArcFade {
+  0% { opacity: 0; } 18% { opacity: 1; } 55% { opacity: .55; } 100% { opacity: 0; }
+}
+/* 隐身 */
+.spell-shade {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 18%, rgba(8, 22, 16, .74) 76%);
+  opacity: 0;
+  animation: spellShade 2.4s ease-in-out forwards;
+}
+@keyframes spellShade {
+  0% { opacity: 0; } 28% { opacity: 1; } 68% { opacity: 1; } 100% { opacity: 0; }
+}
+/* 夜露：调用失败 */
+.spell-shade.night-call {
+  background: radial-gradient(circle at 50% 50%, rgba(12, 8, 20, .45), rgba(4, 3, 8, .9) 82%);
+  animation: spellShade 2.8s ease-in-out forwards;
+}
+.spell-ghost-text {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  color: #cbb8e6; font-size: 20px; letter-spacing: 2px;
+  text-shadow: 0 0 12px rgba(160, 107, 255, .85);
+  opacity: 0;
+  animation: spellGhostIn 2.6s ease-in-out forwards;
+}
+@keyframes spellGhostIn {
+  0% { opacity: 0; filter: blur(7px); }
+  30% { opacity: .92; filter: blur(0); }
+  78% { opacity: .92; }
+  100% { opacity: 0; }
+}
+/* 音波震屏：幅度小、频率快的“震动”，不是地震 */
+.page-shaking { animation: spellPageShake .38s ease-out; }
+@keyframes spellPageShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-1.5px, .4px, 0); }
+  24% { transform: translate3d(1.5px, -.4px, 0); }
+  36% { transform: translate3d(-1px, -.8px, 0); }
+  48% { transform: translate3d(1px, .8px, 0); }
+  60% { transform: translate3d(-1px, .4px, 0); }
+  72% { transform: translate3d(1px, -.4px, 0); }
+  84% { transform: translate3d(-.6px, .4px, 0); }
+}
+@media (max-width: 420px) {
+  .chat-spell-btn { padding: 4px 8px; font-size: 11px; }
+}
 .chat-messages {
   flex: 1; overflow-y: auto; padding: 14px;
   display: flex; flex-direction: column; gap: 10px;
@@ -1277,14 +1491,14 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
 .friend-search-empty { font-size: 12.5px; color: var(--muted); padding: 8px 2px 10px; }
 
 /* ---------- 注册 / 发帖弹层 ---------- */
-#registerModal, #composeModal {
+#registerModal, #composeModal, #announceModal {
   display: none; position: fixed; inset: 0;
   background: var(--overlay);
   -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   align-items: center; justify-content: center;
   z-index: 300; padding: 20px;
 }
-#registerModal.show, #composeModal.show { display: flex; }
+#registerModal.show, #composeModal.show, #announceModal.show { display: flex; }
 .panel-box {
   background: var(--card); border: 2px solid var(--line);
   border-radius: 24px; box-shadow: var(--shadow-lift);
@@ -1442,7 +1656,7 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
   .msg-bubble { font-size: 13px; }
   .chat-input-row input { font-size: 16px; }
 
-  #registerModal, #composeModal { padding: 10px; }
+  #registerModal, #composeModal, #announceModal { padding: 10px; }
   .panel-box { padding: 22px 18px; border-radius: 18px; }
   .panel-box .field input, .panel-box .field textarea { font-size: 16px; }
   .panel-box .field textarea { min-height: 120px; }
@@ -1542,6 +1756,49 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
 }
 .registry-table tr:hover td { background: var(--hover); }
 .registry-table td.ability { color: var(--accent-deep); }
+.registry-call {
+  padding: 3px 9px;
+  font-size: 11px;
+  font-family: inherit;
+  color: #7a5aa8;
+  background: linear-gradient(135deg, #f3ecff, #ffe9f4);
+  border: 1.5px solid #dcc8f5;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(169, 155, 245, .22);
+  transition: transform .15s ease;
+}
+.registry-call:hover { transform: translateY(-1px); }
+.registry-call:active { transform: scale(.95); }
+html[data-theme="night"] .registry-call {
+  color: #e8d9ff;
+  background: linear-gradient(135deg, #3b2c4f, #4a2c40);
+  border-color: #6d5a86;
+}
+/* 加密的隐藏帖 */
+.post-locked { opacity: .82; }
+.post-locked .post-title { color: var(--muted); }
+.post-unlock-btn {
+  margin-left: 2px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-family: inherit;
+  color: #7a5aa8;
+  background: linear-gradient(135deg, #f3ecff, #ffe9f4);
+  border: 1.5px solid #dcc8f5;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .15s ease;
+}
+.post-unlock-btn:hover { transform: translateY(-1px); }
+.post-unlock-btn:active { transform: scale(.95); }
+html[data-theme="night"] .post-unlock-btn {
+  color: #e8d9ff;
+  background: linear-gradient(135deg, #3b2c4f, #4a2c40);
+  border-color: #6d5a86;
+}
 .file-list { display: flex; flex-direction: column; gap: 9px; }
 .file-item {
   display: flex; gap: 10px; align-items: flex-start;
@@ -1814,6 +2071,7 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
   </div>
 
   <div class="user-area">
+    <button class="theme-toggle" id="noticeBtn" type="button" title="查看论坛公告" aria-label="查看论坛公告">📢</button>
     <button class="theme-toggle" id="themeToggle" type="button" title="切换日间 / 夜间模式" aria-label="切换日间 / 夜间模式">
       <span id="themeIcon">☀</span>
     </button>
@@ -2168,6 +2426,18 @@ html[data-theme="night"] .search-box:focus-within { background: rgba(255, 255, 2
       <button class="btn-ghost" type="button" onclick="closeCompose()">取 消</button>
     </div>
     <div class="form-error" id="composeError"></div>
+  </div>
+</div>
+
+<!-- ========== 论坛公告弹层 ========== -->
+<div id="announceModal">
+  <div class="panel-box" style="width:360px;text-align:center;">
+    <h1>论坛公告</h1>
+    <div class="sub">南极星学院 · 校园论坛</div>
+    <div style="font-size:14px;line-height:2;color:var(--text);padding:4px 0 2px;">为维护服务器稳定，每用户每天限制发布三条帖子，敬请谅解。</div>
+    <div class="panel-actions" style="justify-content:center;">
+      <button class="btn-main" type="button" onclick="closeAnnouncement()">我知道了</button>
+    </div>
   </div>
 </div>
 
@@ -2768,6 +3038,23 @@ const horrorPosts = {
  	{ author: "IQ", color: "#8a7fb0", text: "真的诶"},
 	 { author: "闪身步", color: "#8a7fb0", text: "OMG到底有没有人还记得自己名字啊，我害怕" }
  ]
+},
+ {
+      id: "cr5",
+      title: "其实论坛已经被学院发现了",
+      date: "2026-10-14",
+      author: "夜鹭鸶苦",
+      authorColor: "#b78bd4",
+      body: `野生论坛早就被学院发现并拿下了！
+至于为什么你们还能够访问，看到右下角的小人了吗？
+她可不单单是吉祥物，更是能让网站能留存的关键！
+因为她是Mirror，所以现在的这个论坛，其实是“镜像网站”！`,
+      replies: [
+        { author: "雷霆嘎巴", color: "#888", text: "学姐你怎么也在这里丢冷笑话！" },
+	{ author: "夜鹭鸶苦", color: "#888", text: "才不是冷笑话！" ,replyTo:"雷霆嘎巴"},
+        { author: "河中石兽", color: "#6c8cbf", text: "学姐你能把自己叉出去吗！" },
+	{ author: "夜鹭鸶苦", color: "#888", text: "站长的好处就是能在自己的网站里乱搞~" ,replyTo:"河中石兽"}
+      ]
 }
   ]
 };
@@ -2803,7 +3090,8 @@ const friendGreetings = {
   ],
   "欧巴赣南style": [
     "哈喽～我是欧八。",
-    "作为广受好评的情报贩子，有什么不知道的来问我就对了。"
+    "作为广受好评的情报贩子，有什么不知道的来问我就对了。",
+    "如果发现加密帖子，可以让我帮你解锁。"
   ],
   "循光": [
     "是新生吗？",
@@ -2858,6 +3146,7 @@ const npcReplyRules = {
   ],
   "欧巴赣南style": [
     { keys: ["情报", "消息", "知道", "打听"], texts: ["一顿饭一条，我不知道的不收费。"] },
+    { keys: ["隐藏", "加密", "锁", "解锁", "搜不到"], texts: ["如果要解锁，可以直接调用我的能力。"] },
     { keys: ["镜宫", "Mirror", "Shadow", "思行室", "忒修斯"], texts: ["这些啊，论坛里都有。"] },
     { keys: ["夜露", "夜鹭鸶苦", "学姐"], texts: ["这条不收钱。你点几下右下角小人，可能有线索。"] },
     { keys: ["谢谢", "谢了"], texts: ["客气啥，照顾我生意的都是老板。"] },
@@ -4091,18 +4380,24 @@ function renderBody(text) {
   function renderBirdRegistry() {
     const wrap = document.getElementById("birdRegistryTableWrap");
     if (!wrap) return;
-    const headers = ["学号", "班级", "代号", "网名", "引发对象", "异常能力"];
+    const headers = ["学号", "班级", "代号", "网名", "引发对象", "异常能力", "调用"];
     wrap.innerHTML = '<table class="registry-table">' +
       '<thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead>' +
-      '<tbody>' + birdRegistry.map(r =>
-        '<tr>' +
-        '<td>' + escapeHtml(r.studentId) + '</td>' +
-        '<td>' + escapeHtml(r.className) + '</td>' +
-        '<td>' + escapeHtml(r.codeName) + '</td>' +
-        '<td>' + escapeHtml(r.netName) + '</td>' +
-        '<td>' + escapeHtml(r.trigger) + '</td>' +
-        '<td class="ability">' + escapeHtml(r.ability) + '</td>' +
-        '</tr>').join('') +
+      '<tbody>' + birdRegistry.map(r => {
+        const keys = CHAT_SPELLS[r.netName] || [];
+        const callCell = keys.length
+          ? '<button class="registry-call" type="button" onclick="castSpell(\'' + keys[0] + '\')">✦ ' + SPELL_LIB[keys[0]].label + '</button>'
+          : '—';
+        return '<tr>' +
+          '<td>' + escapeHtml(r.studentId) + '</td>' +
+          '<td>' + escapeHtml(r.className) + '</td>' +
+          '<td>' + escapeHtml(r.codeName) + '</td>' +
+          '<td>' + escapeHtml(r.netName) + '</td>' +
+          '<td>' + escapeHtml(r.trigger) + '</td>' +
+          '<td class="ability">' + escapeHtml(r.ability) + '</td>' +
+          '<td>' + callCell + '</td>' +
+          '</tr>';
+      }).join('') +
       '</tbody></table>';
     const count = document.getElementById("birdRegistryCount");
     if (count) count.textContent = "共 " + birdRegistry.length + " 人";
@@ -4243,6 +4538,33 @@ function renderBody(text) {
     if (e.target.id === "composeModal") closeCompose();
   });
 
+  // ============ 论坛公告 ============
+  function openAnnouncement() {
+    const el = document.getElementById("announceModal");
+    if (el) el.classList.add("show");
+  }
+  function closeAnnouncement() {
+    const el = document.getElementById("announceModal");
+    if (el) el.classList.remove("show");
+  }
+  const announceBtn = document.getElementById("noticeBtn");
+  if (announceBtn) announceBtn.onclick = openAnnouncement;
+
+  // 每天最多发 3 条帖子
+  const DAILY_POST_LIMIT = 3;
+  function todayPostCount() {
+    const acc = window.currentUser;
+    if (!acc) return 0;
+    const today = formatToday();
+    let n = 0;
+    Object.keys(localPosts).forEach(b => {
+      (localPosts[b] || []).forEach(p => {
+        if (p && p.userKey === acc && p.date === today) n++;
+      });
+    });
+    return n;
+  }
+
   function makeLocalPostId() {
     return "lp_" + Date.now() + "_" + Math.floor(Math.random() * 900 + 100);
   }
@@ -4255,10 +4577,13 @@ function renderBody(text) {
 
   function showToast(msg) {
     const t = document.createElement("div");
+    t.className = "njx-toast";
     t.textContent = msg;
-    t.style.cssText = "position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(30,30,30,.88);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;z-index:1200;box-shadow:0 6px 20px rgba(0,0,0,.2);transition:opacity .3s;";
     document.body.appendChild(t);
-    setTimeout(() => { t.style.opacity = "0"; }, 1800);
+    setTimeout(() => {
+      t.style.opacity = "0";
+      t.style.transform = "translateX(-50%) translateY(8px)";
+    }, 1800);
     setTimeout(() => t.remove(), 2200);
   }
 
@@ -4273,6 +4598,11 @@ function renderBody(text) {
     const err = document.getElementById("composeError");
     if (!title) { err.textContent = "请先写个标题。"; return; }
     if (!body) { err.textContent = "正文不能为空。"; return; }
+    if (todayPostCount() >= DAILY_POST_LIMIT) {
+      err.textContent = "今天已经发满 3 条了，明天再来吧。";
+      openAnnouncement();
+      return;
+    }
 
     const author = getReplyAuthor();
     const post = {
@@ -4797,7 +5127,9 @@ function toggleDiaryFold() {
 
   // 刚通过好友申请时，把专属开场白写进聊天记录
   function seedFriendGreeting(name) {
-    const lines = friendGreetings[name];
+    // 测试号 yolo 加玫瑰凤时，她认出了这个账号
+    const isDevMeetStella = window.currentUser === "yolo" && (name === "Stella" || name === "玫瑰凤");
+    const lines = isDevMeetStella ? ["你居然找到了测试号的密码？"] : friendGreetings[name];
     if (!lines) return;
     const bucket = chatBucket(name, true);
     if (bucket.length) return;
@@ -4999,8 +5331,211 @@ function toggleDiaryFold() {
     setTimeout(scrollChatBottom, 30);
   }
 
-  function renderChatArea() {
-    const main = document.getElementById("chatMain");
+  // ===== 借用好友的魔法（能力取自观鸟区登记 / 战术面板）=====
+  const SPELL_LIB = {
+    light:   { owner: "花彩",   label: "光幻", run: playLightIllusion },
+    sonic:   { owner: "玫瑰凤", label: "音波", run: playSonicWave },
+    snow:    { owner: "汤圆",   label: "治愈", run: playSnowHeal },
+    bolt:    { owner: "蓝电",   label: "闪电", run: playLightning },
+    venom:   { owner: "循光",   label: "毒液", blocked: true },
+    rebirth: { owner: "循光",   label: "再生", blocked: true },
+    melt:    { owner: "玄武",   label: "熔化", blocked: true },
+    shade:   { owner: "含羞",   label: "隐身", run: playStealth },
+    unlock:  { owner: "欧巴赣南style", label: "窃取", run: playUnlock, toast: "" },
+    night:   { owner: "夜露",   label: "潜行", run: playNightCall, toast: "" }
+  };
+  const CHAT_SPELLS = {
+    "Dolbamin⭐花彩": ["light"],
+    "花彩": ["light"],
+    "Stella": ["sonic"],
+    "玫瑰凤": ["sonic"],
+    "小圆": ["snow"],
+    "汤圆": ["snow"],
+    "蓝电": ["bolt"],
+    "循光": ["venom", "rebirth"],
+    "灯塔": ["venom", "rebirth"],
+    "玄武": ["melt"],
+    "含羞": ["shade"],
+    "欧巴赣南style": ["unlock"],
+    "欧八": ["unlock"],
+    "夜露": ["night"],
+    "夜鹭鸶苦": ["night"]
+  };
+
+  function castSpell(key, target) {
+    if (!loggedIn) { openLogin(); return; }
+    const spell = SPELL_LIB[key];
+    if (!spell) return;
+    if (spell.blocked) {
+      showToast("这个魔法太危险了，暂时无法调用。");
+      return;
+    }
+    spell.run(target);
+    if (spell.toast === undefined) {
+      showToast("你借来了" + spell.owner + "的" + spell.label + "。");
+    } else if (spell.toast) {
+      showToast(spell.toast);
+    }
+  }
+
+  function spellLayer() {
+    const old = document.getElementById("spellFx");
+    if (old) old.remove();
+    const box = document.createElement("div");
+    box.id = "spellFx";
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function finishSpell(box, ms) {
+    setTimeout(() => box.remove(), ms);
+  }
+
+  function shakePage() {
+    const ids = ["homePage", "forumPublic", "profilePage", "lostPage", "marketPage", "studyPage", "horrorPage", "searchPage"];
+    const els = ids.map(id => document.getElementById(id)).filter(el => el && el.style.display !== "none");
+    els.forEach(el => {
+      el.classList.remove("page-shaking");
+      void el.offsetWidth;
+      el.classList.add("page-shaking");
+    });
+    setTimeout(() => els.forEach(el => el.classList.remove("page-shaking")), 460);
+  }
+
+  function playSonicWave() {
+    const box = spellLayer();
+    shakePage();
+    for (let i = 0; i < 5; i++) {
+      const ring = document.createElement("div");
+      ring.className = "spell-ring";
+      ring.style.animationDelay = (i * 0.22).toFixed(2) + "s";
+      box.appendChild(ring);
+    }
+    finishSpell(box, 3200);
+  }
+
+  function playSnowHeal() {
+    const box = spellLayer();
+    const warm = document.createElement("div");
+    warm.className = "spell-warm";
+    box.appendChild(warm);
+    for (let i = 0; i < 46; i++) {
+      const s = document.createElement("span");
+      s.className = "spell-snow";
+      const size = 3 + Math.random() * 7;
+      s.style.cssText = "left:" + (Math.random() * 100) + "vw;width:" + size + "px;height:" + size + "px;animation-duration:" + (2.2 + Math.random() * 1.6).toFixed(2) + "s;animation-delay:" + (Math.random() * 1.2).toFixed(2) + "s;";
+      box.appendChild(s);
+    }
+    finishSpell(box, 4600);
+  }
+
+  function buildBolt() {
+    let x = 8 + Math.random() * 84;
+    let y = 0;
+    let d = "M" + x.toFixed(1) + " 0";
+    const branches = [];
+    while (y < 100) {
+      const ny = Math.min(100, y + 7 + Math.random() * 11);
+      const nx = Math.max(2, Math.min(98, x + (Math.random() - 0.5) * 18));
+      if (Math.random() < 0.24) {
+        let bx = x;
+        let by = y;
+        let bd = "M" + bx.toFixed(1) + " " + by.toFixed(1);
+        for (let k = 0; k < 3; k++) {
+          bx += (Math.random() - 0.5) * 26;
+          by += 6 + Math.random() * 10;
+          bd += " L" + Math.max(0, Math.min(100, bx)).toFixed(1) + " " + Math.min(100, by).toFixed(1);
+        }
+        branches.push(bd);
+      }
+      x = nx;
+      y = ny;
+      d += " L" + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return { d: d, branches: branches };
+  }
+
+  function playLightning() {
+    const box = spellLayer();
+    const dim = document.createElement("div");
+    dim.className = "spell-dim";
+    box.appendChild(dim);
+    const flash = document.createElement("div");
+    flash.className = "spell-flash";
+    box.appendChild(flash);
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "spell-arc");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    for (let i = 0; i < 4; i++) {
+      const bolt = buildBolt();
+      ["arc-aura", "arc-core"].forEach(cls => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", bolt.d);
+        p.setAttribute("class", cls);
+        p.setAttribute("vector-effect", "non-scaling-stroke");
+        p.style.animationDelay = (i * 0.07).toFixed(2) + "s";
+        svg.appendChild(p);
+      });
+      bolt.branches.forEach(bd => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", bd);
+        p.setAttribute("class", "arc-branch");
+        p.setAttribute("vector-effect", "non-scaling-stroke");
+        p.style.animationDelay = (i * 0.07 + 0.03).toFixed(2) + "s";
+        svg.appendChild(p);
+      });
+    }
+    box.appendChild(svg);
+    finishSpell(box, 1700);
+  }
+
+  function playNightCall() {
+    const box = spellLayer();
+    const sh = document.createElement("div");
+    sh.className = "spell-shade night-call";
+    box.appendChild(sh);
+    const txt = document.createElement("div");
+    txt.className = "spell-ghost-text";
+    txt.textContent = "调用失败";
+    box.appendChild(txt);
+    finishSpell(box, 3200);
+  }
+
+  function playStealth() {
+    const box = spellLayer();
+    const sh = document.createElement("div");
+    sh.className = "spell-shade";
+    box.appendChild(sh);
+    finishSpell(box, 3000);
+  }
+
+  function playLightIllusion() {
+    const box = spellLayer();
+
+    // 极光带：两层反向缓慢旋转的彩虹光
+    ["a1", "a2"].forEach(cls => {
+      const band = document.createElement("div");
+      band.className = "spell-aurora " + cls;
+      box.appendChild(band);
+    });
+
+    // 光点：回到原来的柔和配色
+    const colors = ["#ffd6f2", "#d6e4ff", "#fff3c4", "#d9ffe8", "#e6d6ff", "#ffe0c9"];
+    for (let i = 0; i < 28; i++) {
+      const orb = document.createElement("span");
+      orb.className = "spell-orb";
+      const size = 5 + Math.random() * 13;
+      const c = colors[i % colors.length];
+      orb.style.cssText = "left:" + (6 + Math.random() * 88) + "vw;top:" + (42 + Math.random() * 48) + "vh;width:" + size + "px;height:" + size + "px;background:" + c + ";box-shadow:0 0 " + (size * 1.6) + "px " + c + ";animation-delay:" + (Math.random() * 0.7).toFixed(2) + "s;";
+      box.appendChild(orb);
+    }
+
+    finishSpell(box, 3400);
+  }
+
+  function renderChatArea() {    const main = document.getElementById("chatMain");
     if (!main) return;
     if (!currentChatFriend) {
       main.innerHTML = '<div class="chat-empty">选择左侧好友开始聊天。</div>';
@@ -5013,10 +5548,15 @@ function toggleDiaryFold() {
       && !groupRevealPlayed;
     const lock = shouldReveal ? " disabled" : "";
     const questPending = currentChatFriend === QUEST_NPC && questState() === "asked";
+    const chatSpellKeys = CHAT_SPELLS[currentChatFriend] || [];
     main.innerHTML = `
       <div class="chat-header">
         <div class="chat-name">${escapeHtml(currentChatFriend)}</div>
         <div class="chat-sign">${escapeHtml(f ? (f.sign || "") : "")}</div>
+        ${chatSpellKeys.length ? `<div class="chat-spells">${chatSpellKeys.map(k => {
+          const sp = SPELL_LIB[k];
+          return `<button class="chat-spell-btn" type="button" onclick="castSpell('${k}')">✦ ${sp.label}</button>`;
+        }).join("")}</div>` : ""}
       </div>
       <div class="chat-messages${shouldReveal ? " revealing" : ""}" id="chatMessages">
         ${shouldReveal ? "" : (msgs.length ? msgs.map(m => chatMessageHTML(m)).join("") : '<div class="chat-empty">还没有聊天记录，先打个招呼吧。</div>')}
@@ -5353,6 +5893,7 @@ function toggleDiaryFold() {
   // ============ 玫瑰凤的邀请：搜齐隐藏帖后，她主动来消息 ============
   const SECRET_FOUND_KEY = "njx_secrets_found_v1";
   const QUEST_STATE_KEY = "njx_quest_v1";
+  const UNLOCK_KEY = "njx_hidden_unlock_v1";
   const QUEST_NPC = "Stella";
   const QUEST_NPC_KEY = "bird_2024101001";
   const QUEST_ASK_LINES = [
@@ -5370,6 +5911,40 @@ function toggleDiaryFold() {
   }
   function questState() {
     return window.currentUser ? (loadJsonStore(QUEST_STATE_KEY)[window.currentUser] || "") : "";
+  }
+
+  // 隐藏帖默认加密，每一条都要单独调用欧八解锁
+  function unlockedSecrets() {
+    const acc = window.currentUser;
+    if (!acc) return {};
+    const v = loadJsonStore(UNLOCK_KEY)[acc];
+    return (v && typeof v === "object") ? v : {};
+  }
+  function isSecretUnlocked(id) {
+    return !!unlockedSecrets()[id];
+  }
+
+  function playUnlock(postId) {
+    const acc = window.currentUser;
+    if (!acc) { openLogin(); return; }
+    if (!postId) {
+      showToast("错误：未找到解锁对象");
+      return;
+    }
+    const all = loadJsonStore(UNLOCK_KEY);
+    const cur = (all[acc] && typeof all[acc] === "object") ? all[acc] : {};
+    if (cur[postId]) {
+      showToast("这条隐藏帖已经解锁了。");
+      return;
+    }
+    cur[postId] = true;
+    all[acc] = cur;
+    saveJsonStore(UNLOCK_KEY, all);
+    showToast("欧八替你解开了这条隐藏帖的锁。");
+    const input = document.getElementById("searchInput");
+    const searchPage = document.getElementById("searchPage");
+    const onSearchPage = currentNav === "search" || (searchPage && searchPage.style.display !== "none");
+    if (onSearchPage && input) renderSearchResults(input.value);
   }
 
   function markSecretFound(ids) {
@@ -5557,18 +6132,22 @@ function toggleDiaryFold() {
 
     box.innerHTML = results.map((r, i) => {
       const p = r.post;
+      const locked = r.type === "secret" && !isSecretUnlocked(p.id);
       const title = p.title ? markMatch(p.title, q) : '<span style="color:var(--muted)">（待填写标题）</span>';
-      const snippet = p.body ? makeSnippet(p.body, q) : "";
+      const snippet = locked ? "这条帖子的内容被加密了，需要欧八的能力才能查看。" : (p.body ? makeSnippet(p.body, q) : "");
       const meta = [
         p.author ? `<span>${escapeHtml(p.author)}</span>` : "",
         p.date ? `<span>${escapeHtml(p.date)}</span>` : "",
-        `<span>${getReplyList(p).length} 条回复</span>`
+        locked ? "<span>🔒 已加密</span>" : `<span>${getReplyList(p).length} 条回复</span>`
       ].filter(Boolean).join("");
+      const unlockBtn = locked
+        ? `<button class="post-unlock-btn" type="button" onclick="event.stopPropagation();castSpell('unlock','${escapeHtml(p.id)}')">✦ 调用欧八 · 窃取</button>`
+        : "";
       return `
-        <div class="post-item" onclick="openSearchResult(${i})">
-          <div class="post-title"><span class="board-tag">${escapeHtml(r.board || "帖子")}</span>${title}</div>
+        <div class="post-item${locked ? " post-locked" : ""}" onclick="openSearchResult(${i})">
+          <div class="post-title"><span class="board-tag">${escapeHtml(r.board || "帖子")}</span>${locked ? "🔒 " : ""}${title}</div>
           ${snippet ? `<div class="post-snippet">${snippet}</div>` : ""}
-          <div class="post-meta">${meta}</div>
+          <div class="post-meta">${meta}${unlockBtn}</div>
         </div>
       `;
     }).join("");
@@ -5586,6 +6165,10 @@ function toggleDiaryFold() {
   function openSearchResult(i) {
     const item = lastSearchResults[i];
     if (!item) return;
+    if (item.type === "secret" && !isSecretUnlocked(item.post.id)) {
+      showToast("这条帖子被加密了，点旁边的 ✦ 调用欧八解锁。");
+      return;
+    }
     if (item.type) openPost(item.type, item.post.id);
     else renderPostModal(item.post, "post");
   }
